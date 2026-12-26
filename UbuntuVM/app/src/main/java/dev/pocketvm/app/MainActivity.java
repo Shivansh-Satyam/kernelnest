@@ -682,7 +682,13 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
             Toast.makeText(this, "The desktop needs Ubuntu 20.04 or newer. This one works in the terminal.", Toast.LENGTH_LONG).show();
             return;
         }
-        if (Ubuntu.desktopInstalled(this) && (!Ubuntu.phone(this) || Ubuntu.phoneInstalled(this))) { startActivity(new Intent(this, DesktopActivity.class)); return; }
+        if (Ubuntu.desktopInstalled(this) && (!Ubuntu.phone(this) || Ubuntu.phoneInstalled(this))) {
+            Runnable open = () -> startActivity(new Intent(this, DesktopActivity.class));
+            if (VmService.desktop != null || VmService.setup == null || !VmService.setup.isRunning() || android.os.Build.VERSION.SDK_INT < 31) { open.run(); return; }
+            new AlertDialog.Builder(this).setTitle("The setup is still running").setMessage("Android allows an app 32 programs. The setup and a desktop together can be more, and then Android closes some, often the setup. It is safer to wait until the setup is done.")
+                    .setPositiveButton("Wait", null).setNegativeButton("Open anyway", (d, w) -> open.run()).show();
+            return;
+        }
         if (VmService.desktopInstall != null && VmService.desktopInstall.isRunning()) { attach(VmService.desktopInstall); return; }
         new AlertDialog.Builder(this).setTitle(Ubuntu.desktopInstalled(this) ? "Add the phone layout?" : "Install the desktop?")
                 .setMessage(Ubuntu.desktopInstalled(this) ? "It needs a few small packages, about 2 MB." : getString(R.string.desktop_size))

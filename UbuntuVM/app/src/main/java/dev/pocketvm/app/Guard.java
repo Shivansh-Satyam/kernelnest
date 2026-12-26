@@ -141,7 +141,9 @@ final class Guard extends Thread {
                     else if (line.startsWith("RssShmem:")) shm = kb(line);
                     else if (line.startsWith("Cpus_allowed:")) allowed = Long.parseUnsignedLong(line.substring(13).trim().replace(",", ""), 16);
                 }
-                used.put(pid, ticks(p));
+                long t = ticks(p);
+                if (n.startsWith("glycin") && idle(pid, t)) continue;
+                used.put(pid, t);
             } catch (IOException e) { continue; }   // it has ended, or belongs to someone else
             // Tools are installed from inside the machine too, and a long download would stop when the screen turns off. This ends by itself.
             if (INSTALLERS.contains(n)) awake.acquire(30_000);
@@ -151,6 +153,7 @@ final class Guard extends Thread {
             // Android resets this when the app moves between foreground and background.
             if (m.limitsCores() && (allowed & ~mask) != 0 && VmService.visible()) new ProcessBuilder("/system/bin/taskset", "-ap", Long.toHexString(mask), p).start();
         }
+        idle.keySet().retainAll(used.keySet());
         load(used);
         writeLoad();
         count(used.size());
@@ -165,6 +168,18 @@ final class Guard extends Thread {
             say(2, "The machine ran out of memory", name + " was closed because it used " + Machine.gb((int) (most >> 10)) + " and the machine reached its " + Machine.gb(m.ramMb()) + ". You can give it more under Resources.");
         }
         checkDisk();
+    }
+
+    private final java.util.Map<Integer, long[]> idle = new java.util.HashMap<>();   // what a helper had worked when it was last seen to, and when that was
+
+    /** Newer systems read pictures in helper programs that stay for nothing, and they count for Android's limit below. One that rests goes; a new one starts when it is needed. */
+    private boolean idle(int pid, long ticks) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        long[] was = idle.get(pid);
+        if (was == null || was[0] != ticks) { idle.put(pid, new long[]{ticks, now}); return false; }
+        if (now - was[1] < 6000) return false;
+        Process.sendSignal(pid, 9);
+        return true;
     }
 
     /**

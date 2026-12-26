@@ -138,7 +138,7 @@ Android gives apps no quotas. `Guard` measures every two seconds:
 
 - Too much memory: the biggest program that the machine can do without is closed.
 - Too much storage: a warning.
-- Firefox and the desktop are set up to use few programs. Close to 32: a warning, because Android closes programs of background apps beyond that number.
+- Firefox and the desktop are set up to use few programs, and picture helpers (`glycin`) that have been idle for six seconds are ended. Close to 32: a warning, because Android closes programs of background apps beyond that number.
 
 Only one machine runs at a time. A foreground service with a notification tells Android that it is in use.
 

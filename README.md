@@ -113,7 +113,7 @@ Reads the phone and suggests how much processor, memory and storage the machine 
 
 The system's own desktop, in its original look, with a web browser, files with a trash, archives, PDF files, screenshots and a calculator. On Ubuntu the browser is Mozilla's own Firefox package, because Ubuntu's is a snap and snaps cannot run here. Desktops from before version 1.6 get these with **Install all updates**. Firefox is set to use few processes, see below. The bar at the side opens the keyboard, switches between touching directly and using the screen as a touchpad, and has the menu for resolution, sound and going back. The keyboard opens only when you ask for it or touch a text field.
 
-**Risks:** Android closes programs beyond 32, sometimes even while you use the app. In the test Ubuntu's desktop needed about 15, and 21 with Firefox open. Many big programs at once can still end the desktop, so save your work. A picture that stands still for hours can burn into an OLED screen. **Protect the screen from burn-in** is on by default and dims it.
+**Risks:** Android closes programs beyond 32, sometimes even while you use the app. In the test Ubuntu's desktop needed about 15, and 21 with Firefox open. Many big programs at once can still end the desktop, so save your work. Open no desktop while a machine is still being set up: together they can go over the limit, and the setup stops. **Finish the setup** on its card then goes on where it was. A picture that stands still for hours can burn into an OLED screen. **Protect the screen from burn-in** is on by default and dims it.
 
 ### Terminal
 <img src="docs/images/terminal.png" width="260" align="right" alt="Terminal">

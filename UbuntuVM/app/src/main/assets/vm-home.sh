@@ -241,21 +241,6 @@ def terminal(command, title, show=None):
     start("xfce4-terminal", "--maximize", "--hide-menubar", "--hide-scrollbar", "--font", "JetBrains Mono 8", "--color-bg", "#000000", "--title", title, "-x", "bash", "-c",
           f"trap : INT; {show}; {command}; {end}; exec {SHELL} -l" if command else f"exec {SHELL} -l")
 
-idle = {}
-def tidy():
-    """Newer systems read pictures in helper programs that stay around for nothing. Android ends everything once there are more than 32 programs, so those
-    that did no work since the last look go. A new one starts by itself when it is needed."""
-    global idle
-    now = {}
-    for p in filter(str.isdigit, os.listdir("/proc")):
-        try:
-            with open("/proc/%s/stat" % p) as f: name, rest = f.read().split("(", 1)[1].rsplit(")", 1)
-            if not name.startswith("glycin"): continue
-            now[p] = rest.split()[11:13]
-            if idle.get(p) == now[p]: os.kill(int(p), signal.SIGKILL)
-        except (OSError, IndexError, ValueError): pass
-    idle = now
-
 opened = {}
 def open_tool(e, screen):
     """As Kali's menu does it: the tool says what it can do, and below that waits a prompt to use it, as often as you like. A window that is open already comes back."""
@@ -603,7 +588,7 @@ class Home(Gtk.Window):
         self.stack.add_named(p, "front")
 
     def tick(self):
-        tidy(); self.shop.look()
+        self.shop.look()
         n = datetime.datetime.now(); self.clock.set_text(n.strftime("%H:%M")); self.date.set_text(n.strftime("%A, %d %B") + ", " + OS.get("NAME", "Linux").replace(" GNU/Linux", " Linux"))
         try:
             with open("/proc/stat") as f: t = [int(x) for x in f.readline().split()[1:9]]
