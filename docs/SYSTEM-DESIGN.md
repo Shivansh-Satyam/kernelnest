@@ -115,15 +115,15 @@ sequenceDiagram
 ## Security model
 ```mermaid
 flowchart TB
-  bad[A malicious Linux program] --> p{Escapes PRoot?}
+  bad[A malicious Linux program] --> p{"Escapes PRoot?"}
   p -->|assume yes| app[Has the rights of this app]
-  app --> f{All files switched on<br/>in Android?}
-  f -->|no: default| no1[Photos and downloads blocked by Android]
+  app --> f{"All files switched on<br/>in Android?"}
+  f -->|"no: default"| no1[Photos and downloads blocked by Android]
   f -->|yes| yes1[Can read, change and delete them]
-  app --> o[Other apps' data: blocked by Android]
-  app --> sys[Android itself: blocked, read-only]
-  app --> own[Other machines and the app's settings: reachable]
-  app --> net[Internet: reachable]
+  app --> o["Data of other apps: blocked by Android"]
+  app --> sys["Android itself: blocked, read-only"]
+  app --> own["Other machines and the settings of the app: reachable"]
+  app --> net["Internet: reachable"]
 ```
 
 **Assumption:** any program in a machine may have all the rights of the app. A switch that only the app looks at would therefore stop honest programs and no others. So:

@@ -221,16 +221,16 @@ A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details 
 
 ```mermaid
 flowchart TB
-  user([You]) --> ui[App screens<br/>Home, Desktop, Terminal, Code]
-  subgraph android[Android's sandbox for this one app: the real wall]
-    ui --> svc[VmService<br/>keeps machines alive]
-    svc --> proot[Normal machine<br/>PRoot, the phone's kernel]
-    svc --> qemu[Machine with its own kernel<br/>QEMU]
-    proot <-->|private socket| bridge[Bridge<br/>checks every request]
-    guard[Guard<br/>memory and storage] -.watches.-> proot
+  user["You"] --> ui["App screens<br/>Home, Desktop, Terminal, Code"]
+  subgraph android["The Android sandbox around this app: the real wall"]
+    ui --> svc["VmService<br/>keeps machines alive"]
+    svc --> proot["Normal machine<br/>PRoot, kernel of the phone"]
+    svc --> qemu["Machine with its own kernel<br/>QEMU"]
+    proot <-->|"private socket"| bridge["Bridge<br/>checks every request"]
+    guard["Guard<br/>memory and storage"] -.->|watches| proot
   end
-  bridge -->|only what Android allows| hw[Camera, sound, Wi-Fi,<br/>Bluetooth, USB, sensors]
-  android x--x|blocked unless you allow it| files[(Your photos<br/>and downloads)]
+  bridge -->|"only what Android allows"| hw["Camera, sound, Wi-Fi,<br/>Bluetooth, USB, sensors"]
+  proot -.->|"blocked unless you allow it"| files["Your photos<br/>and downloads"]
 ```
 
 - **Normal machines** use the phone's own kernel through PRoot, so programs run at nearly full speed. PRoot is there for compatibility. It is **not** a security wall.
