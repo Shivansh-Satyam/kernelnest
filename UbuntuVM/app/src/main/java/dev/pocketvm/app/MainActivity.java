@@ -185,9 +185,12 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     /** Closes all that runs, then goes on. A machine with its own kernel takes a few seconds to shut down, and this shows it. */
     private void off(Runnable then) {
         Engine e = Engine.now;
-        if (e != null) showWait("Turning off", Ubuntu.title(e.root), Hud.ACCENT)
-                .addView(Hud.button(this, R.drawable.ic_power, "Do not wait", Hud.DIM, false, v -> e.cut()), Hud.size(this, -1, 50, 0, 28, 0));
-        VmService.closeAll(this, then);
+        LinearLayout wait = e == null ? null : showWait("Turning off", Ubuntu.title(e.root), Hud.ACCENT);
+        if (e != null) wait.addView(Hud.button(this, R.drawable.ic_power, "Do not wait", Hud.DIM, false, v -> e.cut()), Hud.size(this, -1, 50, 0, 28, 0));
+        VmService.closeAll(this, () -> {
+            then.run();
+            if (wait != null && wait.isAttachedToWindow()) showHome();   // what came next has a screen of its own, such as the desktop, or only asks something
+        });
     }
 
     /** From the desktop's menu, where the question was already asked. */

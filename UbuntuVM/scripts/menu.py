@@ -37,6 +37,9 @@ OPEN = {"metasploit-framework": "msfconsole", "wireshark": "wireshark", "armitag
 MORE = [("dig", "bind9-dnsutils", "", "tool-dig", "kali-network-information-dns", "dig -h"), ("whois", "whois", "", "tool-whois", "kali-network-information", "whois --help"),
         ("exiftool", "libimage-exiftool-perl", "", "tool-exiftool", "kali-digital-forensics", "echo ExifTool $(exiftool -ver)"), ("python3", "python3", "", "tool-python3", "", "python3"),
         ("gcc", "build-essential", "", "tool-gcc", "", "gcc --version"), ("git", "git", "", "tool-git", "", "git --help"), ("node", "nodejs", "", "tool-node", "", "node")]
+# Where Kali's menu names another package than the one the program is in, and a program by the name of its package.
+MOVED = {"impacket-mssqlclient": "impacket-scripts", "impacket-psexec": "impacket-scripts", "impacket-smbexec": "impacket-scripts", "impacket-smbserver": "impacket-scripts", "photorec": "photorec", "stunnel4": "stunnel4"}
+RENAMED = {"shell-gpt": "sgpt --help"}
 lines, used = [], set()
 def walk(m, depth):
     for s in m.findall("Menu"):
@@ -55,6 +58,7 @@ for f in sorted(glob.glob(share + "/kali-menu/applications/*.desktop"), key=lamb
     if script: command = OPEN[script[1]]
     if d["Name"] == "sqlmap": command = "sqlmap -h"
     command = re.sub(r"\s*%\w", "", re.sub(r"(?<![\w-])(sudo|pkexec) ", "", command)).replace("\\\\", "\\").strip()
+    command = RENAMED.get(command, command); package = MOVED.get(command.split()[0], package)
     icon = real(d.get("Icon", "")); icon = icon if icon in svg else next((i for i in ("kali-" + d["Name"], "kali-" + package, "kali-" + re.sub(r"-(stop|start|server|cli|papers|parser|gui|ng|ce-python|common-binaries|sql\w*)$", "", d["Name"]), "kali-" + d["Name"].split("-")[0]) if i in svg), "") or next((i for i in sorted(svg) if i.split("-")[:2] == ["kali", re.split(r"\W", package)[0]]), "")
     row = (d["Name"], package, kind, icon, ",".join(dict.fromkeys(cats)), command)
     if row in seen: continue

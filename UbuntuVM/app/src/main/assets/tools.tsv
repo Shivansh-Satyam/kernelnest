@@ -612,7 +612,7 @@ python3-capstone	re			=		lightweight multi-architecture disassembly framework - 
 python3-ciphey	crypto			ciphey --help		automated decryption/decoding/cracking tool
 python3-distorm3	re			=		powerful disassembler library for x86/AMD64 binary streams (Python3 bindings)
 python3-dploot	win			dploot -h		Python rewrite of SharpDPAPI
-python3-impacket	win			impacket-mssqlclient -h	impacket-mssqlclient impacket-psexec impacket-smbexec impacket-smbserver	Python3 module to easily build and dissect network protocols
+python3-impacket	win		files			Python3 module to easily build and dissect network protocols
 python3-ldapdomaindump	win			ldapdomaindump -h		Active Directory information dumper via LDAP
 python3-pip	base			pip3 --help		Python package installer
 python3-pwntools	exploit			pwn -h	pwn	CTF framework and exploit development library
@@ -702,7 +702,7 @@ sfuzz	vuln			=		Black Box testing utilities
 sharphound	win	windows	files			C# Data Collector for BloodHound
 sharpshooter	post			=		Payload Generation Framework
 shed	re			=		simple hex editor with a pico-style interface
-shell-gpt	ai	account		shell-gpt		Command-line productivity tool powered by AI large language models
+shell-gpt	ai	account		sgpt --help		Command-line productivity tool powered by AI large language models
 shellfire	web			=		exploiting LFI, RFI, and command injection vulnerabilities
 shellnoob	exploit			shellnoob -i		Shellcode writing toolkit
 shellter	post,win	wine		shellter		Dynamic shellcode injection tool and dynamic PE infector

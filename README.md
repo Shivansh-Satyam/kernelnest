@@ -6,7 +6,7 @@
 
 **Linux computers on an Android phone or tablet, without root.** Kali, Ubuntu, Debian and others, with a desktop, a layout made for phones, a terminal, a code editor for 49 languages, and a small Linux of our own with its own kernel.
 
-> **Status: beta 1.8.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
+> **Status: beta 1.8.1.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
 
 | Home | Kali, phone layout | Code |
 |---|---|---|
@@ -293,7 +293,7 @@ A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details 
 ## What was tested
 | Android | On | Result |
 |---|---|---|
-| 13 | a real phone (Realme 8), with versions 1.7 and 1.8 | update from 1.4 keeps the machines; firewall, Kali's phone layout, Ubuntu's desktop, Volt and its safe test, phone control, code: work. Kali's setup with the Top 10 set runs to its end; from the page of tools with icons Metasploit, Wireshark, John the Ripper and DNS lookups were opened. Most other tools of Kali's menu have not been tried. Camera and sound were last tested with 1.4 |
+| 13 | a real phone (Realme 8), with versions 1.7 to 1.8.1 | update from 1.4 keeps the machines; firewall, Kali's phone layout, Ubuntu's desktop, Volt and its safe test, phone control, code: work. Kali's setup with the Top 10 set runs to its end; the 21 installed terminal tools of Kali's menu start, and 15 basic functions of the most used ones work, such as an Nmap scan of the phone itself. The other menu entries were only compared with Kali's lists of packages: 23 of 589 have no version for ARM. Camera and sound were last tested with 1.4 |
 | 14, 15, 17 | PC emulator | app, Ubuntu's terminal and Volt start |
 | 16 | PC emulator, with versions 1.6 and 1.7 | firewall, new look, Ubuntu's desktop with Firefox, Kali's phone layout, Volt, code: work |
 | Next version, beta 2, 16 KB memory pages | PC emulator | app and Volt start. Ubuntu's PC programs do not run there, because they are made for 4 KB pages. The phone version's are made for up to 64 KB, but no such phone was tried |

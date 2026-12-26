@@ -277,11 +277,11 @@ ike-scan	ike-scan		kali-ike-scan	kali-network-service-discovery	ike-scan -h
 ils	sleuthkit		kali-ils	kali-sleuth-kit-suite	ils
 img_cat	sleuthkit		kali-img_cat	kali-sleuth-kit-suite	img_cat
 img_stat	sleuthkit		kali-img_stat	kali-sleuth-kit-suite	img_stat
-impacket-mssqlclient	python3-impacket		kali-impacket-scripts	kali-databases	impacket-mssqlclient -h
-impacket-psexec	python3-impacket		kali-impacket-scripts	kali-lateral-movement	impacket-psexec -h
+impacket-mssqlclient	impacket-scripts		kali-impacket-scripts	kali-databases	impacket-mssqlclient -h
+impacket-psexec	impacket-scripts		kali-impacket-scripts	kali-lateral-movement	impacket-psexec -h
 impacket-scripts	impacket-scripts		kali-impacket-scripts	kali-pass-the-hash,kali-application-layer-protocol	ls /usr/bin/impacket-*
-impacket-smbexec	python3-impacket		kali-impacket-scripts	kali-lateral-movement	impacket-smbexec -h
-impacket-smbserver	python3-impacket		kali-impacket-scripts	kali-exfiltration	impacket-smbserver -h
+impacket-smbexec	impacket-scripts		kali-impacket-scripts	kali-lateral-movement	impacket-smbexec -h
+impacket-smbserver	impacket-scripts		kali-impacket-scripts	kali-exfiltration	impacket-smbserver -h
 instaloader	instaloader		kali-menu	kali-identity-information	instaloader --help
 intrace	intrace		kali-menu	kali-system-network-configuration-discovery	intrace
 inviteflood	inviteflood		kali-menu	kali-impact	inviteflood -h
@@ -393,7 +393,7 @@ peass	peass		kali-peass	kali-privilege-escalation	peass
 penelope	penelope		kali-penelope	kali-non-application-layer-protocol	penelope
 phishery	phishery		kali-phishery	kali-initial-access	phishery -h
 photon	photon		kali-menu	kali-identity-information,kali-reconnaissance	photon -h
-photorec	testdisk		kali-photorec	kali-forensic-carving-tools	photorec -h
+photorec	photorec		kali-photorec	kali-forensic-carving-tools	photorec -h
 phpggc	phpggc		kali-menu	kali-resource-development	phpggc -h
 pipal	pipal		kali-pipal	kali-password-profiling-wordlists	pipal -h
 pixiewps	pixiewps		kali-pixiewps	kali-wifi-credential-access	pixiewps --help
@@ -460,7 +460,7 @@ seclists	seclists		kali-seclists	kali-persistence,kali-password-profiling-wordli
 setoolkit	set		kali-setoolkit	kali-initial-access	setoolkit
 sfuzz	sfuzz		kali-menu	kali-resource-development	sfuzz -h
 sharphound	sharphound		kali-sharphound	kali-active-directory	sharphound
-shell-gpt	shell-gpt		kali-shell-gpt	kali-services-and-other-tools	shell-gpt
+shell-gpt	shell-gpt		kali-shell-gpt	kali-services-and-other-tools	sgpt --help
 shellnoob	shellnoob		kali-shellnoob	kali-resource-development	shellnoob -i
 shellter	shellter		kali-shellter	kali-defense-evasion	shellter
 sherlock	sherlock		kali-sherlock	kali-identity-information	sherlock -h
@@ -512,7 +512,7 @@ statsgen	pack		kali-menu	kali-password-profiling-wordlists	statsgen -h
 steghide	steghide		kali-steghide	kali-defense-evasion	steghide -h
 stegosuite	stegosuite	window		kali-defense-evasion	stegosuite gui
 stegsnow	stegsnow		kali-menu	kali-defense-evasion	stegsnow -h
-stunnel4	stunnel		kali-stunnel4	kali-protocol-tunneling	stunnel4 -help
+stunnel4	stunnel4		kali-stunnel4	kali-protocol-tunneling	stunnel4 -help
 subfinder	subfinder		kali-subfinder	kali-web-scanning	subfinder -h
 subjack	subjack		kali-menu	kali-web-vulnerability-scanning	subjack
 sublist3r	sublist3r		kali-sublist3r	kali-web-scanning	sublist3r -h
