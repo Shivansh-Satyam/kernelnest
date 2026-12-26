@@ -175,9 +175,12 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         if (machine.equals(Ubuntu.root(this))) { then.run(); return; }
         if (VmService.SESSIONS.isEmpty()) { Ubuntu.use(this, machine); then.run(); return; }
         String now = Ubuntu.title(Ubuntu.root(this));
-        new AlertDialog.Builder(this).setTitle("Turn off " + now + "?").setMessage("One machine runs at a time. " + now + " closes, with every program open in it." + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
+        new AlertDialog.Builder(this).setTitle("Turn off " + now + "?").setMessage("One machine runs at a time. " + now + " closes, with every program open in it." + lost() + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
                 .setNegativeButton("Cancel", null).setPositiveButton("Turn off", (d, w) -> off(() -> { Ubuntu.use(this, machine); then.run(); })).show();
     }
+
+    /** What to add to a question before a machine is turned off. */
+    static String lost() { return Engine.testing() ? "\n\n" + "This is a safe test. Everything in it is deleted, also files you saved in it." : ""; }
 
     /** Closes all that runs, then goes on. A machine with its own kernel takes a few seconds to shut down, and this shows it. */
     private void off(Runnable then) {
@@ -206,7 +209,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     void turnOff() {
         String now = Ubuntu.title(Ubuntu.root(this));
         if (Guard.installing()) { unlessInstalling(() -> off(this::showHome)); return; }
-        new AlertDialog.Builder(this).setTitle("Turn off " + now + "?").setMessage(Engine.testing() ? "This is a safe test. Everything in it is deleted, also files you saved in it." : "Programs open in it close. Save your work first.")
+        new AlertDialog.Builder(this).setTitle("Turn off " + now + "?").setMessage(Engine.testing() ? lost().trim() : "Programs open in it close. Save your work first.")
                 .setNegativeButton("Cancel", null).setPositiveButton("Turn off", (d, w) -> off(this::showHome)).show();
     }
 
@@ -403,7 +406,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         LinearLayout box = Hud.column(this);
         box.setPadding(dp(24), dp(8), dp(24), 0);
         NewMachine.sliders(this, box, now, Engine.volt(machine), Hud.ACCENT, n -> v[0] = n, n -> v[1] = n, n -> v[2] = n);
-        new AlertDialog.Builder(this).setTitle("Resources of " + Ubuntu.title(machine)).setView(box).setNegativeButton("Cancel", null).setPositiveButton(on ? "Save and turn off" : "Save", (d, w) -> {
+        new AlertDialog.Builder(this).setTitle("Resources of " + Ubuntu.title(machine)).setMessage(on && Engine.testing() ? lost().trim() : null).setView(box).setNegativeButton("Cancel", null).setPositiveButton(on ? "Save and turn off" : "Save", (d, w) -> {
             new Machine(v[0], v[1], v[2], now.setup()).save(this, machine.getName());
             if (on) off(this::showHome); else showHome();
         }).show();
@@ -557,7 +560,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     /** A machine runs in one way at a time, because two kernels must not change the same files. */
     private void restart(Runnable then) {
         if (VmService.SESSIONS.isEmpty()) { then.run(); return; }
-        new AlertDialog.Builder(this).setTitle("Turn it off first?").setMessage(Ubuntu.title(Ubuntu.root(this)) + " is running now. To start it the other way it has to be turned off, and programs open in it close." + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
+        new AlertDialog.Builder(this).setTitle("Turn it off first?").setMessage(Ubuntu.title(Ubuntu.root(this)) + " is running now. To start it the other way it has to be turned off, and programs open in it close." + lost() + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
                 .setNegativeButton("Cancel", null).setPositiveButton("Turn off and start", (d, w) -> off(then)).show();
     }
 
@@ -567,9 +570,10 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     }
 
     /** Starts the current machine in the real virtual machine. The first time that takes a little longer, because the engine is unpacked. */
-    void startEngine(boolean full) { startEngine(full, Engine.Test.NO); }
+    void startEngine(boolean full) { startEngine(full, Engine.Test.NO, null); }
 
-    private void startEngine(boolean full, Engine.Test test) {
+    /** command: what to type for the user once the shell is there, or null. */
+    private void startEngine(boolean full, Engine.Test test, String command) {
         if (Engine.now != null) { VmService.hold = false; showTerminal(); return; }
         File machine = Ubuntu.root(this);
         int colour = Hud.ACCENT;
@@ -591,6 +595,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
                 try {
                     if (isDestroyed() || !box.isAttachedToWindow() || Engine.now != null) return;   // the user has gone elsewhere meanwhile
                     if (made == null) { showHome(); tell("It could not start", why); return; }
+                    made.first = command;
                     made.start();
                     showTerminal();
                 } catch (IllegalStateException x) {   // Android does not allow it from the background
@@ -779,7 +784,11 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
 
     /** Called for what the user has marked, but also when a program asks the terminal for it. Out of a safe test, only the user may take something. */
     void copy(String text) {
-        if (Engine.testing() && (term == null || !term.isSelectingText())) return;
+        if (Engine.testing()) {
+            if (term == null || !term.isSelectingText()) return;
+            // While the user marks something, a program may still ask. Its wish arrives with the text that it prints, the user's with a touch.
+            for (StackTraceElement e : new Throwable().getStackTrace()) if (e.getClassName().endsWith(".TerminalEmulator") && e.getMethodName().equals("append")) return;
+        }
         getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Linux", text));
     }
 
@@ -795,6 +804,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         String todo = Machine.of(this, now).setup();
         if (Engine.now != null) {
             Sheet s = new Sheet(this, Ubuntu.title(now), "Own kernel", tint).item(R.drawable.ic_paste, "Paste", this::paste);
+            if (Engine.volt(now)) s.item(R.drawable.ic_light, "What can I do?", () -> ideas(now));
             if (!Engine.testing()) s.item(R.drawable.ic_usb, "USB devices", this::showUsb).item(R.drawable.ic_network, "Open ports", this::editPorts);
             s.item(R.drawable.ic_cpu, "Resources", () -> editResources(now)).item(R.drawable.ic_tune, "Settings", this::showSettings);
             if (term.getCurrentSession() != Engine.now.session) s.item(R.drawable.ic_close, "Close this terminal", () -> closeSession(term.getCurrentSession()));
@@ -842,6 +852,46 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     private boolean asking;   // Android's page is open, and the panel shall show the truth after it
 
     /** Starts Volt so that nothing of what happens in it stays. */
+    /** Things to do with Volt, for those who do not know what to type. */
+    void ideas(File volt) {
+        Sheet s = new Sheet(this, "What can I do?", "", Hud.ACCENT);
+        boolean test = Engine.testing(), net = !test || Engine.now.test == Engine.Test.ONLINE;   // in a safe test, what needs the network or should stay makes no sense
+        s.heading("Look around");
+        idea(s, volt, R.drawable.ic_tune, "Control panel: load, files, programs", "volt");
+        idea(s, volt, R.drawable.ic_paste, "Learn: how Linux works", "volt help");
+        if (net) idea(s, volt, R.drawable.ic_box, "More programs: find and install", "volt packages");
+        if (net) s.heading("Try and make");
+        if (!test) s.item(R.drawable.ic_shield, "Safe test: open what you do not trust", () -> safeTest(volt));
+        if (net) idea(s, volt, R.drawable.ic_code_brackets, "Python: write and run", "apk add python3; python3");
+        if (!test) s.item(R.drawable.ic_network, "Own website: made and served here", () -> new AlertDialog.Builder(this).setTitle("Own website")
+                .setMessage("Volt gets a small web server and a first page, www/index.html. It runs whenever Volt runs.\n\nTo see it, choose Open ports in the menu, write 8080:8080 and open http://localhost:8080 in your browser. Devices on your network can then see it too.\n\nTo change the page, type: nano www/index.html")
+                .setNegativeButton("Cancel", null).setPositiveButton("Make it", (d, w) -> type(volt, SITE)).show());
+        if (net) idea(s, volt, R.drawable.ic_bolt, "Game: NetHack, an old adventure", "apk add nethack; nethack");
+        if (!test) s.heading("Keep running");
+        if (!test) idea(s, volt, R.drawable.ic_update, "Services: start with Volt", "volt services");
+        if (!test) idea(s, volt, R.drawable.ic_lock, "SSH: log in from a PC", "volt users");
+        s.show();
+    }
+
+    private static final String SITE = "apk add darkhttpd; mkdir -p www; [ -e www/index.html ] || echo 'Hello from Volt' > www/index.html; volt add site darkhttpd /root/www --port 8080";
+
+    private void idea(Sheet s, File volt, int icon, String label, String command) { s.item(icon, label, () -> type(volt, command)); }
+
+    /** Starts Volt if necessary, and types a command there. */
+    private void type(File volt, String command) {
+        use(volt, () -> {
+            Engine e = Engine.now;
+            if (e != null && e.ready) {   // something may be open in the only terminal, so nothing runs before the user says so
+                showTerminal();
+                if (e.session.isRunning()) e.session.write(command);
+                Toast.makeText(this, "Press Enter to run it.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (e != null) { e.first = command; showTerminal(); }   // still starting
+            else startEngine(false, Engine.Test.NO, command);
+        });
+    }
+
     void safeTest(File volt) {
         new Sheet(this, "Safe test", "", Hud.ACCENT)
                 .option(getDrawable(R.drawable.mark_volt), "Without network", "For files and commands you do not trust. Nothing gets in or out.", true, () -> startTest(volt, Engine.Test.OFFLINE))
@@ -852,9 +902,9 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
 
     private void startTest(File volt, Engine.Test test) {
         use(volt, () -> {
-            if (Engine.now == null) { startEngine(false, test); return; }
-            new AlertDialog.Builder(this).setTitle("Restart Volt?").setMessage("A safe test needs a fresh start. Volt turns off first, with every program open in it.")
-                    .setNegativeButton("Cancel", null).setPositiveButton("Restart", (d, w) -> off(() -> startEngine(false, test))).show();
+            if (Engine.now == null) { startEngine(false, test, null); return; }
+            new AlertDialog.Builder(this).setTitle("Restart Volt?").setMessage("A safe test needs a fresh start. Volt turns off first, with every program open in it." + lost())
+                    .setNegativeButton("Cancel", null).setPositiveButton("Restart", (d, w) -> off(() -> startEngine(false, test, null))).show();
         });
     }
 

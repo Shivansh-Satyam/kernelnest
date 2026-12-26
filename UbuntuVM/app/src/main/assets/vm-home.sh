@@ -239,7 +239,7 @@ def terminal(command, title, show=None):
     show = "printf '\\033[1;34m$ %%s\\033[0m\\n' %s" % shlex.quote(show or command)
     end = "printf '\\n\\033[1;34m%s\\033[0m\\n' 'Finished. You can type more commands here.'"
     start("xfce4-terminal", "--maximize", "--hide-menubar", "--hide-scrollbar", "--font", "JetBrains Mono 8", "--color-bg", "#000000", "--title", title, "-x", "bash", "-c",
-          f"{show}; {command}; {end}; exec {SHELL} -l" if command else f"exec {SHELL} -l")
+          f"trap : INT; {show}; {command}; {end}; exec {SHELL} -l" if command else f"exec {SHELL} -l")
 
 idle = {}
 def tidy():
@@ -260,10 +260,17 @@ opened = {}
 def open_tool(e, screen):
     """As Kali's menu does it: the tool says what it can do, and below that waits a prompt to use it, as often as you like. A window that is open already comes back."""
     title = e["name"]
-    if time.monotonic() - opened.get(title, -9) < 2: return   # its window is on the way
-    opened[title] = time.monotonic()
+    program = os.path.basename(e["run"].split()[0]).lower() if e["window"] else ""   # these choose their own titles, but the class of the window has the program's name
+    program = {"burpsuite": "burp"}.get(program, program)
     for w in screen.get_windows():
-        if w.get_name() == title and w.get_window_type() == Wnck.WindowType.NORMAL and w.get_pid() != os.getpid(): w.activate(Gtk.get_current_event_time()); return
+        if w.get_window_type() != Wnck.WindowType.NORMAL or w.get_pid() == os.getpid(): continue
+        if w.get_name() == title or program and program in (w.get_class_group_name() or "").lower(): w.activate(Gtk.get_current_event_time()); return
+    if time.monotonic() - opened.get(title, -99) < (15 if program else 2): return   # its window is on the way
+    opened[title] = time.monotonic()
+    if program:
+        def came(s, w):
+            if program in (w.get_class_group_name() or "").lower(): opened.pop(title, None); s.disconnect(there)
+        there = screen.connect("window-opened", came)
     if e["window"]: start("sh", "-c", e["run"]); return
     guide = PAGES.get(e["package"].split()[0]); tips = []
     for name, command in guide["modes"] if guide else ():
@@ -272,7 +279,7 @@ def open_tool(e, screen):
     say = "printf '\\033[1;36m$ %%s\\033[0m\\n' %s; " % shlex.quote(e["run"])
     if tips: end = "printf '\\n\\033[1;33mFor example\\033[0m\\n'; printf '  \\033[1;32m%%s\\033[0m\\n    %%s\\n' %s; echo; " % " ".join(shlex.quote(x) for t in tips[:3] for x in t)
     else: end = "echo; "
-    start("xfce4-terminal", "--maximize", "--hide-menubar", "--hide-scrollbar", "--font", "JetBrains Mono 8", "--color-bg", "#000000", "--dynamic-title-mode", "none", "--title", title, "-x", "bash", "-c", say + "eval " + shlex.quote(e["run"]) + "; " + end + f"exec {SHELL} -i")
+    start("xfce4-terminal", "--maximize", "--hide-menubar", "--hide-scrollbar", "--font", "JetBrains Mono 8", "--color-bg", "#000000", "--dynamic-title-mode", "none", "--title", title, "-x", "bash", "-c", "trap : INT; " + say + "eval " + shlex.quote(e["run"]) + "; " + end + f"exec {SHELL} -i")
 
 def app(*words):
     """Asks something of the Android app around this machine."""
@@ -727,7 +734,8 @@ class Home(Gtk.Window):
         names = set(); found = []
         for e in ([MENU.named(t) for _, l in TOOLS for t in l] + (MENU.tools if KALI else [])) if q else ():
             guide = PAGES.get(e["package"].split()[0], {}); text = " ".join((e["name"], e["package"], guide.get("name", ""), guide.get("detail", ""), guide.get("program", ""))).lower()
-            if q in text and (e["package"], e["run"]) not in names: names.add((e["package"], e["run"])); found.append(e)
+            k = (e["package"].split()[0], e["run"])
+            if q in text and k not in names: names.add(k); found.append(e)
         found = sorted(found, key=lambda e: not e["name"].lower().startswith(q))[:12]; some = bool(found)
         for r in self.grid(found, self.front_): self.hits.pack_start(r, False, False, 0); r.show_all()
         for c in self.apps_.get_children(): c.set_visible(q in c.name_); some = some or q in c.name_

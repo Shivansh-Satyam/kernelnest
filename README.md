@@ -55,9 +55,9 @@ Everything fits on one screen. Touch a small block and it opens:
 - **Programming**: the code editor, the language library, the machine that programs run in, and a terminal.
 - **Phone**: Wi-Fi, Bluetooth and the firewall. **More** also has location, NFC, VPN, flashlight and volume.
 
-| A machine, opened | A safe test in Volt |
-|---|---|
-| <img src="docs/images/machine.png" width="230" alt="The card of Kali over the home page"> | <img src="docs/images/safetest.png" width="230" alt="The two kinds of safe test"> |
+| A machine, opened | A safe test in Volt | What Volt can do |
+|---|---|---|
+| <img src="docs/images/machine.png" width="230" alt="The card of Kali over the home page"> | <img src="docs/images/safetest.png" width="230" alt="The two kinds of safe test"> | <img src="docs/images/ideas.png" width="230" alt="The list of things to do with Volt"> |
 
 The three dots on a card have the machine's limits, updates, a start with its own kernel, and erasing. One machine runs at a time.
 
@@ -127,9 +127,17 @@ A normal Linux terminal. **+** opens another one. The extra keys at the bottom h
 ### Volt
 <img src="docs/images/volt.png" width="260" align="right" alt="A safe test in Volt, cut off from the internet">
 
-Our own small Linux. It runs in a real virtual machine with its own Linux kernel, is part of the app and needs no download. `volt` opens the control panel, `welcome` explains the rest.
+Our own small Linux. It runs in a real virtual machine with its own Linux kernel, is part of the app and needs no download. `volt` opens the control panel, `welcome` explains the rest. Uses:
 
-**Safe test** starts Volt for things you do not trust. Your files, USB devices and open ports stay out of it, its programs cannot change your clipboard, and when you turn it off, every change is gone. **Without network** also cuts it off from the internet and from your phone. **With internet** is for links and downloads; turn the firewall on first, so that it cannot reach your devices at home.
+- **Open something you do not trust**, such as a script from the internet, in a safe test (below).
+- **Learn Linux** without breaking anything: `volt fresh` starts over, and your files stay.
+- **Write programs**, for example in Python, or add other languages with `apk add`.
+- **Run a server** on the phone, such as your own website or SSH. It starts with Volt and starts again if it ends.
+- **Use what needs a real kernel**: network interfaces, firewalls, USB sticks with Linux file systems.
+
+You do not need to know the commands: **What can I do?** on Volt's card, and in the menu of its terminal, lists such things and types them for you.
+
+**Safe test** starts Volt for things you do not trust. Your files, USB devices and open ports stay out of it, its programs cannot change your clipboard or reach other apps on the phone, and when you turn it off, every change is gone. **Without network** also cuts it off from the internet and from your phone. **With internet** is for links and downloads; turn the firewall on first, so that it cannot reach your devices at home.
 
 **Risks:** everything is computed in software, so it is several times slower than the other machines and uses more battery for the same work. A safe test is a strong wall, not a perfect one, and some malware behaves well when it notices a virtual machine. That nothing happened is no proof that something is harmless.
 
@@ -185,7 +193,7 @@ A store with 49 programming languages. Each is downloaded once and then works wi
 ### Phone control
 <img src="docs/images/control.png" width="260" align="right" alt="Phone control">
 
-Shows what is on, and takes you to the switch. The flashlight goes on and off at once, and Android asks before Bluetooth goes on. Everything else opens Android's own page or panel, because an app without root may not switch it. **What Linux may use** leads to the permissions.
+Shows what is on, and takes you to the switch. The flashlight goes on and off at once, and Bluetooth goes on after Android asks you, if Linux may use Bluetooth; otherwise its page opens. Everything else opens Android's own page or panel, because an app without root may not switch it. **What Linux may use** leads to the permissions.
 
 **Risks:** none of its own.
 

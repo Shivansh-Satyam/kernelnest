@@ -82,6 +82,8 @@ final class Engine {
     TerminalSession session;
     /** Set once a shell can be used, and once the guest has said that it is going off. */
     volatile boolean ready, over;
+    /** A command to type for the user once the shell is there. */
+    String first;
     /** Why the guest could not start, in its own words. */
     volatile String failure;
     private final Context c;
@@ -265,6 +267,7 @@ final class Engine {
         tmp.mkdirs();
         List<String> env = new ArrayList<>(List.of("PATH=/system/bin", "TERM=xterm-256color", "TMPDIR=" + tmp, "HOME=" + tmp, "LD_LIBRARY_PATH=" + dir + "/lib", "LD_PRELOAD=" + lib + "/libengine.so", "VM_DNS=" + run + "/resolv.conf"));
         if (!volt) env.add("VM_ROOT=" + real);
+        if (test != Test.NO) env.add("VM_APART=" + (proxy.matches("(localhost|127\\.0\\.0\\.1):[0-9]+") ? proxy.substring(proxy.indexOf(':') + 1) : "-1"));   // see native/engine.c
         Engine e = new Engine(c, root, run, new Ubuntu.Launch(q.get(0), q.toArray(new String[0]), env.toArray(new String[0])));
         e.test = test;
         e.servers();
@@ -364,15 +367,22 @@ final class Engine {
         if (s == null) return;
         try (LocalSocket open = s; BufferedReader in = new BufferedReader(new InputStreamReader(open.getInputStream(), StandardCharsets.UTF_8))) {
             control = open.getOutputStream();
-            for (String l; (l = in.readLine()) != null; ) {
+            for (String l; (l = line(in)) != null; ) {
                 String line = l;
-                if (line.equals("ready")) { ready = true; say("time " + (System.currentTimeMillis() + 500) / 1000); MAIN.post(() -> { told = ""; size(); if (VmService.ui != null) VmService.ui.showSessions(); }); ports(); }
+                if (line.equals("ready")) { ready = true; say("time " + (System.currentTimeMillis() + 500) / 1000); MAIN.post(() -> { told = ""; size(); if (VmService.ui != null) VmService.ui.showSessions(); String f = first; first = null; if (f != null) MAIN.postDelayed(() -> { if (session.isRunning()) session.write(f + "\n"); }, 700); }); ports(); }
                 else if (line.equals("poweroff")) over = true;
                 else if (line.startsWith("failed ")) failure = line.substring(7);
-                else if (line.startsWith("closed ")) MAIN.post(() -> closed(Integer.parseInt(line.substring(7).trim())));
+                else if (line.matches("closed [0-9]{1,3} *")) { int n = Integer.parseInt(line.substring(7).trim()); MAIN.post(() -> closed(n)); }
             }
         } catch (IOException | RuntimeException e) { Log.d("Engine", "control channel closed: " + e.getMessage()); }
         control = null;
+    }
+
+    /** The next line, or null at the end. What the guest sends is not trusted: of a line that never ends, only the beginning is kept. */
+    private static String line(BufferedReader in) throws IOException {
+        StringBuilder s = new StringBuilder();
+        for (int c; (c = in.read()) >= 0; ) if (c == '\n') return s.toString(); else if (s.length() < 1000 && c != '\r') s.append((char) c);
+        return null;
     }
 
     /** Sends an order to the guest. Any thread. */

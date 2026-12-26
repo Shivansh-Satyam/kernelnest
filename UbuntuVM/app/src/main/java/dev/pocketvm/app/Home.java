@@ -339,6 +339,7 @@ final class Home extends ScrollView {
         if (share.setup().startsWith(Machine.LATER)) {
             Button b = Hud.button(a, R.drawable.ic_bolt, "Finish the setup", Hud.WARN, false, v -> leave(() -> a.use(m, () -> a.showTerminalAndSetup(share.setup()))));
             card.addView(b, Hud.size(a, -1, 48, 0, 16, 0));
+            card.addView(Hud.text(a, "The setup was interrupted. Still to do: " + share.left(m) + ".", 11, Hud.DIM, 400), Hud.size(a, -1, -2, 0, 8, 0));
         }
         boolean phone = desktop && Ubuntu.phone(a, m);   // what was used last is the main button
         boolean main = m.equals(Ubuntu.root(a));   // only the machine used last has a bright button
@@ -356,6 +357,7 @@ final class Home extends ScrollView {
             card.addView(row, Hud.size(a, -1, -2, 0, 8, 0));
         } else card.addView(t, Hud.size(a, -1, 50, 0, 16, 0));
         if (Engine.volt(m)) {
+            card.addView(Hud.button(a, R.drawable.ic_light, "What can I do?", Hud.hue(1), false, v -> leave(() -> a.ideas(m))), Hud.size(a, -1, 48, 0, 8, 0));
             card.addView(Hud.button(a, R.drawable.ic_shield, "Safe test", Hud.hue(3), false, v -> leave(() -> a.safeTest(m))), Hud.size(a, -1, 48, 0, 8, 0));
             card.addView(Hud.text(a, testing(m) ? "This is a safe test. Everything in it is gone once it is off." : "Try what you do not trust. Afterwards everything is as before.", 11, Hud.DIM, 400), Hud.size(a, -1, -2, 0, 8, 0));
         }

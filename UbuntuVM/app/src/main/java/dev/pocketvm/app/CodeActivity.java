@@ -1123,7 +1123,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         File was = Ubuntu.root(this);
         Runnable go = () -> { Ubuntu.use(this, m); LanguageJobs.refresh(this); places(); say("Programs now run in " + Ubuntu.title(m) + ".", null, null); };
         if (VmService.SESSIONS.isEmpty()) { go.run(); return; }
-        new AlertDialog.Builder(this).setTitle("Turn off " + Ubuntu.title(was) + "?").setMessage("One machine runs at a time. " + Ubuntu.title(was) + " closes, with every program open in it." + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
+        new AlertDialog.Builder(this).setTitle("Turn off " + Ubuntu.title(was) + "?").setMessage("One machine runs at a time. " + Ubuntu.title(was) + " closes, with every program open in it." + MainActivity.lost() + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
                 .setNegativeButton("Cancel", null).setPositiveButton("Turn off", (x, w) -> VmService.closeAll(this, go)).show();
     }
 

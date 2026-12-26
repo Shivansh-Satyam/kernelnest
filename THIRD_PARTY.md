@@ -14,7 +14,7 @@ The app contains or uses the following programs. They keep their own licences.
 | Termux terminal-view, terminal-emulator | 0.118.0 | Apache-2.0 | https://github.com/termux/termux-app |
 | XZ for Java | 1.10 | 0BSD | https://tukaani.org/xz/java.html |
 | JetBrains Mono | | OFL-1.1 | https://github.com/JetBrains/JetBrainsMono, text in `UbuntuVM/app/src/main/assets/licenses` |
-| Kali's menu (`kali-menu`): tool icons, categories, start commands | 2026.4.2 | GPL-3.0 | complete source in `UbuntuVM/third-party`, turned into the app's files by `UbuntuVM/scripts/menu.py` |
+| Kali's menu (`kali-menu`): tool icons, categories, start commands | 2026.4.2 | GPL-3.0 | complete source in `UbuntuVM/third-party`; `UbuntuVM/scripts/menu.py` makes the app's files from the unpacked package that is built from it. Licence text: `UbuntuVM/app/src/main/assets/licenses/GPL-3.0.txt` |
 | Devicon, most logos | 2.18.0 | MIT | https://github.com/devicons/devicon |
 | Simple Icons, some logos | 16.41.0 | CC0-1.0 | https://github.com/simple-icons/simple-icons |
 

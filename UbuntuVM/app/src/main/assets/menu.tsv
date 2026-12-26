@@ -67,7 +67,7 @@
 0trace.sh	0trace		kali-0trace.sh	kali-system-network-configuration-discovery	0trace.sh
 above	above		kali-above	kali-network-sniffing	above -h
 adaptixclient	adaptixc2	window	kali-adaptixclient	kali-command-and-control	adaptixclient
-adaptixserver	adaptixc2			kali-command-and-control	adaptixserver -h
+adaptixserver	adaptixc2		kali-adaptixclient	kali-command-and-control	adaptixserver -h
 affcat	afflib-tools		kali-affcat	kali-forensic-imaging-tools	affcat
 afl-fuzz	afl++		kali-afl-fuzz	kali-resource-development	afl-fuzz -h
 aircrack-ng	aircrack-ng		kali-aircrack-ng	kali-wifi-credential-access	aircrack-ng --help
@@ -96,7 +96,7 @@ beef-xss-start	beef-xss		kali-beef-xss-start	kali-execution,kali-system-services
 beef-xss-stop	beef-xss		kali-beef-xss-start	kali-system-services	beef-xss-stop
 bettercap	bettercap		kali-bettercap	kali-bluetooth,kali-wifi,kali-reconnaissance	bettercap -h
 binwalk	binwalk		kali-binwalk	kali-forensics	binwalk -h
-binwalk3	binwalk3			kali-forensics	binwalk3 -h
+binwalk3	binwalk3		kali-binwalk	kali-forensics	binwalk3 -h
 blkcalc	sleuthkit		kali-blkcalc	kali-sleuth-kit-suite	blkcalc
 blkcat	sleuthkit		kali-blkcat	kali-sleuth-kit-suite	blkcat
 blkls	sleuthkit		kali-blkls	kali-sleuth-kit-suite	blkls
@@ -104,7 +104,7 @@ blkstat	sleuthkit		kali-blkstat	kali-sleuth-kit-suite	blkstat
 bloodhound-ce-python	bloodhound-ce-python		kali-bloodhound-python	kali-active-directory	bloodhound-ce-python -h
 bloodhound-python	bloodhound.py		kali-bloodhound-python	kali-active-directory	bloodhound-python -h
 bloodhound-start	bloodhound		kali-bloodhound-start	kali-active-directory,kali-discovery,kali-system-services	bloodhound-start
-bloodhound-stop	bloodhound		kali-bloodhound-python	kali-system-services	bloodhound-stop
+bloodhound-stop	bloodhound		kali-bloodhound-start	kali-system-services	bloodhound-stop
 bloodyad	bloodyad		kali-bloodyad	kali-privilege-escalation	bloodyad -h
 bluelog	bluelog		kali-menu	kali-bluetooth	bluelog -h
 blueranger	blueranger		kali-menu	kali-bluetooth	blueranger
@@ -168,7 +168,7 @@ dirsearch	dirsearch		kali-dirsearch	kali-web-scanning	dirsearch -h
 dmitry	dmitry		kali-dmitry	kali-network-information	dmitry
 dns-rebind	rebind		kali-dns-rebind	kali-initial-access	dns-rebind
 dns2tcpc	dns2tcp		kali-dns2tcpc	kali-protocol-tunneling	dns2tcpc
-dns2tcpd	dns2tcp			kali-protocol-tunneling	dns2tcpd
+dns2tcpd	dns2tcp		kali-dns2tcpc	kali-protocol-tunneling	dns2tcpd
 dnscat	dnscat2-client		kali-dnscat	kali-protocol-tunneling	dnscat -h
 dnschef	dnschef		kali-dnschef	kali-network-sniffing	dnschef -h
 dnsenum	dnsenum		kali-dnsenum	kali-network-information-dns	dnsenum -h
@@ -192,14 +192,14 @@ enum4linux	enum4linux		kali-enum4linux	kali-network-share-discovery,kali-discove
 enum4linux-ng	enum4linux-ng		kali-enum4linux	kali-network-share-discovery	enum4linux-ng -h
 enumiax	enumiax		kali-menu	kali-voip-credential-access	enumiax -h
 ettercap	ettercap-text-only		kali-ettercap	kali-collection	ettercap -h
-ettercap-pkexec	ettercap-graphical	window	kali-ettercap	kali-collection	ettercap--G
+ettercap-pkexec	ettercap-graphical	window	kali-ettercap	kali-collection	ettercap-pkexec -G
 evil-winrm	evil-winrm		kali-evil-winrm	kali-pass-the-hash,kali-lateral-movement,kali-application-layer-protocol	evil-winrm -h
 evil-winrm-py	evil-winrm-py		kali-evil-winrm-py	kali-pass-the-hash	evil-winrm-py -h
 evilginx2	evilginx2		kali-menu	kali-collection	evilginx2
 evilgrade	isr-evilgrade		kali-menu	kali-execution	evilgrade
 ewfacquire	ewf-tools		kali-menu	kali-forensic-imaging-tools	ewfacquire -h
 exe2hex	exe2hexbat		kali-exe2hex	kali-defense-evasion	exe2hex -h
-exploitdb-papers	exploitdb-papers			kali-resource-development	exploitdb-papers
+exploitdb-papers	exploitdb-papers		exploit-database	kali-resource-development	exploitdb-papers
 ext3grep	ext3grep		kali-menu	kali-forensic-carving-tools	ext3grep --help
 ext4magic	ext4magic		kali-menu	kali-forensic-carving-tools	ext4magic
 extundelete	extundelete		kali-menu	kali-forensic-carving-tools	extundelete --help
@@ -227,7 +227,7 @@ freeradius	freeradius		kali-menu	kali-wifi-credential-access	freeradius -h
 fsstat	sleuthkit		kali-fsstat	kali-sleuth-kit-suite	fsstat
 ftest	ftester		kali-menu	kali-defense-evasion	ftest
 galleta	galleta		kali-galleta	kali-forensics	galleta
-gdb	gdb			kali-resource-development	gdb
+gdb	gdb		kali-edb	kali-resource-development	gdb
 gef	gef		kali-gef	kali-resource-development	gef
 gemini-cli	gemini-cli		kali-gemini-cli	kali-services-and-other-tools	gemini-cli -h
 generic_chunked	spike		kali-spike	kali-resource-development	generic_chunked
@@ -277,11 +277,11 @@ ike-scan	ike-scan		kali-ike-scan	kali-network-service-discovery	ike-scan -h
 ils	sleuthkit		kali-ils	kali-sleuth-kit-suite	ils
 img_cat	sleuthkit		kali-img_cat	kali-sleuth-kit-suite	img_cat
 img_stat	sleuthkit		kali-img_stat	kali-sleuth-kit-suite	img_stat
-impacket-mssqlclient	python3-impacket			kali-databases	impacket-mssqlclient -h
-impacket-psexec	python3-impacket			kali-lateral-movement	impacket-psexec -h
+impacket-mssqlclient	python3-impacket		kali-impacket-scripts	kali-databases	impacket-mssqlclient -h
+impacket-psexec	python3-impacket		kali-impacket-scripts	kali-lateral-movement	impacket-psexec -h
 impacket-scripts	impacket-scripts		kali-impacket-scripts	kali-pass-the-hash,kali-application-layer-protocol	ls /usr/bin/impacket-*
-impacket-smbexec	python3-impacket			kali-lateral-movement	impacket-smbexec -h
-impacket-smbserver	python3-impacket			kali-exfiltration	impacket-smbserver -h
+impacket-smbexec	python3-impacket		kali-impacket-scripts	kali-lateral-movement	impacket-smbexec -h
+impacket-smbserver	python3-impacket		kali-impacket-scripts	kali-exfiltration	impacket-smbserver -h
 instaloader	instaloader		kali-menu	kali-identity-information	instaloader --help
 intrace	intrace		kali-menu	kali-system-network-configuration-discovery	intrace
 inviteflood	inviteflood		kali-menu	kali-impact	inviteflood -h
@@ -312,10 +312,10 @@ lbd	lbd		kali-lbd	kali-web-scanning	lbd
 ldeep	ldeep		kali-menu	kali-active-directory	ldeep -h
 legba	legba		kali-legba	kali-brute-force	legba -h
 legion	legion	window	kali-legion	kali-network-information,kali-reconnaissance	legion
-ligolo-agent	ligolo-ng		kali-ligolo-mp	kali-protocol-tunneling	ligolo-agent -h
+ligolo-agent	ligolo-ng		kali-ligolo-proxy	kali-protocol-tunneling	ligolo-agent -h
 ligolo-mp	ligolo-mp		kali-ligolo-mp	kali-protocol-tunneling	ligolo-mp -h
 ligolo-mp-client	ligolo-mp		kali-ligolo-mp	kali-protocol-tunneling	ligolo-mp-client -h
-ligolo-ng-common-binaries	ligolo-ng-common-binaries		kali-ligolo-mp	kali-protocol-tunneling	ligolo-ng-common-binaries
+ligolo-ng-common-binaries	ligolo-ng-common-binaries		kali-ligolo-proxy	kali-protocol-tunneling	ligolo-ng-common-binaries
 ligolo-proxy	ligolo-ng		kali-ligolo-proxy	kali-protocol-tunneling	ligolo-proxy -h
 linkedin2username	linkedin2username		kali-menu	kali-identity-information	linkedin2username -h
 linpeas	peass		kali-linpeas	kali-privilege-escalation	linpeas
@@ -324,7 +324,6 @@ macchanger	macchanger		kali-macchanger	kali-defense-evasion	macchanger -h
 mactime	sleuthkit		kali-mactime	kali-sleuth-kit-suite	mactime
 magicrescue	magicrescue		kali-magicrescue	kali-forensic-carving-tools	magicrescue
 maltego	maltego	window	kali-maltego	kali-reconnaissance,kali-reporting-tools	maltego
-maltego (installer)	maltego		kali-maltego	kali-reconnaissance,kali-reporting-tools	/usr/share/kali-menu/install-packages maltego
 maskgen	pack		kali-menu	kali-password-profiling-wordlists	maskgen -h
 masscan	masscan		kali-masscan	kali-network-service-discovery,kali-discovery	masscan --help
 massdns	massdns		kali-menu	kali-network-information-dns	massdns -h
@@ -372,7 +371,7 @@ nuclei	nuclei		kali-nuclei	kali-web-vulnerability-scanning	nuclei -h
 obsidian	obsidian	window	kali-obsidian	kali-reporting-tools	obsidian
 ohrwurm	ohrwurm		kali-menu	kali-voip	ohrwurm
 olefile	oletools		kali-olefile	kali-resource-development	olefile -h
-olevba	oletools			kali-resource-development	olevba -h
+olevba	oletools		kali-olefile	kali-resource-development	olevba -h
 ollydbg	ollydbg		kali-ollydbg	kali-resource-development	ollydbg
 onesixtyone	onesixtyone		kali-onesixtyone	kali-snmp	onesixtyone
 openocd	openocd		kali-openocd	kali-resource-development	openocd -h
@@ -508,7 +507,7 @@ sslsplit	sslsplit		kali-sslsplit	kali-collection	sslsplit -h
 sslyze	sslyze		kali-sslyze	kali-ssl-tls	sslyze -h
 sstimap	sstimap		kali-sstimap	kali-web-vulnerability-scanning	sstimap -h
 starkiller-start	powershell-empire		kali-starkiller-start	kali-command-and-control,kali-system-services	starkiller-start
-starkiller-stop	powershell-empire		kali-powershell-empire	kali-system-services	starkiller-stop
+starkiller-stop	powershell-empire		kali-starkiller-start	kali-system-services	starkiller-stop
 statsgen	pack		kali-menu	kali-password-profiling-wordlists	statsgen -h
 steghide	steghide		kali-steghide	kali-defense-evasion	steghide -h
 stegosuite	stegosuite	window		kali-defense-evasion	stegosuite gui
@@ -597,7 +596,7 @@ xsstrike	xsstrike		kali-xsstrike	kali-execution	xsstrike -h
 yara	yara		kali-yara	kali-forensics	yara --help
 yersinia	yersinia		kali-yersinia	kali-system-network-configuration-discovery	yersinia -I
 zaproxy	zaproxy	window	kali-zaproxy	kali-web-vulnerability-scanning	zaproxy
-zenmap	zenmap	window		kali-network-information,kali-vulnerability-scanning,kali-reconnaissance,kali-network-service-discovery,kali-discovery	zenmap
+zenmap	zenmap	window	kali-nmap	kali-network-information,kali-vulnerability-scanning,kali-reconnaissance,kali-network-service-discovery,kali-discovery	zenmap
 dig	bind9-dnsutils		tool-dig	kali-network-information-dns	dig -h
 whois	whois		tool-whois	kali-network-information	whois --help
 exiftool	libimage-exiftool-perl		tool-exiftool	kali-digital-forensics	echo ExifTool $(exiftool -ver)

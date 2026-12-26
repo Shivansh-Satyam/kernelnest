@@ -1,8 +1,9 @@
 #!/usr/bin/python3
 """Makes the tools menu of the phone layout out of Kali's own: assets/menu.tsv (categories, and how each tool is opened) and assets/icons.zip.
 usage: menu.py UNPACKED-KALI-MENU-PACKAGE FOLDER-WITH-MORE-SVG CHROME ASSETS
+The first is the unpacked binary package (.deb) that is built from the source in third-party. Its links between icons are read from that source, as Windows does not unpack them.
 The package comes from https://http.kali.org/kali/pool/main/k/kali-menu/ (GPL-3). A browser without a window draws the vector files, as they are too slow to draw on a phone."""
-import base64, glob, html, os, re, shlex, subprocess, sys, tempfile, zlib, xml.etree.ElementTree as X, zipfile
+import base64, glob, html, os, re, shlex, subprocess, sys, tarfile, tempfile, zlib, xml.etree.ElementTree as X, zipfile
 root, more, chrome, assets = sys.argv[1:]
 SIZE = 112
 share = os.path.join(root, "usr/share"); hic = os.path.join(share, "icons/hicolor/scalable")
@@ -23,6 +24,11 @@ def pixels(png):
     return bytes(out)
 def desktop(f): return dict(re.findall(r"^([\w-]+)=(.*)$", open(f, encoding="utf8").read(), re.M))
 svg = {os.path.basename(f)[:-4]: f for d in (hic + "/apps", hic + "/categories", more) for f in glob.glob(d + "/*.svg")}
+with tarfile.open(glob.glob(os.path.join(os.path.dirname(os.path.abspath(more)), "kali-menu_*.tar.xz"))[0]) as t:
+    links = {os.path.basename(m.name)[:-4]: os.path.basename(m.linkname)[:-4] for m in t if m.issym() and m.name.endswith(".svg")}
+def real(k):
+    while k in links and k not in svg: k = links[k]
+    return k
 SKIP = {"kali-kali-offsec-links", "kali-usual-applications"}
 # These commands do more than show a tool, or need something that a phone does not have.
 OPEN = {"metasploit-framework": "msfconsole", "wireshark": "wireshark", "armitage": "armitage", "havoc": "havoc -h", "impacket-scripts": "ls /usr/bin/impacket-*",
@@ -43,13 +49,13 @@ walk(menu, 0)
 keys = {l.split("\t")[1] for l in lines}; seen = set()
 for f in sorted(glob.glob(share + "/kali-menu/applications/*.desktop"), key=lambda f: desktop(f)["Name"].lower()):
     d = desktop(f); cats = [c for c in d.get("Categories", "").split(";") if c in keys]; package = d.get("X-Kali-Package", "")
-    if not cats or not package or "x-www-browser" in d["Exec"] or package == "kali-menu": continue
+    if not cats or not package or "x-www-browser" in d["Exec"] or "install-packages" in d["Exec"] or package == "kali-menu": continue
     m = re.match(r'/usr/share/kali-menu/exec-in-shell "(.*)"$', d["Exec"]); command = m[1] if m else d["Exec"]
     kind = "" if m else "window"; script = re.search(r"helper-scripts/([\w-]+)\.sh", command)
     if script: command = OPEN[script[1]]
     if d["Name"] == "sqlmap": command = "sqlmap -h"
-    command = re.sub(r"\s*%\w", "", re.sub(r"\b(sudo|pkexec) ", "", command)).replace("\\\\", "\\").strip()
-    icon = d.get("Icon", ""); icon = icon if icon in svg else next((i for i in ("kali-" + d["Name"], "kali-" + package, "kali-" + re.sub(r"-(stop|start|server|cli|papers|parser|gui|ng|ce-python|common-binaries|sql\w*)$", "", d["Name"]), "kali-" + d["Name"].split("-")[0]) if i in svg), "") or next((i for i in sorted(svg) if i.split("-")[:2] == ["kali", re.split(r"\W", package)[0]]), "")
+    command = re.sub(r"\s*%\w", "", re.sub(r"(?<![\w-])(sudo|pkexec) ", "", command)).replace("\\\\", "\\").strip()
+    icon = real(d.get("Icon", "")); icon = icon if icon in svg else next((i for i in ("kali-" + d["Name"], "kali-" + package, "kali-" + re.sub(r"-(stop|start|server|cli|papers|parser|gui|ng|ce-python|common-binaries|sql\w*)$", "", d["Name"]), "kali-" + d["Name"].split("-")[0]) if i in svg), "") or next((i for i in sorted(svg) if i.split("-")[:2] == ["kali", re.split(r"\W", package)[0]]), "")
     row = (d["Name"], package, kind, icon, ",".join(dict.fromkeys(cats)), command)
     if row in seen: continue
     seen.add(row); used.add(icon); lines.append("\t".join(row))

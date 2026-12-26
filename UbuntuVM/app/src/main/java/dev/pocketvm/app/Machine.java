@@ -53,6 +53,16 @@ record Machine(int cores, int ramMb, int diskGb, String setup) {
         if (!todo.isEmpty() && !todo.startsWith(LATER)) Ubuntu.prefs(c).edit().putString(root.getName() + ".setup", LATER + todo).apply();
     }
 
+    /** What an interrupted setup still has to do, for people. The updates always come first. */
+    String left(File root) {
+        StringBuilder s = new StringBuilder("updates");
+        for (String p : setup.split(" ")) {
+            if (p.equals("desktop") && !Ubuntu.desktopInstalled(root)) s.append(", the desktop");
+            if (p.matches("top10|default|large|everything")) s.append(", Kali's tools");
+        }
+        return s.toString();
+    }
+
     static void setupDone(Context c, File root) { Ubuntu.prefs(c).edit().remove(root.getName() + ".setup").apply(); }
 
     /** How many bytes the machine's files take, as last counted, or -1. */

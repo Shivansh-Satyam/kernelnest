@@ -4,8 +4,10 @@
 // - lets root pass where the mode bits of the app's own files say no,
 // - reads and writes hard links in PRoot's format: NAME -> DIR/.l2s.NAME0001 -> DIR/.l2s.NAME0001.0002, where the last number counts the names,
 //   so that a machine can change between the two ways of running,
-// - gives QEMU's network the phone's name servers (Android has no /etc/resolv.conf), and keeps its USB part from looking for devices itself.
+// - gives QEMU's network the phone's name servers (Android has no /etc/resolv.conf), and keeps its USB part from looking for devices itself,
+// - keeps a safe test away from the phone itself: servers of other apps on 127.0.0.1 or on one of the phone's own addresses.
 #include <dirent.h>
+#include <arpa/inet.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -17,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/prctl.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <sys/xattr.h>
@@ -30,6 +33,7 @@ typedef struct { unsigned uid, gid, type; unsigned long dev; } Owner;   // type:
 static const char *root, *dns;   // the machine's folder, and a file in the format of /etc/resolv.conf
 static size_t rootlen;
 static dev_t device;
+static int apart;   // a safe test: port of the proxy that it may use on the phone, or -1 for none; 0 if this is not a test
 static pthread_mutex_t links = PTHREAD_MUTEX_INITIALIZER;   // held while the parts of a hard link change, and while one is followed
 
 __attribute__((constructor)) static void start(void) {
@@ -37,6 +41,7 @@ __attribute__((constructor)) static void start(void) {
     prctl(PR_SET_PDEATHSIG, SIGTERM);   // never outlives the app
     dns = getenv("VM_DNS");
     root = getenv("VM_ROOT");
+    if (getenv("VM_APART")) { apart = atoi(getenv("VM_APART")); if (apart < 1 || apart > 65535) apart = -1; }
     if (root && syscall(SYS_newfstatat, AT_FDCWD, root, &st, 0) == 0) { rootlen = strlen(root); device = st.st_dev; } else root = NULL;
     int (*option)(void *, int, ...) = (int (*)(void *, int, ...)) dlsym(RTLD_DEFAULT, "libusb_set_option");
     if (option) option(NULL, 2);   // LIBUSB_OPTION_NO_DEVICE_DISCOVERY: Android refuses it, and the app hands over opened devices
@@ -332,6 +337,57 @@ SHOW struct dirent *readdir(DIR *d) {
         errno = was;
     }
     return e;
+}
+
+// ---- A safe test and the phone ----
+
+typedef int (*Connect)(int, const struct sockaddr *, socklen_t);
+static Connect real_connect(void) { static Connect next; if (!next) next = (Connect) dlsym(RTLD_NEXT, "connect"); return next; }
+
+/** Whether an address is the phone itself. A packet to one of its own addresses would also come from there, so the kernel tells without sending anything. */
+static int phone(const struct sockaddr *a, socklen_t n) {
+    struct sockaddr_in v4;
+    struct sockaddr_storage me;
+    socklen_t size = sizeof me;
+    int e = errno, own = 0;
+    if (!apart || !a || (a->sa_family != AF_INET && a->sa_family != AF_INET6)) return 0;
+    if (a->sa_family == AF_INET6) {
+        const struct sockaddr_in6 *six = (const struct sockaddr_in6 *) a;
+        if (n < sizeof *six) return 0;
+        if (IN6_IS_ADDR_LOOPBACK(&six->sin6_addr) || IN6_IS_ADDR_UNSPECIFIED(&six->sin6_addr) || IN6_IS_ADDR_MULTICAST(&six->sin6_addr)) return 1;
+        if (IN6_IS_ADDR_V4MAPPED(&six->sin6_addr) || IN6_IS_ADDR_V4COMPAT(&six->sin6_addr)) {
+            memset(&v4, 0, sizeof v4);
+            v4.sin_family = AF_INET;
+            v4.sin_port = six->sin6_port;
+            memcpy(&v4.sin_addr, six->sin6_addr.s6_addr + 12, 4);
+            return phone((struct sockaddr *) &v4, sizeof v4);
+        }
+    } else {
+        const struct sockaddr_in *four = (const struct sockaddr_in *) a;
+        if (n < sizeof *four) return 0;
+        unsigned to = ntohl(four->sin_addr.s_addr);
+        if (to >> 28 >= 14) return 1;   // to a whole group, which programs on the phone can belong to
+        if (to >> 24 == 127 || to >> 24 == 0) return !(to == INADDR_LOOPBACK && ntohs(four->sin_port) == apart);
+    }
+    int s = socket(a->sa_family, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    if (s >= 0 && !real_connect()(s, a, n) && !getsockname(s, (struct sockaddr *) &me, &size))
+        own = a->sa_family == AF_INET ? ((struct sockaddr_in *) &me)->sin_addr.s_addr == ((const struct sockaddr_in *) a)->sin_addr.s_addr
+                : !memcmp(&((struct sockaddr_in6 *) &me)->sin6_addr, &((const struct sockaddr_in6 *) a)->sin6_addr, 16);
+    if (s >= 0) close(s);
+    errno = e;
+    return own;
+}
+
+SHOW int connect(int fd, const struct sockaddr *a, socklen_t n) {
+    if (phone(a, n)) { errno = ECONNREFUSED; return -1; }
+    return real_connect()(fd, a, n);
+}
+
+SHOW ssize_t sendto(int fd, const void *data, size_t size, int flags, const struct sockaddr *a, socklen_t n) {
+    static ssize_t (*next)(int, const void *, size_t, int, const struct sockaddr *, socklen_t);
+    if (!next) next = (ssize_t (*)(int, const void *, size_t, int, const struct sockaddr *, socklen_t)) dlsym(RTLD_NEXT, "sendto");
+    if (phone(a, n)) { errno = ECONNREFUSED; return -1; }
+    return next(fd, data, size, flags, a, n);
 }
 
 // ---- Name servers ----
