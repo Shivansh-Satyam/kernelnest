@@ -1,13 +1,7 @@
 package dev.pocketvm.app;
 
 import android.content.Context;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.system.ErrnoException;
 
@@ -42,7 +36,7 @@ final class Languages {
      */
     record Language(String id, String name, String badge, int colour, List<String> exts, List<String> names, String group, String about, int load, int size,
                     boolean preview, String addon, Sample sample, List<Sample> more, String repl, String libHint, String error, String indent, Lex lex, JSONObject lexJson) {
-        Drawable badge(Context c, int sizeDp) { return new Badge(badge, colour, Math.round(sizeDp * c.getResources().getDisplayMetrics().density)); }
+        Drawable badge(Context c, int sizeDp) { return Hud.box(c, "lang_" + id, badge, Hud.shade(colour, 0), sizeDp); }
         /** A name for a new file in this language. */
         String ending() { return exts.isEmpty() ? "" : "." + exts.get(0); }
     }
@@ -203,37 +197,5 @@ final class Languages {
         StringBuilder s = new StringBuilder();
         for (Iterator<String> i = o.keys(); i.hasNext(); ) { String k = i.next(); s.append(k).append('=').append(String.join(" ", strings(o.getJSONArray(k)))).append(';'); }
         return s.toString();
-    }
-
-    /** A rounded square in the language's colour with a few letters in it. */
-    private static final class Badge extends Drawable {
-        private final String text;
-        private final int size;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG), letters = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        Badge(String text, int colour, int size) {
-            this.text = text;
-            this.size = size;
-            paint.setColor(colour);
-            // White letters, or dark ones where the colour is too bright for them.
-            letters.setColor(Color.luminance(colour) > 0.45f ? 0xFF1B1D22 : 0xFFFFFFFF);
-            letters.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-            letters.setTextAlign(Paint.Align.CENTER);
-        }
-
-        @Override public void draw(Canvas c) {
-            RectF r = new RectF(getBounds());
-            c.drawRoundRect(r, r.width() * 0.26f, r.width() * 0.26f, paint);
-            letters.setTextSize(r.height() * 0.46f);
-            float wide = letters.measureText(text), room = r.width() * 0.76f;
-            if (wide > room) letters.setTextSize(letters.getTextSize() * room / wide);
-            c.drawText(text, r.centerX(), r.centerY() - (letters.ascent() + letters.descent()) / 2, letters);
-        }
-
-        @Override public int getIntrinsicWidth() { return size; }
-        @Override public int getIntrinsicHeight() { return size; }
-        @Override public void setAlpha(int a) { paint.setAlpha(a); letters.setAlpha(a); }
-        @Override public void setColorFilter(ColorFilter f) { paint.setColorFilter(f); letters.setColorFilter(f); }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 }

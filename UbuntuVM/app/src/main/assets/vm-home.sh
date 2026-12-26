@@ -1,70 +1,96 @@
 #!/usr/bin/python3
 # The phone interface: a touch home screen for the machine's tools and apps. Managed by the KernelNest app, which rewrites this file.
-import ctypes, datetime, os, re, shlex, shutil, signal, socket, subprocess, sys, threading, time
+import colorsys, ctypes, datetime, os, re, shlex, shutil, signal, socket, subprocess, sys, threading, time
 import gi
 for name, version in (("Gdk", "3.0"), ("Gtk", "3.0"), ("Wnck", "3.0")): gi.require_version(name, version)   # some tools bring newer ones along
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, Wnck
 
 FIFO, FRONT = "/run/user/0/vm-home.fifo", "/run/user/0/vm-home.front"
 RULE = "Use this only on systems you own or have permission to test."
-MAIN, PANEL, LINE, TEXT, DIM, INK, RAISED, WARN, BAD = "#4fd1a5", "#15181b", "#2b3036", "#eceff1", "#9da7b0", "#0b0d0f", "#1f2327", "#e5b567", "#ef7683"
+MAIN, PANEL, LINE, TEXT, DIM, INK, RAISED, SECOND, WARN, BAD = "#1df5a6", "#0a1219", "#2b4657", "#f4fbff", "#aec4d0", "#04070a", "#12202b", "#22cfff", "#ffbe4d", "#ff6178"
 
 def system():
     with open("/etc/os-release") as f: return dict(l.rstrip().replace('"', "").split("=", 1) for l in f if "=" in l)
 OS = system()
 KALI = OS.get("ID") == "kali"
 
-SCALE = 1.0
-try:   # the look chosen in the app: accent panel line text dim percent name ink raised
+SCALE, NAME = 1.0, ""
+try:   # the look chosen in the app: accent panel line text dim percent name ink raised second
     with open("/usr/local/share/virtual-machine/look") as f: look = f.read().split()
-    SCALE = int(look[5]) / 100
-    (MAIN, PANEL, LINE, TEXT, DIM), (INK, RAISED) = look[:5], look[7:9]
+    SCALE, NAME = int(look[5]) / 100, look[6]
+    (MAIN, PANEL, LINE, TEXT, DIM), (INK, RAISED, SECOND) = look[:5], look[7:10]
 except (OSError, ValueError, IndexError): pass
 
 def mix(colour, part):
     """A part of the colour over the surface of a panel."""
     return "#" + "".join("%02x" % round(int(colour[i:i + 2], 16) * part + int(PANEL[i:i + 2], 16) * (1 - part)) for i in (1, 3, 5))
 
-def frame(where, fill, line, radius=14): return where + " { border: 1px solid %s; border-radius: %dpx; box-shadow: none; background: %s; }\n" % (line, radius, fill)
+def frame(where, fill, line, cut=9, lit=None, to=None):
+    """A box with two cut corners, like the app's own. GTK has no such border, so two small pictures cover the corners: only those few pixels cost anything.
+    lit: the colour of the cut edges. to: the fill runs from left to right into this colour."""
+    n = cut * 2; w = 2 if lit else 1; lit = lit or line
+    corner = "linear-gradient(%%ddeg, %s %dpx, %s %dpx, %s %dpx, transparent %dpx)" % (INK, cut, lit, cut, lit, cut + w, cut + w)
+    layers = [(corner % 135, "%dpx %dpx" % (n, n), "0 0"), (corner % 315, "%dpx %dpx" % (n, n), "100% 100%")]
+    layers += [("linear-gradient(%s, %s)" % (line, line), size, at) for size, at in (("100% 1px", "0 0"), ("100% 1px", "0 100%"), ("1px 100%", "0 0"), ("1px 100%", "100% 0"))]
+    if to: layers.append(("linear-gradient(to right, %s, %s)" % (fill, to), "100% 100%", "0 0"))
+    return where + " { border: 0; border-radius: 0; box-shadow: none; background-color: %s; background-image: %s; background-size: %s; background-position: %s; background-repeat: no-repeat; }\n" % (fill, *(", ".join(l[k] for l in layers) for k in range(3)))
+
+def shade(colour, n):
+    """The colour of a subgroup: a neighbour of the group's own."""
+    if NAME == "contrast": return MAIN
+    h, l, k = colorsys.rgb_to_hls(*(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    c = colorsys.hls_to_rgb((h + n * 13 / 360) % 1, l, k)
+    light = lambda c: sum(p * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for p, v in zip((.2126, .7152, .0722), c))
+    while light(c) < .38: c = [v * .93 + .07 for v in c]   # blue and red are darker than green at the same strength, so they get some white
+    return "#" + "".join("%02x" % round(255 * v) for v in c)
+# As in the app, each group of boxes has one colour, and its boxes are built alike. Subgroups differ by a shade: five for tools, three for what the row of buttons starts, three readings, and the programs.
+TOOL, START, READ, APPS = 0, 5, 8, 11
+HUES = [shade(MAIN, n) for n in range(5)] + [shade("#ffc53d", -n) for n in range(3)] + [shade("#22cfff", n) for n in range(3)] + [shade("#b48bff", 0)]
 
 CSS = """
-* { font-family: Roboto, "Noto Sans", sans-serif; }
+* { font-family: "JetBrains Mono", monospace; }
 window.home, window.home box, window.home viewport, window.home stack, window.home flowbox, window.home overlay, window.home scrolledwindow { background: INK; color: TEXT; }
 window.home label, window.home label:backdrop { font-size: 21px; color: TEXT; }
 window.home box.page { padding: 22px; }
 
 window.home undershoot, window.home overshoot { background: none; }
-window.home .clock, window.home .clock:backdrop { font-size: 56px; font-weight: 500; }
-window.home .title, window.home .title:backdrop { font-size: 28px; font-weight: 600; }
-window.home .name, window.home .name:backdrop { font-size: 21px; font-weight: 600; }
-window.home .head, window.home .head:backdrop { font-size: 18px; font-weight: 600; color: DIM; }
+window.home .clock, window.home .clock:backdrop { font-size: 64px; font-weight: 800; letter-spacing: -3px; }
+window.home .title, window.home .title:backdrop { font-size: 28px; font-weight: 800; }
+window.home .name, window.home .name:backdrop { font-size: 22px; font-weight: 700; }
+window.home .head, window.home .head:backdrop { font-size: 18px; font-weight: 700; color: MAIN; }
 window.home .state, window.home .state:backdrop { font-size: 18px; font-weight: 600; color: MAIN; }
 window.home .dim, window.home .dim:backdrop { font-size: 18px; color: DIM; }
 window.home .warn, window.home .warn:backdrop { font-size: 19px; color: WARN; }
-window.home .value, window.home .value:backdrop { font-size: 22px; font-weight: 600; color: TEXT; }
+window.home .value, window.home .value:backdrop { font-size: 22px; font-weight: 700; color: MAIN; }
 window.home button { color: TEXT; text-shadow: none; padding: 12px; min-height: 0; }
 window.home button box, window.home .strip box { background: transparent; }
 window.home button.app { background: transparent; padding: 10px 2px; border: 0; box-shadow: none; }
 window.home button.back label { font-size: 28px; }
 window.home button.app label { font-size: 16px; }
-window.home button.app:active { background: RAISED; border-radius: 14px; }
+window.home button.app:active { background: RAISED; border-radius: 0; }
 window.home button.tab { padding: 10px 14px; }
 window.home button.go { padding: 15px; }
-window.home button.go label { color: #0b0d0f; font-weight: 600; }
+window.home button.go label { color: #03080b; font-weight: 700; }
 window.home button.go:disabled label { color: DIM; }
 window.home button.tab:checked label { color: MAIN; font-weight: 700; }
-window.home entry, window.home combobox button { background: PANEL; color: TEXT; border: 1px solid LINE; border-radius: 14px; font-size: 21px; min-height: 48px; padding: 0 14px; box-shadow: none; caret-color: MAIN; }
+window.home entry, window.home combobox button { background: PANEL; color: TEXT; border: 1px solid LINE; border-radius: 0; font-size: 21px; min-height: 48px; padding: 0 14px; box-shadow: none; caret-color: MAIN; }
 window.home entry:focus { border-color: MAIN; }
 window.home entry.command { font-family: "JetBrains Mono", monospace; font-size: 18px; }
-window.home progressbar trough { min-height: 6px; background: LINE; border: 0; border-radius: 3px; } window.home progressbar progress { min-height: 6px; background: MAIN; border: 0; border-radius: 3px; margin: 0; }
+window.home progressbar trough { min-height: 6px; background: LINE; border: 0; border-radius: 0; } window.home progressbar progress { min-height: 6px; background: MAIN; border: 0; border-radius: 0; margin: 0; }
 window.home .bad, window.home .bad:backdrop { font-size: 19px; color: BAD; }
 window.home .chips, window.home .chips flowboxchild { margin: 0; padding: 0; } window.home button.back { min-width: 60px; min-height: 40px; } window.home button.chip { padding: 12px 10px; } window.home button.chip label { font-size: 19px; }
 menu { background: PANEL; border: 1px solid LINE; } menuitem { padding: 12px; } menuitem label { font-size: 20px; } menuitem:hover { background: SEL; }
 """.replace("TEXT", TEXT).replace("DIM", DIM).replace("PANEL", PANEL).replace("LINE", LINE).replace("MAIN", MAIN).replace("SEL", mix(MAIN, .3)).replace("RAISED", RAISED).replace("INK", INK).replace("WARN", WARN).replace("BAD", BAD)
-CSS += frame("window.home button:not(.app)", PANEL, PANEL) + frame("window.home button:not(.app):active", RAISED, RAISED) + frame("window.home button.tab", RAISED, RAISED) + frame("window.home button.tab:active", LINE, LINE)
-CSS += frame("window.home button.tab:checked", mix(MAIN, .14), MAIN) + frame("window.home button.go", MAIN, MAIN) + frame("window.home button.go:active", mix(MAIN, .7), mix(MAIN, .7)) + frame("window.home button.go:disabled", PANEL, LINE)
-CSS += frame("window.home .strip", PANEL, PANEL, 16) + frame("window.home .badge", RAISED, RAISED, 12)
-CSS += "window.home .badge, window.home .badge:backdrop { color: %s; font-size: 21px; font-weight: 600; min-width: 46px; min-height: 46px; }\n" % MAIN
+CSS += frame("window.home button:not(.app)", PANEL, LINE, 10, MAIN) + frame("window.home button.tab", RAISED, mix(MAIN, .5)) + frame("window.home button.chip", RAISED, LINE)
+CSS += frame("window.home button:not(.app):active", mix(MAIN, .25), MAIN) + frame("window.home button.tab:checked", mix(MAIN, .22), MAIN)
+CSS += frame("window.home button.go", MAIN, MAIN, to=SECOND) + frame("window.home button.go:active", TEXT, TEXT) + frame("window.home button.go:disabled", PANEL, LINE)
+CSS += frame("window.home .strip", PANEL, LINE, 12, "#22cfff" if NAME != "contrast" else MAIN) + frame("window.home .badge", mix(MAIN, .2), MAIN, 6)
+CSS += "window.home .badge, window.home .badge:backdrop { color: %s; font-size: 24px; font-weight: 800; min-width: 46px; min-height: 46px; }\n" % MAIN
+
+for n, c in enumerate(HUES):
+    CSS += frame("window.home button.hue%d:not(.tab)" % n, PANEL, LINE, 10, c) + frame("window.home button.tab.hue%d" % n, mix(c, .14), mix(c, .6)) + frame("window.home button.hue%d:active" % n, mix(c, .3), c) + frame("window.home button.tab.hue%d:checked" % n, mix(c, .3), c)
+    CSS += frame("window.home button.hue%d .badge" % n, mix(c, .22), c, 6) + "window.home button.hue%d .badge, window.home button.hue%d .badge:backdrop, window.home .hue%d.head, window.home .hue%d.head:backdrop, window.home .hue%d.value, window.home .hue%d.value:backdrop, window.home button.tab.hue%d label, window.home button.tab.hue%d label:backdrop { color: %s; }\n" % (*[n] * 8, c)
+    CSS += frame("window.home button.new.hue%d:not(.tab)" % n, INK, mix(LINE, .7), 10, mix(c, .55))   # not installed yet: the same box, but unlit
 
 def tool(name, program, package, detail, note="", fields=(), modes=(), window=False):
     return dict(name=name, program=program, package=package, detail=detail, note=note, fields=fields, modes=modes, window=window)
@@ -163,9 +189,18 @@ USELESS = {n + ".desktop" for n in ("xfce4-session-logout", "panel-desktop-handl
 
 SHELL = shlex.quote(os.environ.get("SHELL") or "bash")
 
+def smaller():
+    """Everything is drawn at twice its size here, and the text setting made for this window comes on top. With both, most programs would be wider than the
+    phone, and a window that does not fit cannot fill the screen. So their text goes back to its normal part."""
+    return "%.2f" % min(1, 96 * 1024 / max(1, Gtk.Settings.get_default().get_property("gtk-xft-dpi")))
+
 def start(*command):
     """Starts something that has a life of its own. The thread is there for its end, or it would stay in the list of processes."""
-    threading.Thread(target=subprocess.run, args=(command,), kwargs=dict(start_new_session=True), daemon=True).start()
+    env = dict(os.environ) if command[0] == "xfce4-terminal" else dict(os.environ, GDK_DPI_SCALE=smaller())   # the terminal's text has its own size
+    threading.Thread(target=subprocess.run, args=(command,), kwargs=dict(start_new_session=True, env=env), daemon=True).start()
+
+def launch(a):
+    c = Gdk.Display.get_default().get_app_launch_context(); c.setenv("GDK_DPI_SCALE", smaller()); a.launch([], c)
 
 def terminal(command, title, show=None):
     """Runs a command in its own window, which stays open afterwards. show: what to print when the command itself is hard to read."""
@@ -479,16 +514,16 @@ class Home(Gtk.Window):
     def front(self):
         p = self.front_ = Page(); p.live = []; self.clock = label("", "clock", wrap=False); self.date = label("", "dim", wrap=False)
         self.last, self.facts = None, {}
-        strip = box(False, 0); strip.get_style_context().add_class("strip"); strip.set_homogeneous(True)
-        for key in ("processor", "memory", "address"):
-            v = self.facts[key] = label("", "value", wrap=False); v.set_ellipsize(Pango.EllipsizeMode.END)
-            c = box(True, 2, v, label(key.capitalize(), "dim", wrap=False)); c.set_property("margin", 12); strip.pack_start(c, True, True, 0)
+        strip = box(False, 0); strip.get_style_context().add_class("strip"); 
+        for n, key in enumerate(("processor", "memory", "address")):
+            v = self.facts[key] = label("", "value", "hue%d" % (READ + n), wrap=False); 
+            c = box(True, 2, v, label(key.capitalize(), "dim", wrap=False)); c.set_property("margin", 12); strip.pack_start(c, n < 2, True, 0)   # an address is long
         self.search = field(Gtk.Entry(placeholder_text="Search, or type a command")); self.search.connect("changed", lambda _: self.filter()); self.search.connect("activate", self.entered)
         self.tabs = {}
         for key, text in (("tools", "Tools"), ("apps", "Apps")):
-            t = Gtk.ToggleButton(label=text); t.get_style_context().add_class("tab"); t.connect("clicked", lambda _, k=key: self.showing(k)); self.tabs[key] = t
-        quick = box(False, 10, button("Terminal", lambda: terminal("", "Terminal"), "tab"), button("Files", lambda: start("thunar", "/sdcard" if os.path.isdir("/sdcard") else "/root"), "tab"),
-                    button("Update", lambda: terminal("vm-setup", "Update"), "tab")); quick.set_homogeneous(True); both = box(False, 10, *self.tabs.values()); both.set_homogeneous(True); [b.set_child_packing(c, True, True, 0, Gtk.PackType.START) for b in (quick, both) for c in b.get_children()]
+            t = Gtk.ToggleButton(label=text); t.get_style_context().add_class("tab"); t.get_style_context().add_class("hue%d" % (TOOL if key == "tools" else APPS)); t.connect("clicked", lambda _, k=key: self.showing(k)); self.tabs[key] = t
+        quick = box(False, 10, button("Terminal", lambda: terminal("", "Terminal"), "tab", "hue%d" % START), button("Files", lambda: start("thunar", "/sdcard" if os.path.isdir("/sdcard") else "/root"), "tab", "hue%d" % (START + 1)),
+                    button("Update", lambda: terminal("vm-setup", "Update"), "tab", "hue%d" % (START + 2))); quick.set_homogeneous(True); both = box(False, 10, *self.tabs.values()); both.set_homogeneous(True); [b.set_child_packing(c, True, True, 0, Gtk.PackType.START) for b in (quick, both) for c in b.get_children()]
         self.tools_, self.apps_ = box(True, 8), Gtk.FlowBox(max_children_per_line=4, min_children_per_line=4, homogeneous=True, selection_mode=Gtk.SelectionMode.NONE, row_spacing=6)
         self.found = Rows(p, lambda t: self.row(t, p)); self.found.set_no_show_all(True); self.wait = 0
         for c in (self.clock, self.date, strip, self.search, quick, both, self.tools_, self.found, self.apps_): p.body.pack_start(c, False, False, 0)
@@ -526,19 +561,21 @@ class Home(Gtk.Window):
         every = label("", "dim"); self.every = self.card("\u2630", "All tools", every, self.catalogue)
         self.front_.live.append(lambda: every.set_text(self.counts(self.shop.tools.values()) if self.shop.tools else "Making the list..."))
         self.tools_.pack_start(self.every, False, False, 4)
-        for group, tools in TOOLS:
-            h = label(group, "head"); h.set_margin_top(14); self.tools_.pack_start(h, False, False, 2); cards = []
+        for n, (group, tools) in enumerate(TOOLS):
+            h = label(group, "head", "hue%d" % (TOOL + n % 5)); h.set_margin_top(14); self.tools_.pack_start(h, False, False, 2); cards = []
             for t in tools:
-                b = self.card(t["name"][0].upper(), t["name"], label(t["detail"], "dim"), lambda t=t: self.tool(t), self.state(t["package"], self.front_, "Get", t["program"]))
+                b = self.card(t["name"][0].upper(), t["name"], label(t["detail"], "dim"), lambda t=t: self.tool(t), self.state(t["package"], self.front_, "Get", t["program"]), n)
                 self.tools_.pack_start(b, False, False, 0); cards.append((b, (t["name"] + " " + t["detail"] + " " + t["program"]).lower()))
             self.cards.append((h, cards))
         self.tools_.show_all(); self.changed()
 
-    def card(self, letters, name, detail, action, state=None):
+    def card(self, letters, name, detail, action, state=None, hue=0):
         badge = Gtk.Label(label=letters, valign=Gtk.Align.CENTER); badge.get_style_context().add_class("badge")
         row = box(False, 14, badge); row.pack_start(box(True, 2, label(name, "name"), detail), True, True, 0)
         if state: row.pack_end(state, False, False, 4)
-        return button(row, action)
+        b = button(row, action, "hue%d" % (TOOL + hue % 5))
+        if state: state.connect("notify::label", lambda *_: (b.get_style_context().add_class if state.get_text() == "Get" else b.get_style_context().remove_class)("new")); state.notify("label")
+        return b
     def state(self, packages, page, otherwise, program=None):
         """The word at the end of a row. It follows what is installed, and how far an installation is."""
         l = Gtk.Label(valign=Gtk.Align.CENTER); l.get_style_context().add_class("state")
@@ -561,7 +598,7 @@ class Home(Gtk.Window):
         for a in sorted((a for a in Gio.AppInfo.get_all() if a.should_show() and a.get_id() not in USELESS and "kali-menu/exec-in-shell" not in (a.get_commandline() or "")), key=lambda a: a.get_name().lower()):
             n = Gtk.Label(label=a.get_name(), wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, justify=Gtk.Justification.CENTER, lines=2, ellipsize=Pango.EllipsizeMode.END, max_width_chars=9)
             i = Gtk.Image.new_from_gicon(a.get_icon() or Gio.ThemedIcon.new("application-x-executable"), Gtk.IconSize.DIALOG); i.set_pixel_size(52)
-            c = Gtk.FlowBoxChild(); c.name_ = a.get_name().lower(); c.add(button(box(True, 6, i, n), lambda a=a: a.launch([], None), "app")); self.apps_.add(c)
+            c = Gtk.FlowBoxChild(); c.name_ = a.get_name().lower(); c.add(button(box(True, 6, i, n), lambda a=a: launch(a), "app")); self.apps_.add(c)
         self.apps_.show_all()
 
     def showing(self, key):
@@ -606,12 +643,13 @@ class Home(Gtk.Window):
         entry.connect("changed", show); mine.connect("toggled", show)
         line = box(False, 10); line.pack_start(entry, True, True, 0); line.pack_end(mine, False, False, 0)
         add(self.header("All tools"), line, groups, rows)
-        def group(key, title):
+        def group(key, title, n_):
             n = label("", "dim"); p.live.append(lambda: n.set_text(self.counts(self.shop.in_group(key))))
-            return self.card(title[0], title, n, lambda: self.group(key))
+            return self.card(title[0], title, n, lambda: self.group(key), hue=n_)
         if KALI: groups.pack_start(self.card("+", "Many at once", label("Kali's own sets of tools", "dim"), self.sets), False, False, 0)
-        for key, title in self.shop.groups.items():
-            if self.shop.in_group(key): groups.pack_start(group(key, title), False, False, 0)
+        all_ = [g for g in self.shop.groups.items() if self.shop.in_group(g[0])]
+        for n, (key, title) in enumerate(all_):   # the shade moves slowly from the first to the last
+            groups.pack_start(group(key, title, n * 5 // len(all_)), False, False, 0)
         self.put("catalogue", p); show()
 
     def group(self, key):

@@ -209,7 +209,7 @@ final class Ubuntu {
         Hud.load(c);
         StringBuilder look = new StringBuilder();
         for (int x : new int[]{Hud.ACCENT, Hud.PANEL, Hud.LINE, Hud.TEXT, Hud.DIM}) look.append(String.format(java.util.Locale.US, "#%06x ", x & 0xFFFFFF));
-        write(root, "usr/local/share/virtual-machine/look", look.toString() + Math.round(Hud.scale * 100) + " " + Hud.theme.key() + String.format(java.util.Locale.US, " #%06x #%06x\n", Hud.INK & 0xFFFFFF, Hud.RAISED & 0xFFFFFF));
+        write(root, "usr/local/share/virtual-machine/look", look.toString() + Math.round(Hud.scale * 100) + " " + Hud.theme.key() + String.format(java.util.Locale.US, " #%06x #%06x #%06x\n", Hud.INK & 0xFFFFFF, Hud.RAISED & 0xFFFFFF, Hud.SECOND & 0xFFFFFF));
         for (String name : new String[]{"vm-desktop", "vm-import", "vm-setup", "vm-home", "vm-kernel"}) script(c, root, name, name);
         script(c, root, "vm-bwrap", "bwrap");
         script(c, root, "vm-nmap", "nmap");

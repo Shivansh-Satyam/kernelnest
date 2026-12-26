@@ -70,15 +70,16 @@ final class Explore extends ScrollView {
         }, "explore").start();
     }
 
-    private void heading(LinearLayout to, String s) { to.addView(Hud.label(a, s, Hud.DIM), Hud.size(a, -1, -2, 0, 26, 0)); }
+    private int sections;
+    private void heading(LinearLayout to, String s) { to.addView(Hud.label(a, s, Hud.hue(++sections - 1)), Hud.size(a, -1, -2, 0, 26, 0)); }
 
     private void row(LinearLayout to, NewMachine.Choice c) {
         LinearLayout r = new LinearLayout(a);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(Hud.dp(a, 12), Hud.dp(a, 12), Hud.dp(a, 12), Hud.dp(a, 12));
-        r.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 10));
+        r.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 10, Hud.hue(Math.max(0, sections - 1))));
         View badge = new View(a);
-        badge.setBackground(Hud.badge(a, c.name(), c.brand(), 40));
+        badge.setBackground(Hud.badge(a, c.name(), c.name(), c.brand(), 40));
         r.addView(badge, Hud.size(a, 40, 40, 0, 0, 0));
         LinearLayout words = Hud.column(a);
         words.addView(Hud.text(a, c.name(), 15, Hud.TEXT, 700));

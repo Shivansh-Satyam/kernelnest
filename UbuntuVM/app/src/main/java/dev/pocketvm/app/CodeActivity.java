@@ -1070,7 +1070,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         input.setText(Code.prefs(this).getString("input:" + f.getPath(), ""));
         box.addView(Hud.label(this, "Arguments", Hud.DIM));
         box.addView(args, Hud.size(this, -1, -2, 0, 0, 0));
-        box.addView(Hud.label(this, "Input, line by line", Hud.DIM), Hud.size(this, -1, -2, 0, 14, 0));
+        box.addView(Hud.label(this, "Input, line by line", Hud.hue(1)), Hud.size(this, -1, -2, 0, 14, 0));
         box.addView(input, Hud.size(this, -1, -2, 0, 0, 0));
         files.dialog("Run options", box, args, "Save", s -> {
             Code.prefs(this).edit().putString("args:" + f.getPath(), s).putString("input:" + f.getPath(), input.getText().toString()).apply();
@@ -1202,10 +1202,10 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         l.addView(Hud.text(this, "Everything runs on this phone, also without internet.", 14, Hud.DIM, 400), Hud.size(this, -1, -2, 0, 8, 0));
         List<File> last = Code.recent(this);
         if (!last.isEmpty()) {
-            l.addView(Hud.label(this, "Continue", Hud.DIM), Hud.size(this, -1, -2, 0, 24, 0));
+            l.addView(Hud.label(this, "Continue", Hud.hue(1)), Hud.size(this, -1, -2, 0, 24, 0));
             for (File f : last.subList(0, Math.min(4, last.size()))) l.addView(row(f.getName(), f.getParentFile().equals(Code.folder(this)) ? "" : f.getParentFile().getName(), Languages.of(f), () -> open(f, null)), Hud.size(this, -1, 52, 0, 8, 0));
         }
-        l.addView(Hud.label(this, "Begin with an example", Hud.DIM), Hud.size(this, -1, -2, 0, 24, 0));
+        l.addView(Hud.label(this, "Begin with an example", Hud.hue(2)), Hud.size(this, -1, -2, 0, 24, 0));
         int columns = (wide && !shown ? 3 : 2) - (getResources().getConfiguration().fontScale > 1.2f ? 1 : 0), n = 0;
         LinearLayout row = null;
         List<Languages.Language> all = Languages.all(this);

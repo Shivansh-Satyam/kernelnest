@@ -4,7 +4,7 @@
 
 **Linux computers on an Android phone or tablet, without root.** Kali, Ubuntu, Debian and others, with a desktop, a layout made for phones, a terminal, a code editor for 49 languages, and a small Linux of our own with its own kernel.
 
-> **Status: beta 1.6.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
+> **Status: beta 1.7.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
 
 | Home | Kali, phone layout | Code |
 |---|---|---|
@@ -194,7 +194,7 @@ Everything is **off** until you turn it on. The switches for files, camera, micr
 ### Appearance
 <img src="docs/images/appearance.png" width="260" align="right" alt="Appearance">
 
-Seven themes and five text sizes. Both also apply to the phone layout inside Kali and Ubuntu. All themes are dark, which is gentler on OLED screens.
+Seven themes (Neon, Ocean, Ultraviolet, Amber, Crimson, Steel and High contrast) and five text sizes. Both also apply to the phone layout inside Kali and Ubuntu. Things that belong together share a colour, in slightly different shades. All themes are dark, which is gentler on OLED screens.
 
 **Risks:** none.
 
@@ -254,13 +254,13 @@ A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details 
 ## What was tested
 | Android | On | Result |
 |---|---|---|
-| 13 | a real phone (Realme 8), with version 1.4 | desktop, phone layout, terminal, tools, camera, sound, code: work |
+| 13 | a real phone (Realme 8), with version 1.7 | update from 1.4 keeps the machines; Kali's phone layout, Ubuntu's desktop, Volt, code: work. Camera, sound and tools were last tested with 1.4 |
 | 14, 15, 17 | PC emulator | app, Ubuntu's terminal and Volt start |
-| 16 | PC emulator, with version 1.6 | firewall, new look, Ubuntu's desktop with Firefox, Kali's phone layout, Volt, code: work |
+| 16 | PC emulator, with versions 1.6 and 1.7 | firewall, new look, Ubuntu's desktop with Firefox, Kali's phone layout, Volt, code: work |
 | Next version, beta 2, 16 KB memory pages | PC emulator | app and Volt start. Ubuntu's PC programs do not run there, because they are made for 4 KB pages. The phone version's are made for up to 64 KB, but no such phone was tried |
 | 11, 12 | | not tested |
 
-Version 1.6 with its firewall and faster phone layout has **not run on a real phone yet**. Also never tried: the firewall together with another VPN, rooted phones and tablets.
+The firewall starts on the real phone, but what it blocks was **only tested in the emulator**. Never tried: the firewall together with another VPN, rooted phones and tablets.
 
 **Not tested:** tablets, rooted phones, real USB Wi-Fi adapters, Ubuntu 18.04 and 20.04, openSUSE, Void and newer Fedora. New in this version and not tried yet: tools that arrived completely are installed although the network blocks others of the same group.
 

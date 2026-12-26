@@ -26,6 +26,9 @@ final class Home extends ScrollView {
     private Hud.Gauge cpu, ram, disk;
     private Hud.Trace trace;
     private File running;
+    private View light;
+    private boolean shown;
+    private static boolean decoded;
 
     Home(MainActivity a) {
         super(a);
@@ -42,6 +45,9 @@ final class Home extends ScrollView {
         box.removeAllViews();
         cpu = ram = disk = null;
         trace = null;
+        light = null;
+        Hud.Grid grid = new Hud.Grid(a);
+        box.setBackground(grid);
         running = VmService.SESSIONS.isEmpty() ? null : Ubuntu.root(a);
 
         LinearLayout top = new LinearLayout(a);
@@ -51,22 +57,39 @@ final class Home extends ScrollView {
         top.addView(title, Hud.size(a, 0, -2, 1, 0, 0));
         top.addView(Hud.iconButton(a, R.drawable.ic_tune, "Settings", v -> a.showSettings()), Hud.size(a, 48, 48, 0, 0, 0));
         box.addView(top);
-        box.addView(Hud.text(a, "Android " + Build.VERSION.RELEASE + " \u00B7 " + Machine.deviceCores() + " cores \u00B7 " + String.format(Locale.US, "%.1f", Machine.deviceRamMb(a) / 1024f) + " GB memory \u00B7 "
-                + Machine.freeGb(a) + " GB free", 12, Hud.DIM, 400));
+        LinearLayout facts = new LinearLayout(a);
+        fact(facts, String.valueOf(Machine.deviceCores()), "cores", 0);
+        fact(facts, String.format(Locale.US, "%.1f", Machine.deviceRamMb(a) / 1024f), "GB memory", 1);
+        fact(facts, String.valueOf(Machine.freeGb(a)), "GB free", 2);
+        fact(facts, Build.VERSION.RELEASE, "Android", 3);
+        box.addView(facts, Hud.size(a, -1, -2, 0, 12, 0));
 
-        heading("Machines");
+        heading("Machines", 0);
         List<File> all = Ubuntu.machines(a);
         for (File m : all) card(m);
         LinearLayout row = new LinearLayout(a);
-        row.addView(Hud.button(a, R.drawable.ic_code_find, "Explore", Hud.ACCENT, all.isEmpty(), v -> a.explore()), Hud.size(a, 0, 52, 1, 0, 0));
-        if (NewMachine.room(a)) row.addView(Hud.button(a, R.drawable.ic_plus, "New machine", Hud.ACCENT, false, v -> a.newMachine()), Hud.size(a, 0, 52, 1.25f, 0, 8));
+        row.addView(Hud.button(a, R.drawable.ic_code_find, "Explore", Hud.hue(3), all.isEmpty(), v -> a.explore()), Hud.size(a, 0, 52, 1, 0, 0));
+        if (NewMachine.room(a)) row.addView(Hud.button(a, R.drawable.ic_plus, "New machine", Hud.shade(Hud.hue(3), -1), false, v -> a.newMachine()), Hud.size(a, 0, 52, 1.25f, 0, 8));
         box.addView(row, Hud.size(a, -1, -2, 0, 12, 0));
-        heading("Programming");
+        heading("Programming", 2);
         box.addView(new CodeCard(a), Hud.size(a, -1, -2, 0, 10, 0));
+        if (!shown) {   // only when the page opens, not each time something on it changes
+            shown = true;
+            for (int i = 1; i < box.getChildCount(); i++) Hud.enter(box.getChildAt(i), i - 1);
+            grid.scan();
+            if (!decoded) { decoded = true; Hud.decode(title); }
+        }
         tick();
     }
 
-    private void heading(String s) { box.addView(Hud.label(a, s, Hud.DIM), Hud.size(a, -1, -2, 0, 24, 0)); }
+    private void fact(LinearLayout to, String value, String name, int hue) {
+        LinearLayout l = Hud.column(a);
+        l.addView(Hud.text(a, value, 22, Hud.shade(Hud.hue(1), hue), 800));
+        l.addView(Hud.text(a, name, 11, Hud.DIM, 400));
+        to.addView(l, Hud.size(a, 0, -2, name.length() > 8 ? 1.35f : 1, 0, 0));
+    }
+
+    private void heading(String s, int hue) { box.addView(Hud.label(a, s, Hud.hue(hue)), Hud.size(a, -1, -2, 0, 24, 0)); }
 
     private void card(File m) {
         boolean on = m.equals(running), own = Engine.runs(m) || Engine.volt(m), desktop = Ubuntu.canHaveDesktop(m) && !own;
@@ -76,12 +99,12 @@ final class Home extends ScrollView {
         LinearLayout card = Hud.column(a);
         int p = Hud.dp(a, 16);
         card.setPadding(p, p, p, p);
-        card.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 16));
+        card.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 16, brand));
 
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
         View badge = new View(a);
-        badge.setBackground(Hud.badge(a, name, brand, 44));
+        badge.setBackground(Hud.badge(a, Engine.volt(m) ? "volt" : Ubuntu.release(m, "ID"), name, brand, 44));
         head.addView(badge, Hud.size(a, 44, 44, 0, 0, 0));
         LinearLayout names = Hud.column(a);
         names.addView(Hud.text(a, name, 17, Hud.TEXT, 700));
@@ -90,15 +113,16 @@ final class Home extends ScrollView {
         if (on) state.setSpan(new android.text.style.ForegroundColorSpan(colour), 0, 7, 0);
         names.addView(Hud.text(a, state, 12, Hud.DIM, 400), Hud.size(a, -1, -2, 0, 1, 0));
         head.addView(names, Hud.size(a, 0, -2, 1, 0, 14));
+        if (on) head.addView(light = Hud.light(a, colour), Hud.size(a, 10, 10, 0, 0, 0));
         if (on) head.addView(Hud.iconButton(a, R.drawable.ic_power, "Turn off: " + name, v -> a.turnOff()), Hud.size(a, 44, 44, 0, 0, 0));
         head.addView(Hud.iconButton(a, R.drawable.ic_more, "More: " + name, v -> more(m, name, colour, share)), Hud.size(a, 40, 44, 0, 0, 0));
         card.addView(head);
 
-        Hud.Gauge space = new Hud.Gauge(a, "Storage", colour);
+        Hud.Gauge space = new Hud.Gauge(a, "Storage", on ? Hud.shade(colour, 2) : colour);
         if (on) {
             card.addView(trace = new Hud.Trace(a, colour), Hud.size(a, -1, 64, 0, 16, 0));
             card.addView(cpu = new Hud.Gauge(a, "Processor", colour), Hud.size(a, -1, -2, 0, 12, 0));
-            card.addView(ram = new Hud.Gauge(a, "Memory", colour), Hud.size(a, -1, -2, 0, 12, 0));
+            card.addView(ram = new Hud.Gauge(a, "Memory", Hud.shade(colour, 1)), Hud.size(a, -1, -2, 0, 12, 0));
             disk = space;
         } else {
             LinearLayout r = new LinearLayout(a);
@@ -116,7 +140,7 @@ final class Home extends ScrollView {
         boolean phone = desktop && Ubuntu.phone(a, m);   // what was used last is the main button
         boolean main = m.equals(Ubuntu.root(a));   // only the machine used last has a bright button
         Button pc = desktop ? Hud.button(a, R.drawable.ic_desktop, phone ? "Desktop" : "Open desktop", colour, main && !phone, v -> a.use(m, () -> a.openDesktop(false))) : null;
-        Button hand = desktop ? Hud.button(a, R.drawable.ic_phone, phone ? "Open phone layout" : "Phone layout", colour, main && phone, v -> a.use(m, () -> a.openDesktop(true))) : null;
+        Button hand = desktop ? Hud.button(a, R.drawable.ic_phone, phone ? "Open phone layout" : "Phone", colour, main && phone, v -> a.use(m, () -> a.openDesktop(true))) : null;
         Button t = Hud.button(a, R.drawable.ic_terminal, desktop ? "Terminal" : "Open terminal", colour, main && !desktop, v -> a.use(m, a::showTerminal));
         t.setContentDescription("Open terminal: " + name);
         if (desktop) {
@@ -166,6 +190,7 @@ final class Home extends ScrollView {
         Machine share = Machine.of(a, running);
         float[] h = Guard.history();
         trace.set(h);
+        Hud.beat(light);
         cpu.set(Math.round(h[h.length - 1] * 100) + "% of " + share.cores() + (share.cores() == 1 ? " core" : " cores"), h[h.length - 1]);
         int limit = Engine.limitMb(running, share);
         ram.set(Machine.gb(Guard.usedMb) + " of " + Machine.gb(limit), Guard.usedMb / (float) limit);

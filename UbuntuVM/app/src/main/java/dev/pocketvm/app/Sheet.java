@@ -24,6 +24,7 @@ final class Sheet {
     private final int colour, columns;
     private final boolean list;
     private LinearLayout row;
+    private int group, place;   // a section is a group with its own colour; without sections, the icons only differ by a shade
 
     Sheet(Activity a, String title, String detail, int colour) {
         this.a = a;
@@ -39,7 +40,7 @@ final class Sheet {
         box.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 20));
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(Hud.text(a, title, 17, Hud.TEXT, 800), Hud.size(a, 0, -2, 1, 0, 6));
+        head.addView(Hud.text(a, title, 17, colour, 800), Hud.size(a, 0, -2, 1, 0, 6));
         TextView t = Hud.text(a, detail, 12, Hud.DIM, 400);
         head.addView(t);
         box.addView(head, Hud.size(a, -1, -2, 0, 0, 0));
@@ -61,7 +62,7 @@ final class Sheet {
         t.setPadding(Hud.dp(a, 10), Hud.dp(a, 8), Hud.dp(a, 2), Hud.dp(a, 8));
         t.setMinimumHeight(Hud.dp(a, 54));
         t.setBackground(Hud.press(a, new Hud.Frame(a, lit ? Hud.mix(colour, 0.14f) : list ? Hud.PANEL : Hud.RAISED, lit ? colour : list ? Hud.PANEL : Hud.RAISED, 12), 12));
-        t.addView(Hud.icon(a, icon, lit ? colour : Hud.TEXT), Hud.size(a, 24, 24, 0, 0, 0));
+        t.addView(Hud.icon(a, icon, lit ? colour : tint(icon)), Hud.size(a, 24, 24, 0, 0, 0));
         int colon = list ? label.indexOf(": ") : -1;
         t.addView(Hud.text(a, colon < 0 ? label : label.substring(0, colon), 13, Hud.TEXT, 400), Hud.size(a, colon < 0 ? 0 : -2, -2, colon < 0 ? 1 : 0, 0, list ? 16 : 8));
         if (colon >= 0) {
@@ -72,6 +73,7 @@ final class Sheet {
         }
         t.setContentDescription(label);
         t.setSelected(lit);
+        t.setStateListAnimator(Hud.push(t));
         t.setOnClickListener(v -> { d.dismiss(); r.run(); });
         if (row == null || row.getChildCount() == columns) { fill(); row = new LinearLayout(a); box.addView(row, Hud.size(a, -1, -2, 0, list ? 2 : 8, 0)); }
         row.addView(t, Hud.size(a, 0, -1, 1, 0, row.getChildCount() == 0 ? 0 : 8));
@@ -84,16 +86,18 @@ final class Sheet {
         row = null;
     }
 
-    Sheet heading(String s) { fill(); box.addView(Hud.label(a, s, Hud.DIM), Hud.size(a, -1, -2, 0, 16, 6)); return this; }
+    private int tint(int icon) { return icon == R.drawable.ic_trash || icon == R.drawable.ic_power ? Hud.BAD : group > 0 ? Hud.hue(group) : Hud.shade(colour, place++ % 5); }
+
+    Sheet heading(String s) { fill(); group++; box.addView(Hud.label(a, s, Hud.hue(group)), Hud.size(a, -1, -2, 0, 16, 6)); return this; }
 
     /** A setting with an explanation. The change decides whether the switch may stay as it is. */
     Sheet toggle(int icon, String label, String detail, boolean on, Predicate<Boolean> change) {
         fill();
         LinearLayout t = new LinearLayout(a);
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.addView(Hud.icon(a, icon, Hud.TEXT), Hud.size(a, 24, 24, 0, 0, 10));
+        t.addView(Hud.icon(a, icon, tint(icon)), Hud.size(a, 24, 24, 0, 0, 10));
         Switch s = new Switch(a);
-        Hud.style(s, colour);
+        Hud.style(s, group > 0 ? Hud.hue(group) : colour);
         s.setText(NewMachine.twoLines(label, detail));
         s.setTextColor(Hud.TEXT);
         s.setChecked(on);
@@ -116,6 +120,7 @@ final class Sheet {
         if (lit) t.addView(Hud.icon(a, R.drawable.ic_check, colour), Hud.size(a, 24, 24, 0, 0, 12));
         t.setContentDescription(label + ". " + detail);
         t.setSelected(lit);
+        t.setStateListAnimator(Hud.push(t));
         t.setOnClickListener(v -> { d.dismiss(); r.run(); });
         box.addView(t, Hud.size(a, -1, -2, 0, 8, 0));
         return this;
@@ -129,6 +134,7 @@ final class Sheet {
         boolean full = a instanceof DesktopActivity;
         // Over the desktop Android's own bars must stay hidden. They would come back if the panel took the focus while opening.
         if (full) w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        for (int i = 1; i < box.getChildCount(); i++) Hud.enter(box.getChildAt(i), i);
         d.show();
         if (!full) return;
         WindowInsetsController c = w.getInsetsController();

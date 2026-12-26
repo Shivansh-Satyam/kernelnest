@@ -97,9 +97,9 @@ flowchart TB
   app --> sys["Android itself: blocked, read-only"]
   app --> own["Other machines and the settings of the app: reachable"]
   app --> net["Internet: reachable, unless the firewall stops it"]
-  classDef good fill:#0b2a20,stroke:#4fd1a5,color:#eceff1
-  classDef open fill:#2d1117,stroke:#ef7683,color:#eceff1
-  classDef ask fill:#2a1f0c,stroke:#e5b567,color:#eceff1
+  classDef good fill:#0b2a20,stroke:#1df5a6,color:#eceff1
+  classDef open fill:#2d1117,stroke:#ff5d8f,color:#eceff1
+  classDef ask fill:#2a1f0c,stroke:#ffc53d,color:#eceff1
   class no1,o,sys good
   class bad,yes1,own,net open
   class p,f,app ask

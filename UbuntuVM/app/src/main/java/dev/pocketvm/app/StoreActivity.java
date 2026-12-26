@@ -97,6 +97,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             return WindowInsets.CONSUMED;
         });
         setContentView(page);
+        new Thread(() -> { for (Languages.Language l : Languages.all(this)) l.badge(this, 48); }, "logos").start();   // ready before they are scrolled to
         open = b == null ? getIntent().getStringExtra("id") : b.getString("id");
         build();
         LanguageJobs.listen(this, true);
@@ -323,7 +324,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             card.setBackground(Hud.press(this, new Hud.Frame(this, Hud.PANEL, Hud.LINE, 16), 16));
             LinearLayout box = Hud.column(this);
             box.setPadding(dp(16), dp(14), dp(16), dp(14));
-            box.addView(Hud.label(this, f[1], Hud.DIM));
+            box.addView(Hud.label(this, f[1], Hud.hue(3)));
             LinearLayout name = new LinearLayout(this);
             name.setGravity(Gravity.CENTER_VERTICAL);
             View badge = new View(this);
@@ -419,7 +420,8 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             if (o instanceof String s) {
                 TextView t = old != null ? (TextView) old : Hud.label(StoreActivity.this, "", Hud.DIM);
                 t.setPadding(dp(16), dp(22), dp(16), dp(6));
-                t.setText(s);
+                t.setText(s.toUpperCase(Locale.ROOT));
+                t.setContentDescription(s);
                 return t;
             }
             List<Languages.Language> l = (List<Languages.Language>) o;
@@ -547,7 +549,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         if (!l.exts().isEmpty()) fact(facts, "File endings", "." + String.join("  .", l.exts()));
         box.addView(facts, Hud.size(this, -1, -2, 0, 20, 0));
 
-        box.addView(Hud.label(this, "How it looks", Hud.DIM), Hud.size(this, -1, -2, 0, 24, 0));
+        box.addView(Hud.label(this, "How it looks", Hud.hue(1)), Hud.size(this, -1, -2, 0, 24, 0));
         TextView code = Hud.text(this, colour(l, l.sample().text().trim()), 13, Hud.TEXT, 400);
         code.setTypeface(Hud.mono(this, 400));
         code.setTextIsSelectable(true);
@@ -558,7 +560,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         side.addView(code);
         box.addView(side, Hud.size(this, -1, -2, 0, 10, 0));
         box.addView(Hud.button(this, R.drawable.ic_folder, "Open in editor", Hud.ACCENT, false, v -> edit(l.sample())), Hud.size(this, -1, 48, 0, 10, 0));
-        if (!l.more().isEmpty()) box.addView(Hud.label(this, "More examples", Hud.DIM), Hud.size(this, -1, -2, 0, 24, 2));
+        if (!l.more().isEmpty()) box.addView(Hud.label(this, "More examples", Hud.hue(2)), Hud.size(this, -1, -2, 0, 24, 2));
         for (Languages.Sample e : l.more()) box.addView(Hud.button(this, 0, e.name(), Hud.TEXT, false, v -> edit(e)), Hud.size(this, -1, 48, 0, 8, 0));
         int at = scroll;
         if (at > 0) details.post(() -> { if (details != null) details.scrollTo(0, at); });

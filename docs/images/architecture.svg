@@ -1,75 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 924" font-family="ui-monospace,Menlo,Consolas,monospace" role="img" aria-label="System design in four layers inside Android's sandbox"><defs><marker id="2cf6b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#4fd1a5"/></marker><marker id="b3c3c8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#a9b3bb"/></marker><marker id="ff5d73" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#ef7683"/></marker></defs><rect width="1000" height="924" fill="#0b0d0f"/><path d="M410,16H600V52L590,62H400V26Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 924" font-family="ui-monospace,Menlo,Consolas,monospace" role="img" aria-label="System design in four layers inside Android's sandbox"><defs><marker id="2cf6b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#1df5a6"/></marker><marker id="b3c3c8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#a9b3bb"/></marker><marker id="ff5d73" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="#ff5d8f"/></marker></defs><rect width="1000" height="924" fill="#04070a"/><path d="M410,16H600V52L590,62H400V26Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="500.0" y="44.0" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">You</text>
-<path d="M500,62V122" stroke="#4fd1a5" stroke-width="2" fill="none" marker-end="url(#4fd1a5)"/>
-<text x="512" y="97.0" font-size="13" fill="#4fd1a5" font-weight="400" text-anchor="start">tap, type, touch</text>
-<rect x="28" y="84" width="944" height="668" rx="4" fill="none" stroke="#4fd1a5" stroke-width="2.5"/>
-<text x="44" y="108" font-size="13.5" fill="#4fd1a5" font-weight="700" text-anchor="start">ANDROID&#x27;S SANDBOX FOR THIS APP: THE REAL WALL</text>
-<rect x="50" y="124" width="900" height="112" fill="#4fd1a5" fill-opacity=".05" stroke="#4fd1a5" stroke-opacity=".35"/>
-<text x="66" y="147" font-size="13.5" fill="#4fd1a5" font-weight="700" text-anchor="start">1  SCREENS</text>
-<path d="M76,160H226V210L216,220H66V170Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<path d="M500,62V122" stroke="#1df5a6" stroke-width="2" fill="none" marker-end="url(#1df5a6)"/>
+<text x="512" y="97.0" font-size="13" fill="#1df5a6" font-weight="400" text-anchor="start">tap, type, touch</text>
+<rect x="28" y="84" width="944" height="668" rx="4" fill="none" stroke="#1df5a6" stroke-width="2.5"/>
+<text x="44" y="108" font-size="13.5" fill="#1df5a6" font-weight="700" text-anchor="start">ANDROID&#x27;S SANDBOX FOR THIS APP: THE REAL WALL</text>
+<rect x="50" y="124" width="900" height="112" fill="#1df5a6" fill-opacity=".05" stroke="#1df5a6" stroke-opacity=".35"/>
+<text x="66" y="147" font-size="13.5" fill="#1df5a6" font-weight="700" text-anchor="start">1  SCREENS</text>
+<path d="M76,160H226V210L216,220H66V170Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="146.0" y="185.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Home</text>
 <text x="146.0" y="205.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">all machines</text>
-<path d="M251,160H401V210L391,220H241V170Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<path d="M251,160H401V210L391,220H241V170Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="321.0" y="185.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Explore</text>
 <text x="321.0" y="205.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">get a system</text>
-<path d="M426,160H576V210L566,220H416V170Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<path d="M426,160H576V210L566,220H416V170Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="496.0" y="185.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Desktop</text>
 <text x="496.0" y="205.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">and phone layout</text>
-<path d="M601,160H751V210L741,220H591V170Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<path d="M601,160H751V210L741,220H591V170Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="671.0" y="185.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Terminal</text>
 <text x="671.0" y="205.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">text only</text>
-<path d="M776,160H926V210L916,220H766V170Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<path d="M776,160H926V210L916,220H766V170Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="846.0" y="185.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Code</text>
 <text x="846.0" y="205.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">editor, languages</text>
 <path d="M500,236V270" stroke="#a9b3bb" stroke-width="2" fill="none" marker-end="url(#a9b3bb)"/>
-<rect x="50" y="272" width="900" height="112" fill="#6f9bef" fill-opacity=".05" stroke="#6f9bef" stroke-opacity=".35"/>
-<text x="66" y="295" font-size="13.5" fill="#6f9bef" font-weight="700" text-anchor="start">2  CORE</text>
-<path d="M76,308H342V358L332,368H66V318Z" fill="#15181b" stroke="#6f9bef" stroke-width="1.5"/>
+<rect x="50" y="272" width="900" height="112" fill="#22cfff" fill-opacity=".05" stroke="#22cfff" stroke-opacity=".35"/>
+<text x="66" y="295" font-size="13.5" fill="#22cfff" font-weight="700" text-anchor="start">2  CORE</text>
+<path d="M76,308H342V358L332,368H66V318Z" fill="#0a1219" stroke="#22cfff" stroke-width="1.5"/>
 <text x="204.0" y="333.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Installer</text>
 <text x="204.0" y="353.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">downloads and unpacks</text>
-<path d="M369,308H635V358L625,368H359V318Z" fill="#15181b" stroke="#6f9bef" stroke-width="1.5"/>
+<path d="M369,308H635V358L625,368H359V318Z" fill="#0a1219" stroke="#22cfff" stroke-width="1.5"/>
 <text x="497.0" y="333.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">VmService</text>
 <text x="497.0" y="353.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">keeps machines alive</text>
-<path d="M662,308H928V358L918,368H652V318Z" fill="#15181b" stroke="#6f9bef" stroke-width="1.5"/>
+<path d="M662,308H928V358L918,368H652V318Z" fill="#0a1219" stroke="#22cfff" stroke-width="1.5"/>
 <text x="790.0" y="333.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Guard</text>
 <text x="790.0" y="353.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">watches memory, storage</text>
 <path d="M278,384V418" stroke="#a9b3bb" stroke-width="2" fill="none" marker-end="url(#a9b3bb)"/>
 <path d="M722,384V418" stroke="#a9b3bb" stroke-width="2" fill="none" marker-end="url(#a9b3bb)"/>
-<rect x="50" y="420" width="900" height="146" fill="#e5b567" fill-opacity=".05" stroke="#e5b567" stroke-opacity=".35"/>
-<text x="66" y="443" font-size="13.5" fill="#e5b567" font-weight="700" text-anchor="start">3  MACHINES: ONE RUNS AT A TIME</text>
-<path d="M76,456H490V540L480,550H66V466Z" fill="#15181b" stroke="#e5b567" stroke-width="1.5"/>
+<rect x="50" y="420" width="900" height="146" fill="#ffc53d" fill-opacity=".05" stroke="#ffc53d" stroke-opacity=".35"/>
+<text x="66" y="443" font-size="13.5" fill="#ffc53d" font-weight="700" text-anchor="start">3  MACHINES: ONE RUNS AT A TIME</text>
+<path d="M76,456H490V540L480,550H66V466Z" fill="#0a1219" stroke="#ffc53d" stroke-width="1.5"/>
 <text x="278.0" y="489.0" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Normal machine</text>
 <text x="278.0" y="509.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">PRoot, on the phone&#x27;s own kernel</text>
 <text x="278.0" y="528.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">full speed, desktop, camera and sound</text>
-<path d="M520,456H934V540L924,550H510V466Z" fill="#15181b" stroke="#e5b567" stroke-width="1.5"/>
+<path d="M520,456H934V540L924,550H510V466Z" fill="#0a1219" stroke="#ffc53d" stroke-width="1.5"/>
 <text x="722.0" y="489.0" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Machine with its own kernel</text>
 <text x="722.0" y="509.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">QEMU, a whole computer in software</text>
 <text x="722.0" y="528.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">slower, own network card, no desktop</text>
 <path d="M278,566V612" stroke="#a9b3bb" stroke-width="2" fill="none" marker-end="url(#a9b3bb)" marker-start="url(#a9b3bb)"/>
 <text x="290" y="594.0" font-size="13" fill="#a9b3bb" font-weight="400" text-anchor="start">private socket</text>
-<rect x="50" y="614" width="900" height="122" fill="#4fd1a5" fill-opacity=".05" stroke="#4fd1a5" stroke-opacity=".35"/>
-<text x="66" y="637" font-size="13.5" fill="#4fd1a5" font-weight="700" text-anchor="start">4  GATEWAY</text>
-<path d="M76,650H490V710L480,720H66V660Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<rect x="50" y="614" width="900" height="122" fill="#1df5a6" fill-opacity=".05" stroke="#1df5a6" stroke-opacity=".35"/>
+<text x="66" y="637" font-size="13.5" fill="#1df5a6" font-weight="700" text-anchor="start">4  GATEWAY</text>
+<path d="M76,650H490V710L480,720H66V660Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="278.0" y="680.5" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Bridge, and Pulse for sound</text>
 <text x="278.0" y="700.5" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">same app?  switch on?  Android agrees?</text>
 <text x="722" y="676" font-size="14" fill="#eceff1" font-weight="400" text-anchor="middle">The only way to the phone&#x27;s hardware.</text>
 <text x="722" y="700" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">Each permission can be taken back.</text>
-<path d="M174,752V818" stroke="#4fd1a5" stroke-width="2" fill="none" marker-end="url(#4fd1a5)"/>
-<text x="186" y="790.0" font-size="13" fill="#4fd1a5" font-weight="400" text-anchor="start">if allowed</text>
-<path d="M500,752V818" stroke="#ef7683" stroke-width="2" fill="none" marker-end="url(#ef7683)" stroke-dasharray="6 5"/>
-<text x="512" y="790.0" font-size="13" fill="#ef7683" font-weight="400" text-anchor="start">off by default</text>
-<path d="M826,752V798" stroke="#ef7683" stroke-width="2" fill="none" marker-end="url(#ef7683)"/>
-<path d="M812,798L840,812M840,798L812,812" stroke="#ef7683" stroke-width="3"/>
-<text x="850" y="785" font-size="13" fill="#ef7683" font-weight="400" text-anchor="start">never</text>
-<path d="M50,820H308V894L298,904H40V830Z" fill="#15181b" stroke="#4fd1a5" stroke-width="1.5"/>
+<path d="M174,752V818" stroke="#1df5a6" stroke-width="2" fill="none" marker-end="url(#1df5a6)"/>
+<text x="186" y="790.0" font-size="13" fill="#1df5a6" font-weight="400" text-anchor="start">if allowed</text>
+<path d="M500,752V818" stroke="#ff5d8f" stroke-width="2" fill="none" marker-end="url(#ff5d8f)" stroke-dasharray="6 5"/>
+<text x="512" y="790.0" font-size="13" fill="#ff5d8f" font-weight="400" text-anchor="start">off by default</text>
+<path d="M826,752V798" stroke="#ff5d8f" stroke-width="2" fill="none" marker-end="url(#ff5d8f)"/>
+<path d="M812,798L840,812M840,798L812,812" stroke="#ff5d8f" stroke-width="3"/>
+<text x="850" y="785" font-size="13" fill="#ff5d8f" font-weight="400" text-anchor="start">never</text>
+<path d="M50,820H308V894L298,904H40V830Z" fill="#0a1219" stroke="#1df5a6" stroke-width="1.5"/>
 <text x="174.0" y="848.0" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Phone hardware</text>
 <text x="174.0" y="868.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">camera, sound, Wi-Fi,</text>
 <text x="174.0" y="887.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">Bluetooth, USB, sensors</text>
-<path d="M376,820H634V894L624,904H366V830Z" fill="#15181b" stroke="#ef7683" stroke-width="1.5"/>
+<path d="M376,820H634V894L624,904H366V830Z" fill="#0a1219" stroke="#ff5d8f" stroke-width="1.5"/>
 <text x="500.0" y="848.0" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Photos and downloads</text>
 <text x="500.0" y="868.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">only after Android&#x27;s own</text>
 <text x="500.0" y="887.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">&quot;All files&quot; switch is on</text>
-<path d="M702,820H960V894L950,904H692V830Z" fill="#15181b" stroke="#ef7683" stroke-width="1.5"/>
+<path d="M702,820H960V894L950,904H692V830Z" fill="#0a1219" stroke="#ff5d8f" stroke-width="1.5"/>
 <text x="826.0" y="848.0" font-size="16" fill="#eceff1" font-weight="700" text-anchor="middle">Other apps and Android</text>
 <text x="826.0" y="868.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">data of other apps is closed,</text>
 <text x="826.0" y="887.0" font-size="13.5" fill="#a9b3bb" font-weight="400" text-anchor="middle">system files are read-only</text></svg>

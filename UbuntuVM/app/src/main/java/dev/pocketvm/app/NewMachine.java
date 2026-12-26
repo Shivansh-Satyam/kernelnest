@@ -181,7 +181,7 @@ final class NewMachine extends ScrollView {
 
     /** How many of Kali's tools to start with. Every other one can be added later. */
     private void listSets() {
-        tools.addView(Hud.label(a, "Kali's tools", Hud.DIM), Hud.size(a, -1, -2, 0, 26, 0));
+        tools.addView(Hud.label(a, "Kali's tools", Hud.hue(5)), Hud.size(a, -1, -2, 0, 26, 0));
         List<RadioButton> all = new ArrayList<>();
         for (int i = -1; i < Tools.SETS.size(); i++) {
             Tools.Set s = i < 0 ? null : Tools.SETS.get(i);
@@ -200,7 +200,7 @@ final class NewMachine extends ScrollView {
         r.setText(twoLines(name, detail));
         r.setTextColor(Hud.TEXT);
         r.setBackground(Hud.choice(a, Hud.ACCENT));
-        if (letter != null) r.setCompoundDrawablesWithIntrinsicBounds(Hud.badge(a, letter, colour, 40), null, null, null);
+        if (letter != null) r.setCompoundDrawablesWithIntrinsicBounds(Hud.badge(a, letter, letter, colour, 40), null, null, null);
         r.setCompoundDrawablePadding(a.dp(14));
         r.setPadding(a.dp(14), a.dp(12), a.dp(14), a.dp(12));
         return r;
@@ -300,9 +300,9 @@ final class NewMachine extends ScrollView {
         SeekBar s = new SeekBar(a);
         s.setProgressDrawable(new Hud.Bar(a, colour, 4, true));
         android.graphics.drawable.GradientDrawable knob = new android.graphics.drawable.GradientDrawable();
-        knob.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        knob.setColor(colour);
-        knob.setSize(a.dp(20), a.dp(20));
+        knob.setColor(Hud.TEXT);
+        knob.setStroke(a.dp(3), colour);
+        knob.setSize(a.dp(16), a.dp(24));
         s.setThumb(knob);
         s.setSplitTrack(false);
         s.setMin(min);
@@ -320,8 +320,9 @@ final class NewMachine extends ScrollView {
         into.addView(s, Hud.size(a, -1, 42, 0, 0, 0));
     }
 
+    private int sections;
     private TextView heading(String s) {
-        TextView t = Hud.label(a, s, Hud.DIM);
+        TextView t = Hud.label(a, s, Hud.hue(sections++));
         box.addView(t, Hud.size(a, -1, -2, 0, 26, 0));
         return t;
     }
