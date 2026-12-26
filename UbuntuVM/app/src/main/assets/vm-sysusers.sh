@@ -1,7 +1,7 @@
 #!/bin/sh
 # Many phones have an older Linux kernel than systemd's tool accepts, and then packages such as udev cannot be set up.
 # This tries systemd's tool first, and otherwise creates the users and groups itself.
-# Installed as systemd-sysusers by the Virtual Machine app, which rewrites this file at every start.
+# Installed as systemd-sysusers by the KernelNest app, which rewrites this file at every start.
 real=/usr/bin/systemd-sysusers
 [ -x $real ] && $real "$@" 2>/dev/null && exit 0
 set -f

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts and stops services in a machine without systemd. Installed as systemctl and service by the Virtual Machine app, which rewrites this file.
+# Starts and stops services in a machine without systemd. Installed as systemctl and service by the KernelNest app, which rewrites this file.
 # Everything started in a terminal ends with that terminal. So services run in a session of their own, "Services", which the app opens when one is
 # asked for, or together with the machine when one is enabled. The session ends by itself when no service is left.
 RUN=/run/vm-services ON=/etc/vm-services LOGS=/var/log/vm-services UNITS="/etc/systemd/system /run/systemd/system /usr/lib/systemd/system /lib/systemd/system"
@@ -155,7 +155,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
   -q|--quiet) quiet=1 ;; --now) now_=1 ;;
   --user) echo "Services of a single user need systemd, which this machine does not have." >&2; exit 1 ;;
-  --version) echo "systemd 0 (stand-in of the Virtual Machine app)"; exit ;;
+  --version) echo "systemd 0 (stand-in of the KernelNest app)"; exit ;;
   -t|-n|-p|-o|-H|-M|-s|--type|--property|--lines|--output|--signal|--state) shift ;;
   -*) ;;
   *) words+=("$1") ;;
@@ -166,7 +166,7 @@ case "$action" in
 ""|list-units|list-unit-files) all ;;
 daemon-reload|daemon-reexec|reset-failed|mask|unmask|preset|set-default|isolate|kill|show|import-environment|set-environment) ;;
 is-system-running) echo running ;;
-poweroff|reboot|halt|shutdown|suspend|hibernate) echo "Turn the machine off or on again in the Virtual Machine app." >&2; exit 1 ;;
+poweroff|reboot|halt|shutdown|suspend|hibernate) echo "Turn the machine off or on again in the KernelNest app." >&2; exit 1 ;;
 cat) for n; do cat "$(unit "${n%.service}")"; done ;;
 start|stop|restart|reload|status|enable|disable|is-enabled|is-active|is-failed|try-restart|reload-or-restart|condrestart|force-reload)
   [ $# -gt 0 ] || { [ "$action" = status ] && { all; exit; }; echo "Which service?" >&2; exit 1; }

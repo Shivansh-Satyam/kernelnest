@@ -503,7 +503,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
 
     private void copy(Languages.Sample e, File f) {
         try { Files.write(f.toPath(), e.text().getBytes(StandardCharsets.UTF_8)); Code.open(this, f); }
-        catch (IOException x) { Log.w("VirtualMachine", "example", x); tell("The example could not be saved", "Check that the phone has free storage, then try again."); }
+        catch (IOException x) { Log.w("KernelNest", "example", x); tell("The example could not be saved", "Check that the phone has free storage, then try again."); }
     }
 
     private void machines() {
@@ -670,7 +670,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             VmService.open(this, l.name(), "/bin/sh", "-c", "exec " + l.repl());
             if (VmService.ui != null) VmService.ui.showTerminal();
             startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("terminal", true));
-        } catch (Exception e) { Log.w("VirtualMachine", "prompt", e); tell("It could not start", String.valueOf(e.getMessage())); }
+        } catch (Exception e) { Log.w("KernelNest", "prompt", e); tell("It could not start", String.valueOf(e.getMessage())); }
     }
 
     private void library(Languages.Language l) {

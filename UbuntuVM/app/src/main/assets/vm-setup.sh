@@ -1,6 +1,6 @@
 #!/bin/sh
 # Brings a machine up to date and adds what was chosen when it was created. Safe to run again.
-# Managed by the Virtual Machine app, which rewrites this file at every start.
+# Managed by the KernelNest app, which rewrites this file at every start.
 say() { printf '\n\033[1;33m== %s\033[0m\n' "$1"; }
 fail() { printf '\n\033[1;31m%s\033[0m\n' "$1"; exit 1; }
 retry() { for n in 1 2 3; do "$@" && return 0; echo "That did not finish. Trying again..."; sleep 4; done; return 1; }

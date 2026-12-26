@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs after every installation. Adjusts programs that would not start in a machine without a kernel of its own, whatever version they have.
-# Managed by the Virtual Machine app, which rewrites this file.
+# Managed by the KernelNest app, which rewrites this file.
 BIN=/usr/local/bin APPS=/usr/local/share/applications MARK="# Made by vm-wrap"
 
 [ -e /usr/bin/java ] && ln -sf vm-java $BIN/java || { [ -L $BIN/java ] && rm -f /usr/local/bin/java; }

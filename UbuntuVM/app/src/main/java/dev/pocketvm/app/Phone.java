@@ -249,7 +249,7 @@ final class Phone {
             return 0;
         }
         if (Build.VERSION.SDK_INT >= 33) Bridge.allowed(c.app, "notifications", Manifest.permission.POST_NOTIFICATIONS);
-        if (!m.areNotificationsEnabled()) return c.fail("Android does not let the app show messages. Switch on Notifications for Virtual Machine in Android's settings.");
+        if (!m.areNotificationsEnabled()) return c.fail("Android does not let the app show messages. Switch on Notifications for KernelNest in Android's settings.");
         String text = w.rest().isEmpty() ? text(c) : String.join(" ", w.rest());
         String channel = w.has("--silent") ? "quiet" : "messages";
         m.createNotificationChannel(new NotificationChannel("messages", "Messages from Linux programs", NotificationManager.IMPORTANCE_DEFAULT));

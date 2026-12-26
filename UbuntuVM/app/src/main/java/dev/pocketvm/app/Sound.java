@@ -52,14 +52,14 @@ final class Sound {
     private static BroadcastReceiver watcher;
     private static long told;
 
-    private static final String ALSA = "# Made by the Virtual Machine app. It keeps this file up to date as long as this line stays.\n"
+    private static final String ALSA = "# Made by the KernelNest app. It keeps this file up to date as long as this line stays.\n"
             + "# ALSA programs play and record with the phone.\n"
             + "pcm_type.vm { lib \"/usr/local/lib/vm-alsa.so\" }\n"
             + "ctl_type.vm { lib \"/usr/local/lib/vm-alsa.so\" }\n"
             + "pcm.!default { type plug slave.pcm { type vm } hint { show on description \"Phone\" } }\n"
             + "ctl.!default { type vm }\n";
     /** Programs in a session find the server through PULSE_SERVER. Those of another user, or started with sudo, find it here. */
-    private static final String PULSE = "# Made by the Virtual Machine app.\ndefault-server = unix:/run/vm/pulse\nautospawn = no\nenable-shm = no\n";
+    private static final String PULSE = "# Made by the KernelNest app.\ndefault-server = unix:/run/vm/pulse\nautospawn = no\nenable-shm = no\n";
 
     private Sound() {}
 
@@ -73,7 +73,8 @@ final class Sound {
     /** Writes the file unless the user has made it his own. */
     private static void keep(File f, String text) throws IOException {
         String now = f.exists() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null;
-        if (text.equals(now) || now != null && !now.startsWith(text.substring(0, text.indexOf('\n')))) return;
+        // Machines made before the app was renamed have the old name in the first line.
+        if (text.equals(now) || now != null && !now.startsWith("# Made by the KernelNest app.") && !now.startsWith("# Made by the Virtual Machine app.")) return;
         f.getParentFile().mkdirs();
         Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
     }

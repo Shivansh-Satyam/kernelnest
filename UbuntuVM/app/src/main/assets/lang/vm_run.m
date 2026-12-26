@@ -1,4 +1,4 @@
-% Runs an Octave program: tells the line of a mistake, and saves its charts where the Virtual Machine app displays them. Used by vm-run.
+% Runs an Octave program: tells the line of a mistake, and saves its charts where the KernelNest app displays them. Used by vm-run.
 function vm_run (file, charts)
   if (charts)
     % Gnuplot draws without a screen, the other ways need one.

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Plays, records and speaks with the phone, and adds what other sound programs need.
-# Managed by the Virtual Machine app, which rewrites this file at every start.
+# Managed by the KernelNest app, which rewrites this file at every start.
 help() { cat <<'END'
 Sound with the phone's speaker and microphone.
 

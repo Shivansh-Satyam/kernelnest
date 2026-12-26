@@ -1,6 +1,6 @@
 #!/bin/sh
-# Gets this machine a Linux kernel of its own from its own distribution, for "Start with its own kernel" in the Virtual Machine app.
-# Managed by the Virtual Machine app, which rewrites this file at every start.
+# Gets this machine a Linux kernel of its own from its own distribution, for "Start with its own kernel" in the KernelNest app.
+# Managed by the KernelNest app, which rewrites this file at every start.
 say() { printf '\n\033[1;33m== %s\033[0m\n' "$1"; }
 fail() { printf '\n\033[1;31m%s\033[0m\n' "$1"; exit 1; }
 retry() { for n in 1 2 3; do "$@" && return 0; echo "That did not finish. Trying again..."; sleep 4; done; return 1; }
@@ -15,7 +15,7 @@ need() { command -v apt-get >/dev/null || command -v apk >/dev/null || fail "The
 # Kernel packages insist on a tool that makes memory disks. This empty package stands in for it where none is installed.
 stand_in() {
   dpkg-query -W -f '${Provides} ${Package} ${Status}\n' 2>/dev/null | grep ' installed$' | grep -qE 'linux-initramfs-tool|initramfs-tools |dracut ' && return
-  d=$(mktemp -d) && mkdir "$d/DEBIAN" && printf 'Package: vm-memory-disk\nVersion: 1\nArchitecture: all\nMaintainer: Virtual Machine app <none@localhost>\nProvides: linux-initramfs-tool\nDescription: Stands in for a memory disk tool\n The Virtual Machine app makes the memory disk for this kernel itself.\n' > "$d/DEBIAN/control" \
+  d=$(mktemp -d) && mkdir "$d/DEBIAN" && printf 'Package: vm-memory-disk\nVersion: 1\nArchitecture: all\nMaintainer: KernelNest app <none@localhost>\nProvides: linux-initramfs-tool\nDescription: Stands in for a memory disk tool\n The KernelNest app makes the memory disk for this kernel itself.\n' > "$d/DEBIAN/control" \
     && chmod 755 "$d" "$d/DEBIAN" && dpkg-deb -b "$d" "$d.deb" >/dev/null && dpkg -i "$d.deb" >/dev/null; rm -rf "$d" "$d.deb"
 }
 

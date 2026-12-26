@@ -1,6 +1,6 @@
 #!/bin/bash
 # Reads a Linux ISO or squashfs image from standard input and writes its files as tar to standard output.
-# Managed by the Virtual Machine app, which rewrites this file at every start.
+# Managed by the KernelNest app, which rewrites this file at every start.
 set -o pipefail
 if ! command -v bsdtar >/dev/null || ! command -v sqfs2tar >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive

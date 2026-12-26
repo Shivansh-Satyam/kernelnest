@@ -34,7 +34,7 @@ final class Nmcli {
             else if (o.equals("f") || o.equals("fields")) fields = more ? words.get(++i) : v;
             else if (o.equals("g") || o.equals("get-values")) { terse = values = true; fields = more ? words.get(++i) : v; }
             else if ((o.equals("m") || o.equals("mode") || o.equals("c") || o.equals("colors") || o.equals("e") || o.equals("escape") || o.equals("w") || o.equals("wait")) && more) i++;
-            else if (o.equals("v") || o.equals("version")) { c.print("nmcli tool, answered by the Virtual Machine app"); return 0; }
+            else if (o.equals("v") || o.equals("version")) { c.print("nmcli tool, answered by the KernelNest app"); return 0; }
         }
         String part = word(what, 0, "general"), then = word(what, 1, "");
         if (starts("device", part)) {

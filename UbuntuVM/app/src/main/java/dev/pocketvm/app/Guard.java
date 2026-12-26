@@ -51,7 +51,7 @@ final class Guard extends Thread {
         this.c = c;
         root = Ubuntu.root(c);
         m = Machine.of(c, root);
-        awake = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "VirtualMachine:tools");
+        awake = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "KernelNest:tools");
         awake.setReferenceCounted(false);
     }
 
@@ -116,7 +116,7 @@ final class Guard extends Thread {
 
     @Override public void run() {
         while (!stop) {
-            try { check(); } catch (IOException | RuntimeException e) { Log.w("VirtualMachine", "guard", e); }
+            try { check(); } catch (IOException | RuntimeException e) { Log.w("KernelNest", "guard", e); }
             try { sleep(watched ? 1000 : 2000); } catch (InterruptedException e) { return; }
         }
     }
@@ -233,7 +233,7 @@ final class Guard extends Thread {
                 }
                 @Override public FileVisitResult visitFileFailed(Path f, IOException e) { return FileVisitResult.CONTINUE; }
             });
-        } catch (IOException e) { Log.w("VirtualMachine", "size", e); }
+        } catch (IOException e) { Log.w("KernelNest", "size", e); }
         return sum[0];
     }
 

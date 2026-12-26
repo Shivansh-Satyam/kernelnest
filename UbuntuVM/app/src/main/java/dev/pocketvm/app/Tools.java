@@ -102,7 +102,7 @@ final class Tools {
             VmService.services = VmService.open(c, "Services", "/usr/local/bin/vm-service", "serve");
             VmService.services.updateSize(80, 24);   // a session only starts once it has a size, and this one has no screen yet
             if (VmService.ui != null) VmService.ui.showSessions();
-        } catch (Exception e) { Log.w("VirtualMachine", "services", e); }
+        } catch (Exception e) { Log.w("KernelNest", "services", e); }
     }
 
     /** Adds one of Kali's sets to a machine that exists. It continues at the next start if it is interrupted. */

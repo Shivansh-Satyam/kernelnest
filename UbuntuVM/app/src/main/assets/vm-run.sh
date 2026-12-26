@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs a program from its source code: vm-run [--input FILE] FILE [ARGUMENTS...]. Compiles it first if its language needs that.
 # Prints nothing of its own but what a compiler says. Exit code: the program's own, 125 if it could not be compiled, 127 if its language is missing.
-# Installed by the Virtual Machine app, which rewrites this file at every start.
+# Installed by the KernelNest app, which rewrites this file at every start.
 say() { echo "$*" >&2; }
 no() { say "$*"; exit 125; }
 input=

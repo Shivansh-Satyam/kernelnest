@@ -88,10 +88,10 @@ final class Installer {
                 Ubuntu.delete(root);
                 if (!part.renameTo(root)) throw new IOException("Cannot finish installing");
             } catch (Exception | StackOverflowError e) {
-                Log.e("VirtualMachine", "install failed", e);
+                Log.e("KernelNest", "install failed", e);
                 error = cancelled ? "Cancelled." : e.getMessage() == null ? e.toString() : e.getMessage();
             }
-            try { Ubuntu.delete(new File(app.getFilesDir(), folder + ".partial")); } catch (IOException e) { Log.w("VirtualMachine", e); }
+            try { Ubuntu.delete(new File(app.getFilesDir(), folder + ".partial")); } catch (IOException e) { Log.w("KernelNest", e); }
             String result = error;
             MAIN.post(() -> {
                 running = false;

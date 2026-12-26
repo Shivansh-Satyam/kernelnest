@@ -1,5 +1,5 @@
 #!/bin/sh
-# Managed by the Virtual Machine app.
+# Managed by the KernelNest app.
 # Android shows no app the phone's network card, so tcpdump, tshark and dumpcap find nothing to listen to. The app can record all the same, see
 # vm-capture. This script stands in front of the three: when one of them has to record, it gets the packets from there. Reading files stays as it is.
 me=${0##*/}

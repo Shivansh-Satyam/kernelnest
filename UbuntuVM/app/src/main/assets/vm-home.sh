@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# The phone interface: a touch home screen for the machine's tools and apps. Managed by the Virtual Machine app, which rewrites this file.
+# The phone interface: a touch home screen for the machine's tools and apps. Managed by the KernelNest app, which rewrites this file.
 import ctypes, datetime, os, re, shlex, shutil, signal, socket, subprocess, sys, threading
 import gi
 for name, version in (("Gdk", "3.0"), ("Gtk", "3.0"), ("Wnck", "3.0")): gi.require_version(name, version)   # some tools bring newer ones along

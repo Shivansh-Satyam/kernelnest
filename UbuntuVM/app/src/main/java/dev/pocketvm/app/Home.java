@@ -57,7 +57,7 @@ final class Home extends ScrollView {
 
         LinearLayout top = new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = Hud.text(a, "Virtual Machine", 25, Hud.TEXT, 800);
+        TextView title = Hud.text(a, "KernelNest", 25, Hud.TEXT, 800);
         title.setLetterSpacing(-0.03f);
         title.setAccessibilityHeading(true);
         top.addView(title, Hud.size(a, 0, -2, 1, 0, 0));

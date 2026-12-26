@@ -199,7 +199,7 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
             java.io.FileDescriptor fd = android.system.Os.open(pipe.getPath(), android.system.OsConstants.O_WRONLY | android.system.OsConstants.O_NONBLOCK, 0);
             byte[] b = (word + "\n").getBytes();
             try { android.system.Os.write(fd, b, 0, b.length); } finally { android.system.Os.close(fd); }
-        } catch (android.system.ErrnoException | IOException e) { Log.w("VirtualMachine", "shell", e); }
+        } catch (android.system.ErrnoException | IOException e) { Log.w("KernelNest", "shell", e); }
     }
 
     /** Starts the desktop at the size of the free screen area, or adjusts a running one to it. */
@@ -210,7 +210,7 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
         if (rfb != null) { rfb.setSize(w, h); return; }
         boolean running = VmService.desktop != null && VmService.desktop.isRunning();
         try { VmService.openDesktop(this, w, h, dpi(), phone); } catch (Exception e) {
-            Log.e("VirtualMachine", "desktop", e);
+            Log.e("KernelNest", "desktop", e);
             message.setText("The desktop could not start: " + e.getMessage());
             return;
         }
@@ -231,8 +231,8 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
                 Process p = Ubuntu.process(this, Ubuntu.root(this), "/usr/local/bin/vm-desktop", phone ? "phone-scale" : "scale", dpi).redirectErrorStream(true).start();
                 p.getOutputStream().close();
                 byte[] b = new byte[4096];
-                for (int n; (n = p.getInputStream().read(b)) > 0; ) Log.i("VirtualMachine", new String(b, 0, n));
-            } catch (Exception e) { Log.w("VirtualMachine", "scale", e); }
+                for (int n; (n = p.getInputStream().read(b)) > 0; ) Log.i("KernelNest", new String(b, 0, n));
+            } catch (Exception e) { Log.w("KernelNest", "scale", e); }
         }, "desktop-scale").start();
     }
 

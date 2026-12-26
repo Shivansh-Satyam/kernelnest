@@ -54,8 +54,8 @@ final class Explore extends ScrollView {
         more.addView(Hud.text(a, "Getting the full list\u2026", 13, Hud.DIM, 400), Hud.size(a, -1, -2, 0, 24, 0));
         new Thread(() -> {
             List<NewMachine.Choice> ubuntu = new ArrayList<>(), other = new ArrayList<>();
-            try { ubuntu.addAll(MainActivity.ubuntus(a)); } catch (Exception e) { Log.w("VirtualMachine", "list", e); }
-            try { other.addAll(MainActivity.others(a)); } catch (Exception e) { Log.w("VirtualMachine", "list", e); }
+            try { ubuntu.addAll(MainActivity.ubuntus(a)); } catch (Exception e) { Log.w("KernelNest", "list", e); }
+            try { other.addAll(MainActivity.others(a)); } catch (Exception e) { Log.w("KernelNest", "list", e); }
             a.runOnUiThread(() -> {
                 if (!isAttachedToWindow()) return;
                 more.removeAllViews();

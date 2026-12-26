@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs programming languages: vm-lang list [--fast] | size [ID...] | get ID... | remove ID | lib ID NAME. Lines that start with @@ are for the app.
-# Installed by the Virtual Machine app, which rewrites this file at every start.
+# Installed by the KernelNest app, which rewrites this file at every start.
 share=/usr/local/share/virtual-machine table=/usr/local/share/virtual-machine/languages.tsv
 state=/var/lib/vm-lang cache=/var/cache/vm-lang log=/tmp/vm-lang.log
 export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l PIP_BREAK_SYSTEM_PACKAGES=1 PIP_ROOT_USER_ACTION=ignore PIP_DISABLE_PIP_VERSION_CHECK=1

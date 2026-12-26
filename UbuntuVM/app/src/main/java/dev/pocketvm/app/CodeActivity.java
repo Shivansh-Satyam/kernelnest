@@ -602,7 +602,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
                     long disk = o.file.lastModified();
                     if (disk != 0 && disk != o.stamp && !Code.read(o.file).equals(text)) { runOnUiThread(() -> changedOutside(o, text)); return; }
                     Code.write(o.file, text);
-                } catch (IOException e) { Log.w("VirtualMachine", "save", e); why = String.valueOf(e.getMessage()); }
+                } catch (IOException e) { Log.w("KernelNest", "save", e); why = String.valueOf(e.getMessage()); }
                 if (why == null) o.stamp = o.file.lastModified();
                 String w = why;
                 runOnUiThread(() -> { if (w != null) { o.saved = -1; if (!open.contains(o)) { open.add(o); showTabs(); } say(o.file.getName() + " could not be saved. Is the phone's storage full?", "Try again", this::saveAll); } else if (resumed) panel.saved(); });
@@ -615,7 +615,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
     private void changedOutside(Open o, String mine) {
         if (o.asking) return;
         if (isDestroyed() || !open.contains(o)) {   // nobody can be asked, so both are kept
-            Code.IO.execute(() -> { try { Code.write(new File(o.file.getParentFile(), "mine-" + o.file.getName()), mine); } catch (IOException e) { Log.w("VirtualMachine", "save", e); } });
+            Code.IO.execute(() -> { try { Code.write(new File(o.file.getParentFile(), "mine-" + o.file.getName()), mine); } catch (IOException e) { Log.w("KernelNest", "save", e); } });
             return;
         }
         o.asking = true;
@@ -655,7 +655,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
             JSONArray a = new JSONArray();
             for (Open o : open) a.put(new JSONObject().put("file", o.file.getPath()).put("x", o.x).put("y", o.y).put("line", o.doc.cursor.line()).put("col", o.doc.cursor.col()).put("now", o == now));
             Code.prefs(this).edit().putString("open", a.toString()).apply();
-        } catch (JSONException e) { Log.w("VirtualMachine", "remember", e); }
+        } catch (JSONException e) { Log.w("KernelNest", "remember", e); }
     }
 
     private void restore(Runnable then) {
@@ -669,7 +669,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
                     File f = Code.own(this, new File(j.getString("file")));
                     if (f != null && f.isFile()) try { l.add(new Object[]{f, Code.read(f), j}); } catch (IOException e) { /* no longer readable */ }
                 }
-            } catch (JSONException e) { Log.w("VirtualMachine", "restore", e); }
+            } catch (JSONException e) { Log.w("KernelNest", "restore", e); }
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 Open show = null;
@@ -1131,7 +1131,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         Code.IO.execute(() -> {
             File last = null;
             String why = null;
-            for (Uri u : all) try { last = Code.take(this, u, into); } catch (IOException | RuntimeException e) { Log.w("VirtualMachine", "import", e); why = e instanceof Code.Refused ? e.getMessage() : "The file could not be read."; }
+            for (Uri u : all) try { last = Code.take(this, u, into); } catch (IOException | RuntimeException e) { Log.w("KernelNest", "import", e); why = e instanceof Code.Refused ? e.getMessage() : "The file could not be read."; }
             File f = last;
             String w = why;
             runOnUiThread(() -> {
@@ -1178,7 +1178,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
             Code.IO.execute(() -> {
                 String said = f.getName() + " is saved.";
                 try (java.io.OutputStream o = getContentResolver().openOutputStream(data.getData(), "wt")) { Files.copy(Code.give(this, f).toPath(), o); }
-                catch (IOException | RuntimeException e) { Log.w("VirtualMachine", "export", e); said = "It could not be saved there."; }
+                catch (IOException | RuntimeException e) { Log.w("KernelNest", "export", e); said = "It could not be saved there."; }
                 String s = said;
                 runOnUiThread(() -> { if (!isDestroyed()) say(s, null, null); });
             });

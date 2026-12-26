@@ -191,7 +191,7 @@ static void systemd(void) {
     char to[200];
     mkdir("/run/systemd", 0755); mkdir("/run/systemd/system", 0755); mkdir("/run/systemd/system/sysinit.target.wants", 0755);
     for (size_t i = 0; i < sizeof skip / sizeof *skip; i++) { snprintf(to, sizeof to, "/run/systemd/system/%s", skip[i]); if (symlink("/dev/null", to)) { /* already there */ } }
-    write_unit("vm-agent.service", "[Unit]\nDescription=Terminals of the Virtual Machine app\nDefaultDependencies=no\nConflicts=shutdown.target\nBefore=shutdown.target\n"
+    write_unit("vm-agent.service", "[Unit]\nDescription=Terminals of the KernelNest app\nDefaultDependencies=no\nConflicts=shutdown.target\nBefore=shutdown.target\n"
             "[Service]\nExecStart=/run/vm/init agent\nRestart=always\nKillMode=mixed\nTimeoutStopSec=5\nIgnoreSIGPIPE=no\nOOMPolicy=continue\n");
     if (symlink("../vm-agent.service", "/run/systemd/system/sysinit.target.wants/vm-agent.service")) { /* already there */ }
     mkdir("/run/systemd/system/ifupdown-pre.service.d", 0755);   // the network is up already, and this waits for all hardware first

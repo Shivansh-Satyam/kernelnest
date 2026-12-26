@@ -150,7 +150,7 @@ final class LanguageJobs {
             else publish(c, root, now);
             if (keep.length() > 0) Files.write(known.toPath(), keep.toString().getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {
-            Log.w("VirtualMachine", "languages", e);
+            Log.w("KernelNest", "languages", e);
             error = "This machine could not start. Open it on the first page to see why.";
         }
         String result = error;
@@ -246,7 +246,7 @@ final class LanguageJobs {
                     new Thread(() -> follow(c, j), "language-log").start();
                 });
             } catch (Exception e) {
-                Log.w("VirtualMachine", "language", e);
+                Log.w("KernelNest", "language", e);
                 MAIN.post(() -> { j.reason = "The machine could not start. " + e.getMessage(); j.exit = 1; over(c, j); });
             }
         }, "language-start").start();

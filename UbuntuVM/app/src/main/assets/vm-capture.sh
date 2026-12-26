@@ -1,5 +1,5 @@
 #!/bin/sh
-# Managed by the Virtual Machine app.
+# Managed by the KernelNest app.
 # Records network traffic without root. The app does the recording, and vm-packets brings it here in the format of Wireshark and tcpdump.
 help() { cat <<'END'
 vm-capture records what goes over the network. It needs no root.

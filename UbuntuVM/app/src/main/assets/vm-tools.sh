@@ -1,5 +1,5 @@
 #!/bin/sh
-# Kali's tools from the command line, and behind the Tools page of the phone layout. Managed by the Virtual Machine app, which rewrites this file.
+# Kali's tools from the command line, and behind the Tools page of the phone layout. Managed by the KernelNest app, which rewrites this file.
 DATA=/usr/local/share/virtual-machine/tools.tsv DIR=/var/cache/vm-tools LISTS=/var/lib/apt/lists LOG=/var/log/vm-tools.log
 LIST=$DIR/list
 export LC_ALL=C.UTF-8

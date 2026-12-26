@@ -1,4 +1,4 @@
-"""Lets Matplotlib's show() save the pictures where the Virtual Machine app displays them. Used as MPLBACKEND by vm-run."""
+"""Lets Matplotlib's show() save the pictures where the KernelNest app displays them. Used as MPLBACKEND by vm-run."""
 import os
 import time
 

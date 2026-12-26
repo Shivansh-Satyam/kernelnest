@@ -219,7 +219,7 @@ final class CodePanel extends LinearLayout implements TerminalViewClient {
         if (term != null) term.setVisibility(terminal ? VISIBLE : INVISIBLE);
         if (show == Show.WEB && web == null && waiting == null) {
             try { web = new CodeWeb(a, m -> { if (messages.size() < 500) messages.add(m); if (console) fill(); else { header(); if (messages.size() == 1) strip(); } }); body.addView(web, new FrameLayout.LayoutParams(-1, -1)); }
-            catch (RuntimeException e) { Log.w("VirtualMachine", "webview", e); show = Show.PROGRAM; page = null; site = null; a.say("This phone has no web view, which the preview needs.", null, null); }   // removed or being updated
+            catch (RuntimeException e) { Log.w("KernelNest", "webview", e); show = Show.PROGRAM; page = null; site = null; a.say("This phone has no web view, which the preview needs.", null, null); }   // removed or being updated
         }
         if (web != null) web.setVisibility(show == Show.WEB && waiting == null && !console ? VISIBLE : INVISIBLE);
         if (notice != null) { body.removeView(notice.getParent() instanceof ScrollView p ? p : notice); notice = null; }

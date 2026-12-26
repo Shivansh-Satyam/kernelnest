@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Virtual Machine</string>
+    <string name="app_name">KernelNest</string>
     <string name="desktop_size">This downloads the desktop, about 170 MB. Use Wi-Fi, and keep the app open until it finishes.</string>
     <color name="ink">#000000</color>
     <color name="panel">#080D0F</color>

@@ -1,6 +1,6 @@
 #!/bin/sh
 # An installation that was cut off, for example because its session was closed, makes apt refuse everything after it. This finishes it first.
-# Installed as apt and apt-get by the Virtual Machine app, which rewrites this file at every start.
+# Installed as apt and apt-get by the KernelNest app, which rewrites this file at every start.
 me=/usr/bin/${0##*/}
 d=/var/lib/dpkg
 if { [ -n "$(ls $d/updates 2>/dev/null)" ] || grep -qE '^Status: [a-z]+ reinstreq ' $d/status 2>/dev/null; } && ! grep -qx dpkg /proc/[0-9]*/comm 2>/dev/null; then

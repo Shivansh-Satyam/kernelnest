@@ -1,11 +1,11 @@
 #!/bin/sh
 # Programs ask pkexec to run something as root after a password. Everyone is root in this machine, and the service that asks cannot run here.
-# Managed by the Virtual Machine app, which rewrites this file.
+# Managed by the KernelNest app, which rewrites this file.
 while :; do
   case "$1" in
   --user|-u) shift 2 ;;
   --disable-internal-agent|--keep-cwd) shift ;;
-  --version) echo "pkexec version 0 (stand-in of the Virtual Machine app)"; exit ;;
+  --version) echo "pkexec version 0 (stand-in of the KernelNest app)"; exit ;;
   *) break ;;
   esac
 done

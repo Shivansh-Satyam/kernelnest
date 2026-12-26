@@ -78,10 +78,10 @@ final class CodeRun {
             try {
                 if (pictures != null) {
                     Ubuntu.delete(pictures.getParentFile());
-                    if (!pictures.mkdirs()) Log.w("VirtualMachine", "no folder for pictures");
+                    if (!pictures.mkdirs()) Log.w("KernelNest", "no folder for pictures");
                 }
                 l = Ubuntu.launch(c, command.toArray(new String[0]));
-            } catch (Exception e) { Log.w("VirtualMachine", "run", e); why = e.getMessage() == null ? e.toString() : e.getMessage(); }
+            } catch (Exception e) { Log.w("KernelNest", "run", e); why = e.getMessage() == null ? e.toString() : e.getMessage(); }
             Ubuntu.Launch ready = l;
             String problem = why;
             MAIN.post(() -> {
@@ -203,7 +203,7 @@ final class CodeRun {
             boolean inner = language.id().equals("python");
             if (!bare.isEmpty()) { int i = bare.get(inner ? bare.size() - 1 : 0); Place p = l.get(i); l.set(i, new Place(p.file, p.line, p.col, end)); }
             if (inner) java.util.Collections.reverse(l);
-        } catch (RuntimeException e) { Log.w("VirtualMachine", "places", e); }
+        } catch (RuntimeException e) { Log.w("KernelNest", "places", e); }
         return l;
     }
 

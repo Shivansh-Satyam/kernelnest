@@ -1,8 +1,10 @@
-# Virtual Machine
+# KernelNest
+
+*Called Virtual Machine up to version 1.4. The new version installs over the old one and keeps your machines.*
 
 **Linux computers on an Android phone or tablet, without root.** Kali, Ubuntu, Debian and others, with a desktop, a layout made for phones, a terminal, a code editor for 49 languages, and a small Linux of our own with its own kernel.
 
-> **Status: beta 1.4.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
+> **Status: beta 1.5.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
 
 | Home | Kali, phone layout | Code |
 |---|---|---|
@@ -30,8 +32,8 @@
 | Root | not needed, and not recommended |
 
 ## Install and set up
-1. Download [`VirtualMachine-arm64.apk`](VirtualMachine-arm64.apk) to the phone and open it. Android asks you to allow installing unknown apps for the app you opened it with.
-2. Open **Virtual Machine**. The first screen reads the phone and suggests a system and sensible limits.
+1. Download [`KernelNest-arm64.apk`](KernelNest-arm64.apk) to the phone and open it. Android asks you to allow installing unknown apps for the app you opened it with.
+2. Open **KernelNest**. The first screen reads the phone and suggests a system and sensible limits.
 3. Choose a system. **Ubuntu 24.04** is in the app and starts without internet. **Kali** is downloaded, about 80 MB, more with tools.
 4. Decide whether you want the desktop, the phone layout and, for Kali, a set of tools.
 5. Allow notifications and running in the background, so that Android does not stop the machine.

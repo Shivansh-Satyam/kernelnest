@@ -66,7 +66,7 @@ public final class UbuntuFilesProvider extends DocumentsProvider {
     @Override public Cursor queryRoots(String[] p) {
         MatrixCursor c = new MatrixCursor(p != null ? p : ROOT_COLS);
         if (Ubuntu.installed(getContext()))
-            c.newRow().add(Root.COLUMN_ROOT_ID, "ubuntu").add(Root.COLUMN_TITLE, Ubuntu.name(Ubuntu.root(getContext()))).add(Root.COLUMN_SUMMARY, "Virtual Machine")
+            c.newRow().add(Root.COLUMN_ROOT_ID, "ubuntu").add(Root.COLUMN_TITLE, Ubuntu.name(Ubuntu.root(getContext()))).add(Root.COLUMN_SUMMARY, "KernelNest")
                     .add(Root.COLUMN_ICON, R.mipmap.ic_launcher).add(Root.COLUMN_DOCUMENT_ID, Ubuntu.root(getContext()).getName() + ":/")
                     .add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE | Root.FLAG_SUPPORTS_IS_CHILD | Root.FLAG_LOCAL_ONLY)
                     .add(Root.COLUMN_AVAILABLE_BYTES, Ubuntu.root(getContext()).getUsableSpace());

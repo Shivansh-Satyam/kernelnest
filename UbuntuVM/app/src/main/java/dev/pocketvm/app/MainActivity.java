@@ -378,7 +378,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
                 List<NewMachine.Choice> l = new ArrayList<>();
                 try {
                     l.addAll(i == 0 ? ubuntus(this) : others(this));
-                } catch (Exception e) { Log.w("VirtualMachine", "list", e); }
+                } catch (Exception e) { Log.w("KernelNest", "list", e); }
                 runOnUiThread(() -> {
                     if (isFinishing() || !wait.isShowing()) return;
                     wait.dismiss();
@@ -434,7 +434,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     private String fileName(Uri uri) {
         try (android.database.Cursor q = getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (q != null && q.moveToFirst()) return q.getString(0);
-        } catch (RuntimeException e) { Log.w("VirtualMachine", e); }
+        } catch (RuntimeException e) { Log.w("KernelNest", e); }
         return "Chosen file";
     }
 
@@ -507,7 +507,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
             VmService.setup.updateSize(80, 24);   // it starts once it has a size, which the screen only gives when it shows
             attach(VmService.setup);
         } catch (Exception e) {
-            Log.e("VirtualMachine", "setup", e);
+            Log.e("KernelNest", "setup", e);
             tell("The setup could not start", String.valueOf(e.getMessage()));
         }
     }
@@ -521,7 +521,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         }
         if (Engine.volt(Ubuntu.root(this))) { startEngine(false); return; }
         try { attach(VmService.open(this, null)); } catch (Exception e) {
-            Log.e("VirtualMachine", "cannot start", e);
+            Log.e("KernelNest", "cannot start", e);
             Toast.makeText(this, "It could not start: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
@@ -578,7 +578,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
             Engine e = null;
             String error = null;
             try { e = Engine.prepare(this, machine, full, n -> runOnUiThread(() -> { p.setVisibility(View.VISIBLE); p.setProgress(n); t.setText("Unpacking the virtual machine. This happens only once."); })); }
-            catch (Exception x) { Log.e("VirtualMachine", "engine", x); error = String.valueOf(x.getMessage()); }
+            catch (Exception x) { Log.e("KernelNest", "engine", x); error = String.valueOf(x.getMessage()); }
             Engine made = e;
             String why = error;
             runOnUiThread(() -> {
@@ -588,7 +588,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
                     made.start();
                     showTerminal();
                 } catch (IllegalStateException x) {   // Android does not allow it from the background
-                    Log.e("VirtualMachine", "engine", x);
+                    Log.e("KernelNest", "engine", x);
                     Engine.now = null;
                     if (made != null && made.session != null) { made.session.finishIfRunning(); VmService.SESSIONS.remove(made.session); }
                     showHome();

@@ -81,7 +81,7 @@ public final class VmService extends Service {
 
     /** Long downloads would stop when the screen turns off, so installations keep the processor awake, and nothing else does. */
     static synchronized void keepAwake(Context c, boolean on) {
-        if (awake == null) awake = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "VirtualMachine:install");
+        if (awake == null) awake = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "KernelNest:install");
         if (on && !awake.isHeld()) awake.acquire(3 * 60 * 60 * 1000L);
         if (!on && awake.isHeld()) awake.release();
     }

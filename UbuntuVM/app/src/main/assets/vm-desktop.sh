@@ -1,5 +1,5 @@
 #!/bin/bash
-# The desktop. Managed by the Virtual Machine app, which rewrites this file at every start.
+# The desktop. Managed by the KernelNest app, which rewrites this file at every start.
 SOCK=/tmp/.vm-desktop.sock READY=/var/lib/vm-desktop-ready
 PKGS="tigervnc-standalone-server xauth xfce4-session xfwm4 xfce4-panel xfce4-settings xfdesktop4 xfce4-terminal xfce4-appfinder
  xfce4-taskmanager thunar mousepad ristretto dbus-x11 x11-xserver-utils fonts-dejavu-core fonts-noto-color-emoji

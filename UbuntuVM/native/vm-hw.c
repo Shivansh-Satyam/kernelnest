@@ -96,7 +96,7 @@ int main(int argc, char **argv) {
     struct sockaddr_un a = {.sun_family = AF_UNIX, .sun_path = "/run/vm/sock"};
     s = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (s < 0 || connect(s, (struct sockaddr *) &a, sizeof a) || put(s, all, n + 4)) {
-        fprintf(stderr, "The Virtual Machine app does not answer. Close this machine and open it again.\n");
+        fprintf(stderr, "The KernelNest app does not answer. Close this machine and open it again.\n");
         return 69;
     }
     static char b[1 << 20];

@@ -55,7 +55,7 @@ final class Rfb {
             hello();
             while (!closed) message();
         } catch (IOException | InterruptedException | RuntimeException e) {
-            if (!closed) android.util.Log.w("VirtualMachine", "desktop screen: " + e);
+            if (!closed) android.util.Log.w("KernelNest", "desktop screen: " + e);
         }
         boolean tell = !closed;
         close();

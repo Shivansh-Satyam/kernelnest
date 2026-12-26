@@ -1,5 +1,5 @@
 #!/bin/sh
-# Managed by the Virtual Machine app.
+# Managed by the KernelNest app.
 # Adds the phone's traffic to the interfaces of Wireshark and tshark. They run every program in this folder and ask it what it can record:
 # https://www.wireshark.org/docs/wsdg_html_chunked/ChCaptureExtcap.html
 grep -q '^Uid:[[:space:]]*0[[:space:]]' /proc/self/status && exit 0   # really root: Wireshark sees the network cards themselves

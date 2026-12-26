@@ -75,7 +75,7 @@ def call(bus, sender, path, interface, method, args, answer):
     a = args.unpack()
     if method == "Notify": answer.return_value(GLib.Variant("(u)", (notify(bus, *a),)))
     elif method == "GetCapabilities": answer.return_value(GLib.Variant("(as)", (["actions", "body", "persistence"],)))
-    elif method == "GetServerInformation": answer.return_value(GLib.Variant("(ssss)", ("Virtual Machine", "Virtual Machine", "1", "1.2")))
+    elif method == "GetServerInformation": answer.return_value(GLib.Variant("(ssss)", ("KernelNest", "KernelNest", "1", "1.2")))
     else:
         p = waiting.pop(a[0], None)
         if p: p.force_exit()

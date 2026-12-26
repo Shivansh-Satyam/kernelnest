@@ -1,5 +1,5 @@
 #!/bin/sh
-# Managed by the Virtual Machine app. Some programs, such as the image loader of newer desktops, start helpers inside a bubblewrap
+# Managed by the KernelNest app. Some programs, such as the image loader of newer desktops, start helpers inside a bubblewrap
 # sandbox. That needs kernel features Android does not give to apps, so this runs the helper without the extra sandbox.
 while [ $# -gt 0 ]; do
   case "$1" in
