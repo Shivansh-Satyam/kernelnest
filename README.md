@@ -219,19 +219,7 @@ A machine can also be started **with its own kernel**. It then has raw packets, 
 ## System design
 A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details and the reasons.
 
-```mermaid
-flowchart TB
-  user["You"] --> ui["App screens<br/>Home, Desktop, Terminal, Code"]
-  subgraph android["The Android sandbox around this app: the real wall"]
-    ui --> svc["VmService<br/>keeps machines alive"]
-    svc --> proot["Normal machine<br/>PRoot, kernel of the phone"]
-    svc --> qemu["Machine with its own kernel<br/>QEMU"]
-    proot <-->|"private socket"| bridge["Bridge<br/>checks every request"]
-    guard["Guard<br/>memory and storage"] -.->|watches| proot
-  end
-  bridge -->|"only what Android allows"| hw["Camera, sound, Wi-Fi,<br/>Bluetooth, USB, sensors"]
-  proot -.->|"blocked unless you allow it"| files["Your photos<br/>and downloads"]
-```
+<img src="docs/images/architecture.svg" width="860" alt="Four layers inside the Android sandbox: screens, core, machines and the gateway. Outside it: the hardware, the photos and downloads, and other apps.">
 
 - **Normal machines** use the phone's own kernel through PRoot, so programs run at nearly full speed. PRoot is there for compatibility. It is **not** a security wall.
 - **Machines with their own kernel** run in QEMU, which emulates a whole computer in software.

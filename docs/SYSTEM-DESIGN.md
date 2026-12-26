@@ -11,36 +11,9 @@ How the app is put together, and why. File names refer to `UbuntuVM/app/src/main
 Android gives apps no KVM without special rights, no mounting, no `chroot`, no raw network access and no direct access to devices. Every part below is an answer to one of these.
 
 ## The parts
-```mermaid
-flowchart LR
-  subgraph screens[Screens]
-    Home --> Explore --> NewMachine
-    Home --> MainActivity[Terminal]
-    Home --> DesktopActivity
-    Home --> CodeActivity --> StoreActivity
-  end
-  subgraph core[Core]
-    Installer
-    Ubuntu[Ubuntu<br/>start command]
-    VmService
-    Guard
-    Engine
-  end
-  subgraph phone[Phone services for Linux]
-    Bridge --> Cameras
-    Bridge --> Net
-    Bridge --> Bluetooth
-    Bridge --> Usb
-    Bridge --> Sensors
-    Pulse[Pulse<br/>sound server]
-  end
-  NewMachine --> Installer --> Ubuntu
-  screens --> VmService --> Ubuntu
-  VmService --> Engine
-  Guard -.-> VmService
-  Ubuntu --> Bridge
-  Ubuntu --> Pulse
-```
+<img src="images/architecture.svg" width="860" alt="Four layers inside the Android sandbox: screens, core, machines and the gateway. Outside it: the hardware, the photos and downloads, and other apps.">
+
+Read it from top to bottom. Green is allowed, red is closed.
 
 | Layer | Files | Task |
 |---|---|---|
@@ -124,7 +97,15 @@ flowchart TB
   app --> sys["Android itself: blocked, read-only"]
   app --> own["Other machines and the settings of the app: reachable"]
   app --> net["Internet: reachable"]
+  classDef good fill:#0b2a20,stroke:#2cf6b3,color:#f2f8f9
+  classDef open fill:#2d1117,stroke:#ff5d73,color:#f2f8f9
+  classDef ask fill:#2a1f0c,stroke:#ffb454,color:#f2f8f9
+  class no1,o,sys good
+  class bad,yes1,own,net open
+  class p,f,app ask
 ```
+
+Green: Android blocks it. Red: reachable.
 
 **Assumption:** any program in a machine may have all the rights of the app. A switch that only the app looks at would therefore stop honest programs and no others. So:
 
