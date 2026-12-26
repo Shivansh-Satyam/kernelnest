@@ -1,0 +1,607 @@
+# Kali's menu, made by scripts/menu.py from the package kali-menu (GPL-3). @ category, = part of it: key, title, icon. Tools: name, package, kind, icon, categories, command.
+@	kali-reconnaissance	Reconnaissance	kali-reconnaissance
+=	kali-host-information	Host Information	
+=	kali-identity-information	Identity Information	
+=	kali-network-information	Network Information	
+=	kali-network-information-dns	Network Information: DNS	
+=	kali-web-scanning	Web Scanning	kali-web-scanning
+=	kali-vulnerability-scanning	Vulnerability Scanning	
+=	kali-web-vulnerability-scanning	Web Vulnerability Scanning	
+=	kali-bluetooth	Bluetooth	kali-bluetooth
+=	kali-wifi	WiFi	kali-wifi
+=	kali-radio-frequency	Radio Frequency	kali-radio-frequency
+@	kali-resource-development	Resource Development	kali-resource-development
+@	kali-initial-access	Initial Access	kali-initial-access
+@	kali-execution	Execution	kali-execution
+@	kali-persistence	Persistence	kali-persistence
+@	kali-privilege-escalation	Privilege Escalation	kali-privilege-escalation
+@	kali-defense-evasion	Defense Evasion	kali-defense-evasion
+=	kali-pass-the-hash	Pass-the-Hash	
+@	kali-credential-access	Credential Access	kali-credential-access
+=	kali-os-credential-dumping	OS Credential Dumping	
+=	kali-hash-identification	Hash Identification	
+=	kali-password-profiling-wordlists	Password Profiling & Wordlists	
+=	kali-brute-force	Brute Force	
+=	kali-password-cracking	Password Cracking	
+=	kali-unsecured-credentials	Unsecured Credentials	
+=	kali-wifi-credential-access	WiFi	
+=	kali-keylogger	Keylogger	
+=	kali-voip-credential-access	VoIP	
+=	kali-nfc	NFC	kali-nfc
+=	kali-kerberoasting	Kerberoasting	
+@	kali-discovery	Discovery	kali-discovery
+=	kali-network-service-discovery	Network Service Discovery	
+=	kali-ssl-tls	SSL / TLS	
+=	kali-snmp	SNMP	
+=	kali-network-sniffing	Network Sniffing	kali-network-sniffing
+=	kali-remote-system-discovery	Remote System Discovery	
+=	kali-account-discovery	Account Discovery	
+=	kali-network-share-discovery	Network Share Discovery	
+=	kali-process-discovery	Process Discovery	
+=	kali-system-network-configuration-discovery	System Network Configuration Discovery	
+=	kali-network-security-appliances	Network Security Appliances	
+=	kali-databases	Databases	kali-databases
+=	kali-smtp	SMTP	
+=	kali-cisco-tools	Cisco Tools	
+=	kali-active-directory	Active Directory	
+=	kali-voip	VoIP	kali-voip
+@	kali-lateral-movement	Lateral Movement	kali-lateral-movement
+=	kali-pass-the-hash	Pass-the-Hash	
+@	kali-collection	Collection	kali-collection
+@	kali-command-and-control	Command and Control	kali-command-and-control
+=	kali-application-layer-protocol	Application Layer Protocol	
+=	kali-non-application-layer-protocol	Non-Application Layer Protocol	
+=	kali-protocol-tunneling	Protocol Tunneling	kali-protocol-tunneling
+@	kali-exfiltration	Exfiltration	kali-exfiltration
+@	kali-impact	Impact	kali-impact
+@	kali-forensics	Forensics	kali-forensics
+=	kali-digital-forensics	Digital Forensics	
+=	kali-forensic-carving-tools	Forensic Carving Tools	
+=	kali-forensic-imaging-tools	Forensic Imaging Tools	
+=	kali-pdf-forensics-tools	PDF Forensics Tools	
+=	kali-sleuth-kit-suite	Sleuth Kit Suite	
+@	kali-services-and-other-tools	Services and Other Tools	kali-services-and-other-tools
+=	kali-reporting-tools	Reporting Tools	kali-reporting-tools
+=	kali-laboratories	Laboratories	kali-laboratories
+=	kali-system-services	System Services	
+0trace.sh	0trace		kali-0trace.sh	kali-system-network-configuration-discovery	0trace.sh
+above	above		kali-above	kali-network-sniffing	above -h
+adaptixclient	adaptixc2	window	kali-adaptixclient	kali-command-and-control	adaptixclient
+adaptixserver	adaptixc2			kali-command-and-control	adaptixserver -h
+affcat	afflib-tools		kali-affcat	kali-forensic-imaging-tools	affcat
+afl-fuzz	afl++		kali-afl-fuzz	kali-resource-development	afl-fuzz -h
+aircrack-ng	aircrack-ng		kali-aircrack-ng	kali-wifi-credential-access	aircrack-ng --help
+airgeddon	airgeddon		kali-airgeddon	kali-wifi-credential-access	airgeddon
+amass	amass		kali-amass	kali-network-information,kali-network-service-discovery,kali-discovery	amass -h
+apache-users	apache-users		kali-apache-users	kali-account-discovery	apache-users
+apktool	apktool		kali-apktool	kali-resource-development	apktool
+arjun	arjun		kali-arjun	kali-web-scanning	arjun -h
+armitage	armitage	window	kali-armitage	kali-execution,kali-command-and-control	armitage
+arp-scan	arp-scan		kali-arp-scan	kali-remote-system-discovery	arp-scan -h
+arping	arping		kali-arping	kali-remote-system-discovery,kali-discovery	arping --help
+arping	iputils-arping		kali-arping	kali-remote-system-discovery	arping
+arpspoof	dsniff		kali-arpspoof	kali-network-sniffing	arpspoof
+arpwatch	arpwatch		kali-menu	kali-remote-system-discovery	arpwatch -h
+arsenal-ng	arsenal-ng		kali-arsenal-ng	kali-services-and-other-tools	arsenal-ng
+asleap	asleap		kali-asleap	kali-wifi-credential-access	asleap -h
+ass	irpas		kali-menu	kali-system-network-configuration-discovery	ass
+assetfinder	assetfinder		kali-menu	kali-web-scanning	assetfinder -h
+atk6-thcping6	thc-ipv6		kali-atk6-thcping6	kali-remote-system-discovery	atk6-thcping6 -h
+autopsy	autopsy		kali-autopsy	kali-sleuth-kit-suite,kali-forensics	autopsy
+autorecon	autorecon		kali-autorecon	kali-network-information,kali-network-service-discovery	autorecon --help
+azurehound	azurehound		kali-menu	kali-active-directory	azurehound
+backdoor-factory	backdoor-factory		kali-backdoor-factory	kali-persistence	backdoor-factory -h
+bed	bed		kali-bed	kali-resource-development	bed
+beef-xss-start	beef-xss		kali-beef-xss-start	kali-execution,kali-system-services	beef-xss-start
+beef-xss-stop	beef-xss		kali-beef-xss-start	kali-system-services	beef-xss-stop
+bettercap	bettercap		kali-bettercap	kali-bluetooth,kali-wifi,kali-reconnaissance	bettercap -h
+binwalk	binwalk		kali-binwalk	kali-forensics	binwalk -h
+binwalk3	binwalk3			kali-forensics	binwalk3 -h
+blkcalc	sleuthkit		kali-blkcalc	kali-sleuth-kit-suite	blkcalc
+blkcat	sleuthkit		kali-blkcat	kali-sleuth-kit-suite	blkcat
+blkls	sleuthkit		kali-blkls	kali-sleuth-kit-suite	blkls
+blkstat	sleuthkit		kali-blkstat	kali-sleuth-kit-suite	blkstat
+bloodhound-ce-python	bloodhound-ce-python		kali-bloodhound-python	kali-active-directory	bloodhound-ce-python -h
+bloodhound-python	bloodhound.py		kali-bloodhound-python	kali-active-directory	bloodhound-python -h
+bloodhound-start	bloodhound		kali-bloodhound-start	kali-active-directory,kali-discovery,kali-system-services	bloodhound-start
+bloodhound-stop	bloodhound		kali-bloodhound-python	kali-system-services	bloodhound-stop
+bloodyad	bloodyad		kali-bloodyad	kali-privilege-escalation	bloodyad -h
+bluelog	bluelog		kali-menu	kali-bluetooth	bluelog -h
+blueranger	blueranger		kali-menu	kali-bluetooth	blueranger
+bluesnarfer	bluesnarfer		kali-bluesnarfer	kali-bluetooth	bluesnarfer
+bopscrk	bopscrk		kali-bopscrk	kali-password-profiling-wordlists	bopscrk -h
+braa	braa		kali-menu	kali-snmp	braa -h
+btscanner	btscanner		kali-menu	kali-bluetooth	btscanner --help
+bulk_extractor	bulk-extractor		kali-bulk_extractor	kali-forensics	bulk_extractor -h
+bully	bully		kali-bully	kali-wifi-credential-access	bully -h
+burpsuite	burpsuite	window	kali-burpsuite	kali-web-vulnerability-scanning,kali-reconnaissance	burpsuite
+bytecode-viewer	bytecode-viewer	window	kali-bytecode-viewer	kali-resource-development	bytecode-viewer
+cadaver	cadaver		kali-cadaver	kali-application-layer-protocol	cadaver
+caido	caido	window	kali-caido	kali-web-vulnerability-scanning,kali-reconnaissance	caido
+caido-cli	caido-cli		kali-caido	kali-web-vulnerability-scanning	caido-cli -h
+CAT	cisco-auditing-tool		kali-menu	kali-vulnerability-scanning,kali-brute-force	CAT --help
+ccrypt	ccrypt		kali-menu	kali-defense-evasion	ccrypt -h
+cdp	irpas		kali-menu	kali-system-network-configuration-discovery	cdp
+cewl	cewl		kali-cewl	kali-password-profiling-wordlists,kali-credential-access	cewl -h
+cge.pl	cisco-global-exploiter		kali-menu	kali-cisco-tools	cge.pl
+chainsaw	chainsaw		kali-chainsaw	kali-digital-forensics	chainsaw -h
+cherrytree	cherrytree	window		kali-reporting-tools	cherrytree
+chirpw	chirp	window		kali-radio-frequency	chirpw
+chisel	chisel		kali-chisel	kali-protocol-tunneling	chisel --help
+chisel-common-binaries	chisel-common-binaries		kali-chisel	kali-protocol-tunneling	chisel-common-binaries
+chkrootkit	chkrootkit		kali-chkrootkit	kali-forensics	chkrootkit -h
+chntpw	chntpw		kali-chntpw	kali-os-credential-dumping	chntpw -h
+cisco-ocs	cisco-ocs		kali-menu	kali-cisco-tools	cisco-ocs
+cisco-torch	cisco-torch		kali-menu	kali-cisco-tools	cisco-torch --help
+clang	clang		kali-clang	kali-resource-development	clang --help
+clang++	clang		kali-clang	kali-resource-development	clang++ --help
+cmospwd	cmospwd		kali-menu	kali-password-cracking	cmospwd -h
+code-oss	code-oss	window	kali-code-oss	kali-resource-development,kali-services-and-other-tools	code-oss
+commix	commix		kali-commix	kali-initial-access	commix --wizard
+copy-router-config.pl	copy-router-config		kali-menu	kali-cisco-tools,kali-collection	copy-router-config.pl
+cowpatty	cowpatty		kali-cowpatty	kali-wifi-credential-access	cowpatty -h
+crackle	crackle		kali-menu	kali-password-cracking	crackle
+crackmapexec	crackmapexec		kali-crackmapexec	kali-pass-the-hash,kali-brute-force,kali-network-share-discovery,kali-lateral-movement,kali-application-layer-protocol	crackmapexec -h
+creddump7	creddump7		kali-creddump7	kali-os-credential-dumping	creddump7
+crlfuzz	crlfuzz		kali-menu	kali-web-vulnerability-scanning	crlfuzz -h
+crowbar	crowbar		kali-crowbar	kali-brute-force	crowbar --help
+crunch	crunch		kali-crunch	kali-password-profiling-wordlists,kali-credential-access	crunch
+cstool	capstone-tool		kali-cstool	kali-resource-development	cstool -h
+cutter	rizin-cutter	window	kali-rizin	kali-resource-development	cutter
+cutycapt	cutycapt		kali-cutycapt	kali-reporting-tools	cutycapt --help
+cymothoa	cymothoa		kali-menu	kali-persistence	cymothoa -h
+d2j-dex2jar	dex2jar		kali-d2j-dex2jar	kali-resource-development	d2j-dex2jar -h
+dalfox	dalfox		kali-dalfox	kali-web-vulnerability-scanning	dalfox -h
+darkstat	darkstat		kali-menu	kali-network-sniffing	darkstat --help
+davtest	davtest		kali-davtest	kali-web-vulnerability-scanning	davtest
+dbd	dbd		kali-dbd	kali-non-application-layer-protocol	dbd -h
+dc3dd	dc3dd		kali-menu	kali-digital-forensics,kali-forensic-imaging-tools	dc3dd --help
+dcfldd	dcfldd		kali-menu	kali-digital-forensics,kali-forensic-imaging-tools	dcfldd --help
+dd_rescue	ddrescue		kali-menu	kali-forensic-imaging-tools	dd_rescue -h
+defectdojo-start	defectdojo		kali-defectdojo-start	kali-system-services	defectdojo-start
+defectdojo-stop	defectdojo		kali-defectdojo-start	kali-system-services	defectdojo-stop
+detect-it-easy	detect-it-easy	window	kali-detect-it-easy	kali-digital-forensics	die
+dhcpig	dhcpig		kali-menu	kali-impact	dhcpig -h
+dirb	dirb		kali-dirb	kali-web-scanning,kali-reconnaissance	dirb
+dirbuster	dirbuster	window	kali-dirbuster	kali-web-scanning,kali-reconnaissance	dirbuster
+dirsearch	dirsearch		kali-dirsearch	kali-web-scanning	dirsearch -h
+dmitry	dmitry		kali-dmitry	kali-network-information	dmitry
+dns-rebind	rebind		kali-dns-rebind	kali-initial-access	dns-rebind
+dns2tcpc	dns2tcp		kali-dns2tcpc	kali-protocol-tunneling	dns2tcpc
+dns2tcpd	dns2tcp			kali-protocol-tunneling	dns2tcpd
+dnscat	dnscat2-client		kali-dnscat	kali-protocol-tunneling	dnscat -h
+dnschef	dnschef		kali-dnschef	kali-network-sniffing	dnschef -h
+dnsenum	dnsenum		kali-dnsenum	kali-network-information-dns	dnsenum -h
+dnsmap	dnsmap		kali-dnsmap	kali-network-information-dns	dnsmap
+dnsrecon	dnsrecon		kali-dnsrecon	kali-network-information-dns	dnsrecon -h
+dnstracer	dnstracer		kali-dnstracer	kali-network-information-dns	dnstracer
+dnswalk	dnswalk		kali-menu	kali-network-information-dns	dnswalk --help
+dnsx	dnsx		kali-dnsx	kali-network-information-dns	dnsx -h
+donut	donut		kali-donut	kali-resource-development,kali-defense-evasion	donut
+dradis-start	dradis		kali-dradis-start	kali-reporting-tools,kali-system-services	dradis-start
+dradis-stop	dradis		kali-dradis-start	kali-system-services	dradis-stop
+driftnet	driftnet		kali-driftnet	kali-network-sniffing	driftnet -h
+dsniff	dsniff		kali-dsniff	kali-network-sniffing	dsniff -h
+dvwa-start	dvwa		kali-dvwa-start	kali-laboratories,kali-system-services	dvwa-start
+dvwa-stop	dvwa		kali-dvwa-start	kali-system-services	dvwa-stop
+eapmd5pass	eapmd5pass		kali-menu	kali-wifi-credential-access	eapmd5pass -h
+edb	edb-debugger	window	kali-edb	kali-resource-development	edb
+email2phonenumber	email2phonenumber		kali-menu	kali-identity-information	email2phonenumber -h
+emailharvester	emailharvester		kali-menu	kali-identity-information	emailharvester -h
+enum4linux	enum4linux		kali-enum4linux	kali-network-share-discovery,kali-discovery	enum4linux -h
+enum4linux-ng	enum4linux-ng		kali-enum4linux	kali-network-share-discovery	enum4linux-ng -h
+enumiax	enumiax		kali-menu	kali-voip-credential-access	enumiax -h
+ettercap	ettercap-text-only		kali-ettercap	kali-collection	ettercap -h
+ettercap-pkexec	ettercap-graphical	window	kali-ettercap	kali-collection	ettercap--G
+evil-winrm	evil-winrm		kali-evil-winrm	kali-pass-the-hash,kali-lateral-movement,kali-application-layer-protocol	evil-winrm -h
+evil-winrm-py	evil-winrm-py		kali-evil-winrm-py	kali-pass-the-hash	evil-winrm-py -h
+evilginx2	evilginx2		kali-menu	kali-collection	evilginx2
+evilgrade	isr-evilgrade		kali-menu	kali-execution	evilgrade
+ewfacquire	ewf-tools		kali-menu	kali-forensic-imaging-tools	ewfacquire -h
+exe2hex	exe2hexbat		kali-exe2hex	kali-defense-evasion	exe2hex -h
+exploitdb-papers	exploitdb-papers			kali-resource-development	exploitdb-papers
+ext3grep	ext3grep		kali-menu	kali-forensic-carving-tools	ext3grep --help
+ext4magic	ext4magic		kali-menu	kali-forensic-carving-tools	ext4magic
+extundelete	extundelete		kali-menu	kali-forensic-carving-tools	extundelete --help
+eyewitness	eyewitness		kali-eyewitness	kali-reporting-tools	eyewitness -h
+fang	redfang		kali-menu	kali-bluetooth	fang -h
+faraday-start	faraday		kali-faraday-start	kali-reporting-tools,kali-system-services	faraday-start
+faraday-stop	faraday		kali-faraday-start	kali-system-services	faraday-stop
+fcrackzip	fcrackzip		kali-menu	kali-password-cracking	fcrackzip -h
+fern-wifi-cracker	fern-wifi-cracker	window	kali-fern-wifi-cracker	kali-wifi-credential-access	fern-wifi-cracker
+feroxbuster	feroxbuster		kali-feroxbuster	kali-web-scanning	feroxbuster -h
+ferret-sidejack	ferret-sidejack		kali-ferret-sidejack	kali-collection	ferret-sidejack -h
+ffind	sleuthkit		kali-ffind	kali-sleuth-kit-suite	ffind
+ffuf	ffuf		kali-ffuf	kali-web-scanning,kali-reconnaissance	ffuf -h
+fierce	fierce		kali-fierce	kali-remote-system-discovery,kali-discovery	fierce -h
+fiked	fiked		kali-menu	kali-collection	fiked -h
+finalrecon	finalrecon		kali-finalrecon	kali-web-scanning	finalrecon -h
+findomain	findomain		kali-findomain	kali-web-scanning	findomain -h
+firewalk	firewalk		kali-menu	kali-network-security-appliances	firewalk -h
+fls	sleuthkit		kali-fls	kali-sleuth-kit-suite	fls
+fluxion	fluxion		kali-fluxion	kali-collection	fluxion
+foremost	foremost		kali-foremost	kali-forensic-carving-tools,kali-forensics	foremost -h
+fping	fping		kali-fping	kali-remote-system-discovery	fping -h
+fragrouter	fragrouter		kali-menu	kali-defense-evasion	fragrouter
+freeradius	freeradius		kali-menu	kali-wifi-credential-access	freeradius -h
+fsstat	sleuthkit		kali-fsstat	kali-sleuth-kit-suite	fsstat
+ftest	ftester		kali-menu	kali-defense-evasion	ftest
+galleta	galleta		kali-galleta	kali-forensics	galleta
+gdb	gdb			kali-resource-development	gdb
+gef	gef		kali-gef	kali-resource-development	gef
+gemini-cli	gemini-cli		kali-gemini-cli	kali-services-and-other-tools	gemini-cli -h
+generic_chunked	spike		kali-spike	kali-resource-development	generic_chunked
+generic_listen_tcp	spike		kali-spike	kali-resource-development	generic_listen_tcp
+generic_send_tcp	spike		kali-spike	kali-resource-development	generic_send_tcp
+generic_send_udp	spike		kali-spike	kali-resource-development	generic_send_udp
+ghidra	ghidra	window	kali-ghidra	kali-resource-development	ghidra
+gitxray	gitxray		kali-gitxray	kali-reconnaissance	gitxray
+gnuradio-companion	gnuradio	window		kali-radio-frequency	gnuradio-companion
+gobuster	gobuster		kali-gobuster	kali-web-scanning,kali-reconnaissance	gobuster help
+goldeneye	goldeneye		kali-goldeneye	kali-impact	goldeneye -h
+gophish-start	gophish		kali-gophish-start	kali-initial-access,kali-system-services	gophish-start
+gophish-stop	gophish		kali-gophish-start	kali-system-services	gophish-stop
+goshs	goshs		kali-goshs	kali-exfiltration	goshs -h
+gospider	gospider		kali-menu	kali-web-scanning	gospider -h
+gqrx	gqrx-sdr	window	kali-gqrx	kali-radio-frequency	gqrx
+grokevt-addlog	grokevt		kali-menu	kali-digital-forensics	grokevt-addlog
+grokevt-builddb	grokevt		kali-menu	kali-digital-forensics	grokevt-builddb
+grokevt-findlogs	grokevt		kali-menu	kali-digital-forensics	grokevt-findlogs
+grokevt-parselog	grokevt		kali-menu	kali-digital-forensics	grokevt-parselog
+grokevt-ripdll	grokevt		kali-menu	kali-digital-forensics	grokevt-ripdll
+guymager	guymager	window	kali-guymager	kali-forensic-imaging-tools	guymager
+gvm-check-setup	gvm		kali-gvm	kali-system-services	gvm-check-setup
+gvm-setup	gvm		kali-gvm	kali-system-services	gvm-setup
+gvm-start	gvm		kali-gvm	kali-vulnerability-scanning,kali-system-services	gvm-start
+gvm-stop	gvm		kali-gvm	kali-system-services	gvm-stop
+hackrf_info	hackrf		kali-menu	kali-radio-frequency	hackrf_info
+hamster-sidejack	hamster-sidejack		kali-hamster-sidejack	kali-collection	hamster-sidejack
+hash-identifier	hash-identifier		kali-hash-identifier	kali-hash-identification	hash-identifier
+hashcat	hashcat		kali-hashcat	kali-password-cracking,kali-credential-access	hashcat -h
+hashdeep	hashdeep		kali-hashdeep	kali-forensics	hashdeep -h
+hashid	hashid		kali-hashid	kali-hash-identification	hashid -h
+havoc	havoc		kali-havoc	kali-command-and-control	havoc -h
+heartleech	heartleech		kali-menu	kali-vulnerability-scanning	heartleech
+hexinject	hexinject		kali-menu	kali-network-sniffing	hexinject -h
+hexstrike_server	hexstrike-ai		kali-hexstrike_server	kali-services-and-other-tools	hexstrike_server -h
+hexwalk	hexwalk	window	kali-hexwalk	kali-digital-forensics	hexwalk
+hfind	sleuthkit		kali-hfind	kali-sleuth-kit-suite	hfind
+hoaxshell	hoaxshell		kali-hoaxshell	kali-command-and-control	hoaxshell -h
+hping3	hping3		kali-hping3	kali-remote-system-discovery,kali-discovery	hping3 -h
+httrack	httrack		kali-menu	kali-collection	httrack
+hydra	hydra		kali-hydra	kali-brute-force,kali-credential-access	hydra -h
+iaxflood	iaxflood		kali-menu	kali-impact	iaxflood
+icat	sleuthkit		kali-icat	kali-sleuth-kit-suite	icat
+ifind	sleuthkit		kali-ifind	kali-sleuth-kit-suite	ifind
+ike-scan	ike-scan		kali-ike-scan	kali-network-service-discovery	ike-scan -h
+ils	sleuthkit		kali-ils	kali-sleuth-kit-suite	ils
+img_cat	sleuthkit		kali-img_cat	kali-sleuth-kit-suite	img_cat
+img_stat	sleuthkit		kali-img_stat	kali-sleuth-kit-suite	img_stat
+impacket-mssqlclient	python3-impacket			kali-databases	impacket-mssqlclient -h
+impacket-psexec	python3-impacket			kali-lateral-movement	impacket-psexec -h
+impacket-scripts	impacket-scripts		kali-impacket-scripts	kali-pass-the-hash,kali-application-layer-protocol	ls /usr/bin/impacket-*
+impacket-smbexec	python3-impacket			kali-lateral-movement	impacket-smbexec -h
+impacket-smbserver	python3-impacket			kali-exfiltration	impacket-smbserver -h
+instaloader	instaloader		kali-menu	kali-identity-information	instaloader --help
+intrace	intrace		kali-menu	kali-system-network-configuration-discovery	intrace
+inviteflood	inviteflood		kali-menu	kali-impact	inviteflood -h
+iodine-client-start	iodine		kali-iodine-client-start	kali-protocol-tunneling	iodine-client-start
+istat	sleuthkit		kali-istat	kali-sleuth-kit-suite	istat
+jadx-gui	jadx	window	kali-jadx-gui	kali-resource-development	jadx-gui
+javasnoop	javasnoop	window	kali-javasnoop	kali-resource-development	javasnoop
+jboss-linux	jboss-autopwn		kali-jboss-linux	kali-initial-access	jboss-linux -h
+jboss-win	jboss-autopwn		kali-jboss-linux	kali-initial-access	jboss-win -h
+jcat	sleuthkit		kali-jcat	kali-sleuth-kit-suite	jcat
+jd-gui	jd-gui	window	kali-jd-gui	kali-resource-development	jd-gui
+jls	sleuthkit		kali-jls	kali-sleuth-kit-suite	jls
+john	john		kali-john	kali-password-cracking,kali-credential-access	john -h; echo; echo 'More programs of john:'; (cd /usr/sbin; ls -C *2john 2>/dev/null; cd /usr/bin; ls -C *2john 2>/dev/null)
+johnny	johnny	window	kali-johnny	kali-password-cracking	johnny
+joomscan	joomscan		kali-menu	kali-web-vulnerability-scanning	joomscan -h
+jsql	jsql-injection	window	kali-jsql	kali-initial-access	jsql
+juice-shop-start	juice-shop		kali-menu	kali-laboratories,kali-system-services	juice-shop-start
+juice-shop-stop	juice-shop		kali-menu	kali-system-services	juice-shop-stop
+Kali Tweaks	kali-tweaks	window	kali-tweaks	kali-services-and-other-tools	x-terminal-emulator -e kali-tweaks -title "Kali Tweaks"
+kali-server-mcp	mcp-kali-server		kali-server-mcp	kali-services-and-other-tools	kali-server-mcp -h
+katana	katana		kali-katana	kali-web-scanning	katana -h
+kerberoast	kerberoast		kali-kerberoast	kali-kerberoasting	kerberoast
+kismet	kismet-core		kali-kismet	kali-wifi	kismet -h
+koadic	koadic		kali-koadic	kali-command-and-control	koadic
+krbrelayx	krbrelayx		kali-menu	kali-lateral-movement	krbrelayx -h
+laudanum	laudanum		kali-laudanum	kali-persistence	laudanum
+lbd	lbd		kali-lbd	kali-web-scanning	lbd
+ldeep	ldeep		kali-menu	kali-active-directory	ldeep -h
+legba	legba		kali-legba	kali-brute-force	legba -h
+legion	legion	window	kali-legion	kali-network-information,kali-reconnaissance	legion
+ligolo-agent	ligolo-ng		kali-ligolo-mp	kali-protocol-tunneling	ligolo-agent -h
+ligolo-mp	ligolo-mp		kali-ligolo-mp	kali-protocol-tunneling	ligolo-mp -h
+ligolo-mp-client	ligolo-mp		kali-ligolo-mp	kali-protocol-tunneling	ligolo-mp-client -h
+ligolo-ng-common-binaries	ligolo-ng-common-binaries		kali-ligolo-mp	kali-protocol-tunneling	ligolo-ng-common-binaries
+ligolo-proxy	ligolo-ng		kali-ligolo-proxy	kali-protocol-tunneling	ligolo-proxy -h
+linkedin2username	linkedin2username		kali-menu	kali-identity-information	linkedin2username -h
+linpeas	peass		kali-linpeas	kali-privilege-escalation	linpeas
+lynis	lynis		kali-lynis	kali-privilege-escalation	lynis audit system
+macchanger	macchanger		kali-macchanger	kali-defense-evasion	macchanger -h
+mactime	sleuthkit		kali-mactime	kali-sleuth-kit-suite	mactime
+magicrescue	magicrescue		kali-magicrescue	kali-forensic-carving-tools	magicrescue
+maltego	maltego	window	kali-maltego	kali-reconnaissance,kali-reporting-tools	maltego
+maltego (installer)	maltego		kali-maltego	kali-reconnaissance,kali-reporting-tools	/usr/share/kali-menu/install-packages maltego
+maskgen	pack		kali-menu	kali-password-profiling-wordlists	maskgen -h
+masscan	masscan		kali-masscan	kali-network-service-discovery,kali-discovery	masscan --help
+massdns	massdns		kali-menu	kali-network-information-dns	massdns -h
+mdb-sql	mdbtools		kali-mdb-sql	kali-databases	mdb-sql -h
+mdk3	mdk3		kali-mdk3	kali-impact	mdk3 --help
+medusa	medusa		kali-medusa	kali-brute-force,kali-credential-access	medusa
+merge-router-config.pl	copy-router-config		kali-menu	kali-cisco-tools,kali-collection	merge-router-config.pl
+metagoofil	metagoofil		kali-metagoofil	kali-host-information	metagoofil -h
+metasploit-framework	metasploit-framework		kali-metasploit-framework	kali-initial-access,kali-execution,kali-privilege-escalation,kali-command-and-control	msfconsole
+metasploitmcp	metasploitmcp		kali-metasploitmcp	kali-services-and-other-tools	metasploitmcp -h
+mfcuk	mfcuk		kali-menu	kali-nfc	mfcuk
+mfoc	mfoc		kali-mfoc	kali-nfc	mfoc -h
+mfterm	mfterm		kali-mfterm	kali-nfc	mfterm -h
+mifare-classic-format	libfreefare-bin		kali-menu	kali-nfc	mifare-classic-format -h
+mimikatz	mimikatz		kali-mimikatz	kali-pass-the-hash,kali-os-credential-dumping	mimikatz
+minicom	minicom		kali-minicom	kali-application-layer-protocol	minicom -h
+miredo	miredo		kali-miredo	kali-protocol-tunneling	miredo -h
+missidentify	missidentify		kali-menu	kali-digital-forensics	missidentify -h
+mitm6	mitm6		kali-mitm6	kali-collection	mitm6 -h
+mitmproxy	mitmproxy		kali-mitmproxy	kali-collection	mitmproxy -h
+mmcat	sleuthkit		kali-mmcat	kali-sleuth-kit-suite	mmcat
+mmls	sleuthkit		kali-mmls	kali-sleuth-kit-suite	mmls
+mmstat	sleuthkit		kali-mmstat	kali-sleuth-kit-suite	mmstat
+msf-nasm_shell	metasploit-framework		kali-metasploit-framework	kali-resource-development	msf-nasm_shell
+msfpc	msfpc		kali-msfpc	kali-resource-development	msfpc
+msfvenom	metasploit-framework		kali-metasploit-framework	kali-resource-development,kali-defense-evasion	msfvenom -h
+mxcheck	mxcheck		kali-mxcheck	kali-smtp	mxcheck -h
+myrescue	myrescue		kali-menu	kali-forensic-carving-tools	myrescue -h
+mysql	mariadb-client-core		kali-mysql	kali-databases	mysql -h
+naabu	naabu		kali-naabu	kali-network-information,kali-network-service-discovery	naabu -h
+nbtscan	nbtscan		kali-nbtscan	kali-network-share-discovery	nbtscan
+ncat	ncat		kali-ncat	kali-non-application-layer-protocol	ncat -h
+ncrack	ncrack		kali-ncrack	kali-brute-force,kali-credential-access	ncrack -h
+netcat	netcat-traditional		kali-netcat	kali-non-application-layer-protocol,kali-exfiltration	netcat -h
+netdiscover	netdiscover		kali-netdiscover	kali-system-network-configuration-discovery,kali-discovery	netdiscover -h
+netexec	netexec		kali-netexec	kali-pass-the-hash,kali-brute-force,kali-credential-access,kali-network-share-discovery,kali-lateral-movement,kali-application-layer-protocol	netexec -h
+netmask	netmask		kali-netmask	kali-system-network-configuration-discovery	netmask -h
+netsniff-ng	netsniff-ng		kali-netsniff-ng	kali-network-sniffing	netsniff-ng -h
+nfc-list	libnfc-bin		kali-menu	kali-nfc	nfc-list -h
+nfc-mfclassic	libnfc-bin		kali-menu	kali-nfc	nfc-mfclassic
+nikto	nikto		kali-nikto	kali-web-vulnerability-scanning	nikto --Help
+nishang	nishang		kali-nishang	kali-execution	nishang
+nmap	nmap		kali-nmap	kali-network-information,kali-vulnerability-scanning,kali-reconnaissance,kali-network-service-discovery,kali-discovery	nmap -h
+nuclei	nuclei		kali-nuclei	kali-web-vulnerability-scanning	nuclei -h
+obsidian	obsidian	window	kali-obsidian	kali-reporting-tools	obsidian
+ohrwurm	ohrwurm		kali-menu	kali-voip	ohrwurm
+olefile	oletools		kali-olefile	kali-resource-development	olefile -h
+olevba	oletools			kali-resource-development	olevba -h
+ollydbg	ollydbg		kali-ollydbg	kali-resource-development	ollydbg
+onesixtyone	onesixtyone		kali-onesixtyone	kali-snmp	onesixtyone
+openocd	openocd		kali-openocd	kali-resource-development	openocd -h
+ophcrack	ophcrack	window	kali-ophcrack	kali-password-cracking,kali-credential-access	ophcrack
+ophcrack-cli	ophcrack-cli		kali-ophcrack	kali-password-cracking	ophcrack-cli -h
+oscanner	oscanner		kali-oscanner	kali-databases	oscanner
+outguess	outguess		kali-menu	kali-defense-evasion	outguess -h
+owasp-mantra-ff	owasp-mantra-ff		kali-menu	kali-vulnerability-scanning	owasp-mantra-ff
+p0f	p0f		kali-p0f	kali-remote-system-discovery	p0f -h
+padbuster	padbuster		kali-menu	kali-initial-access	padbuster
+paros	paros	window	kali-paros	kali-web-vulnerability-scanning	paros
+parsero	parsero		kali-parsero	kali-web-scanning	parsero -h
+pasco	pasco		kali-menu	kali-digital-forensics	pasco
+passing-the-hash	passing-the-hash		kali-passing-the-hash	kali-pass-the-hash	ls /usr/bin/pth-*
+patator	patator		kali-patator	kali-brute-force	patator
+pdf-parser	pdf-parser		kali-pdf-parser	kali-pdf-forensics-tools	pdf-parser -h
+pdfid	pdfid		kali-pdfid	kali-pdf-forensics-tools	pdfid -h
+peass	peass		kali-peass	kali-privilege-escalation	peass
+penelope	penelope		kali-penelope	kali-non-application-layer-protocol	penelope
+phishery	phishery		kali-phishery	kali-initial-access	phishery -h
+photon	photon		kali-menu	kali-identity-information,kali-reconnaissance	photon -h
+photorec	testdisk		kali-photorec	kali-forensic-carving-tools	photorec -h
+phpggc	phpggc		kali-menu	kali-resource-development	phpggc -h
+pipal	pipal		kali-pipal	kali-password-profiling-wordlists	pipal -h
+pixiewps	pixiewps		kali-pixiewps	kali-wifi-credential-access	pixiewps --help
+policygen	pack		kali-menu	kali-password-profiling-wordlists	policygen --help
+pompem	pompem		kali-pompem	kali-resource-development	pompem -h
+portspoof-start	portspoof		kali-menu	kali-system-services	portspoof-start
+portspoof-stop	portspoof		kali-menu	kali-system-services	portspoof-stop
+powercat	powercat		kali-powercat	kali-non-application-layer-protocol	powercat -h
+PowerShell	powershell		kali-pwsh	kali-services-and-other-tools	pwsh
+powershell-empire	powershell-empire		kali-powershell-empire	kali-command-and-control	powershell-empire -h
+powersploit	powersploit		kali-powersploit	kali-execution	powersploit
+protos-sip	protos-sip		kali-menu	kali-voip	protos-sip -help
+proxychains4	proxychains4		kali-proxychains4	kali-protocol-tunneling	proxychains4
+proxytunnel	proxytunnel		kali-proxytunnel	kali-protocol-tunneling	proxytunnel -h
+pspy	pspy		kali-pspy	kali-process-discovery	pspy -h
+pspy-binaries	pspy		kali-menu	kali-process-discovery	pspy-binaries
+ptunnel	ptunnel		kali-ptunnel	kali-protocol-tunneling	ptunnel -h
+pwnat	pwnat		kali-pwnat	kali-protocol-tunneling	pwnat -h
+pyinstaller	pyinstaller		kali-pyinstaller	kali-resource-development	pyinstaller -h
+qsreplace	qsreplace		kali-qsreplace	kali-web-vulnerability-scanning	qsreplace -h
+radare2	radare2		kali-radare2	kali-resource-development	radare2 -h
+raven	raven		kali-menu	kali-exfiltration	raven -h
+rcrack	rainbowcrack		kali-rcrack	kali-password-cracking	rcrack
+rcracki_mt	rcracki-mt		kali-rcracki_mt	kali-password-cracking	rcracki_mt
+rdesktop	rdesktop		kali-rdesktop	kali-lateral-movement	rdesktop
+readpe	readpe		kali-menu	kali-digital-forensics	readpe --help
+readpst	pst-utils		kali-menu	kali-digital-forensics	readpst -h
+reaver	reaver		kali-reaver	kali-wifi-credential-access	reaver -h
+recon-ng	recon-ng		kali-recon-ng	kali-web-scanning,kali-reconnaissance	recon-ng
+recordmydesktop	recordmydesktop		kali-recordmydesktop	kali-reporting-tools	recordmydesktop -h
+recoverdm	recoverdm		kali-menu	kali-forensic-carving-tools	recoverdm
+recoverjpeg	recoverjpeg		kali-menu	kali-forensic-carving-tools	recoverjpeg -h
+recstudio	recstudio	window	kali-recstudio	kali-resource-development	recstudio
+recstudio-cli	recstudio		kali-recstudio	kali-resource-development	recstudio-cli
+redeye-start	redeye		kali-menu	kali-reporting-tools,kali-system-services	redeye-start
+redeye-stop	redeye		kali-menu	kali-system-services	redeye-stop
+reglookup	reglookup		kali-menu	kali-digital-forensics	reglookup
+regripper	regripper		kali-menu	kali-digital-forensics	regripper -h
+rekono	rekono			kali-reconnaissance,kali-network-information,kali-vulnerability-scanning,kali-web-scanning,kali-web-vulnerability-scanning,kali-network-service-discovery,kali-discovery	rekono start --keep-open
+responder	responder		kali-responder	kali-credential-access	responder -h
+rfcat	rfcat		kali-menu	kali-radio-frequency	rfcat -h
+rifiuti	rifiuti		kali-menu	kali-digital-forensics	rifiuti
+rifiuti2	rifiuti2		kali-menu	kali-digital-forensics	rifiuti2 -h
+rizin	rizin		kali-rizin	kali-resource-development	rizin -h
+rkhunter	rkhunter		kali-rkhunter	kali-forensics	rkhunter -h
+rsmangler	rsmangler		kali-rsmangler	kali-password-profiling-wordlists	rsmangler -h
+rtpbreak	rtpbreak		kali-menu	kali-voip	rtpbreak -h
+rtpflood	rtpflood		kali-menu	kali-impact	rtpflood
+rtpinsertsound	rtpinsertsound		kali-menu	kali-voip	rtpinsertsound -h
+rtpmixsound	rtpmixsound		kali-menu	kali-voip	rtpmixsound -h
+rubeus	rubeus		kali-rubeus	kali-pass-the-hash,kali-os-credential-dumping	rubeus
+rustscan	rustscan		kali-rustscan	kali-network-information,kali-network-service-discovery	rustscan -h
+safecopy	safecopy		kali-menu	kali-forensic-carving-tools	safecopy -h
+samdump2	samdump2		kali-samdump2	kali-os-credential-dumping	samdump2 -h
+sara	sara		kali-sara	kali-system-network-configuration-discovery	sara -h
+sbd	sbd		kali-sbd	kali-non-application-layer-protocol	sbd -h
+scalpel	scalpel		kali-scalpel	kali-forensic-carving-tools	scalpel -h
+scapy	python3-scapy		kali-scapy	kali-network-sniffing,kali-impact	scapy
+scrounge-ntfs	scrounge-ntfs		kali-scrounge-ntfs	kali-forensic-carving-tools	scrounge-ntfs -h
+sctpscan	sctpscan		kali-menu	kali-network-service-discovery	sctpscan
+sdrangel	sdrangel	window		kali-radio-frequency	sdrangel
+searchsploit	exploitdb		kali-searchsploit	kali-resource-development	searchsploit -h
+seclists	seclists		kali-seclists	kali-persistence,kali-password-profiling-wordlists	seclists
+setoolkit	set		kali-setoolkit	kali-initial-access	setoolkit
+sfuzz	sfuzz		kali-menu	kali-resource-development	sfuzz -h
+sharphound	sharphound		kali-sharphound	kali-active-directory	sharphound
+shell-gpt	shell-gpt		kali-shell-gpt	kali-services-and-other-tools	shell-gpt
+shellnoob	shellnoob		kali-shellnoob	kali-resource-development	shellnoob -i
+shellter	shellter		kali-shellter	kali-defense-evasion	shellter
+sherlock	sherlock		kali-sherlock	kali-identity-information	sherlock -h
+sickle-pdk	sickle-pdk		kali-sickle-pdk	kali-resource-development	sickle-pdk -h
+sidguess	sidguesser		kali-sidguess	kali-databases	sidguess
+siege	siege		kali-menu	kali-impact	siege -h
+sigfind	sleuthkit		kali-sigfind	kali-sleuth-kit-suite	sigfind
+siparmyknife	siparmyknife		kali-menu	kali-voip	siparmyknife
+sipcrack	sipcrack		kali-menu	kali-password-cracking	sipcrack
+sipp	sipp		kali-menu	kali-voip	sipp
+sippts	sippts		kali-sippts	kali-voip	sippts -h
+sipsak	sipsak		kali-menu	kali-voip	sipsak -h
+skipfish	skipfish		kali-skipfish	kali-web-vulnerability-scanning	skipfish -h
+sliver-client	sliver		kali-sliver-client	kali-command-and-control	sliver-client
+sliver-server	sliver		kali-sliver-server	kali-command-and-control	sliver-server
+slowhttptest	slowhttptest		kali-menu	kali-impact	slowhttptest -h
+smbclient	smbclient		kali-smbclient	kali-network-share-discovery,kali-application-layer-protocol	smbclient
+smbmap	smbmap		kali-smbmap	kali-pass-the-hash,kali-network-share-discovery	smbmap -h
+smtp-user-enum	smtp-user-enum		kali-smtp-user-enum	kali-account-discovery,kali-smtp	smtp-user-enum -h
+snaffler	snaffler-ng		kali-snaffler	kali-network-share-discovery	snaffler --help
+snapper-gui	snapper-gui	window		kali-services-and-other-tools	snapper-gui
+sniffjoke	sniffjoke		kali-menu	kali-defense-evasion	sniffjoke --help
+snmp-check	snmpcheck		kali-snmp-check	kali-snmp	snmp-check -h
+socat	socat		kali-socat	kali-non-application-layer-protocol	socat -h
+sorter	sleuthkit		kali-sorter	kali-sleuth-kit-suite	sorter
+sparrow-wifi	sparrow-wifi	window	kali-sparrow-wifi	kali-wifi	sparrow-wifi
+spiderfoot	spiderfoot		kali-spiderfoot	kali-host-information	spiderfoot -h
+spiderfoot-cli	spiderfoot		kali-spiderfoot	kali-host-information	spiderfoot-cli
+sploitscan	sploitscan		kali-sploitscan	kali-resource-development	sploitscan -h
+spooftooph	spooftooph		kali-spooftooph	kali-bluetooth	spooftooph -h
+sqldict	sqldict		kali-sqldict	kali-brute-force	sqldict
+sqlitebrowser	sqlitebrowser	window		kali-databases	sqlitebrowser
+sqlmap	sqlmap		kali-sqlmap	kali-initial-access	sqlmap -h
+sqlninja	sqlninja		kali-sqlninja	kali-initial-access	sqlninja
+sqlsus	sqlsus		kali-sqlsus	kali-initial-access	sqlsus -h
+srch_strings	sleuthkit		kali-srch_strings	kali-sleuth-kit-suite	srch_strings -h
+ssdeep	ssdeep		kali-ssdeep	kali-forensics	ssdeep -h
+sshuttle	sshuttle		kali-menu	kali-protocol-tunneling	sshuttle -h
+ssldump	ssldump		kali-ssldump	kali-collection	ssldump -h
+sslh	sslh		kali-sslh	kali-protocol-tunneling	sslh -h
+sslscan	sslscan		kali-sslscan	kali-ssl-tls	sslscan --help
+sslsniff	sslsniff		kali-menu	kali-collection	sslsniff
+sslsplit	sslsplit		kali-sslsplit	kali-collection	sslsplit -h
+sslyze	sslyze		kali-sslyze	kali-ssl-tls	sslyze -h
+sstimap	sstimap		kali-sstimap	kali-web-vulnerability-scanning	sstimap -h
+starkiller-start	powershell-empire		kali-starkiller-start	kali-command-and-control,kali-system-services	starkiller-start
+starkiller-stop	powershell-empire		kali-powershell-empire	kali-system-services	starkiller-stop
+statsgen	pack		kali-menu	kali-password-profiling-wordlists	statsgen -h
+steghide	steghide		kali-steghide	kali-defense-evasion	steghide -h
+stegosuite	stegosuite	window		kali-defense-evasion	stegosuite gui
+stegsnow	stegsnow		kali-menu	kali-defense-evasion	stegsnow -h
+stunnel4	stunnel		kali-stunnel4	kali-protocol-tunneling	stunnel4 -help
+subfinder	subfinder		kali-subfinder	kali-web-scanning	subfinder -h
+subjack	subjack		kali-menu	kali-web-vulnerability-scanning	subjack
+sublist3r	sublist3r		kali-sublist3r	kali-web-scanning	sublist3r -h
+sucrack	sucrack		kali-menu	kali-brute-force	sucrack -h
+svcrack	sipvicious		kali-menu	kali-voip-credential-access	svcrack -h
+svcrash	sipvicious		kali-menu	kali-voip	svcrash -h
+svmap	sipvicious		kali-menu	kali-voip	svmap -h
+svreport	sipvicious		kali-menu	kali-voip	svreport -h
+svwar	sipvicious		kali-menu	kali-voip	svwar -h
+swaks	swaks		kali-swaks	kali-smtp	swaks --help
+syft	syft		kali-syft	kali-vulnerability-scanning	syft -h
+t50	t50		kali-menu	kali-impact	t50 --help
+tailscale	tailscale		kali-tailscale	kali-services-and-other-tools	tailscale
+tcpdump	tcpdump		kali-tcpdump	kali-network-sniffing,kali-discovery	tcpdump -h
+tcpflow	tcpflow		kali-menu	kali-network-sniffing	tcpflow -h
+tcpreplay	tcpreplay		kali-tcpreplay	kali-network-security-appliances	tcpreplay -h
+termineter	termineter		kali-termineter	kali-non-application-layer-protocol	termineter
+testdisk	testdisk		kali-testdisk	kali-forensic-carving-tools	testdisk -h
+thc-pptp-bruter	thc-pptp-bruter		kali-thc-pptp-bruter	kali-brute-force	thc-pptp-bruter
+thc-ssl-dos	thc-ssl-dos		kali-menu	kali-impact	thc-ssl-dos -h
+theHarvester	theharvester		kali-theHarvester	kali-network-information	theHarvester -h
+thehive-start	thehive		kali-menu	kali-system-services	thehive-start
+thehive-stop	thehive		kali-menu	kali-system-services	thehive-stop
+tinja	tinja		kali-tinja	kali-web-vulnerability-scanning	tinja
+tlssled	tlssled		kali-menu	kali-ssl-tls	tlssled
+tnscmd10g	tnscmd10g		kali-tnscmd10g	kali-databases	tnscmd10g
+tookie-osint	tookie-osint		kali-tookie-osint	kali-identity-information	tookie-osint -h
+truecrack	truecrack		kali-menu	kali-password-cracking	truecrack -h
+trufflehog	trufflehog		kali-menu	kali-unsecured-credentials	trufflehog
+tsk_comparedir	sleuthkit		kali-tsk_comparedir	kali-sleuth-kit-suite	tsk_comparedir
+tsk_gettimes	sleuthkit		kali-tsk_gettimes	kali-sleuth-kit-suite	tsk_gettimes
+tsk_loaddb	sleuthkit		kali-tsk_loaddb	kali-sleuth-kit-suite	tsk_loaddb
+tsk_recover	sleuthkit		kali-tsk_recover	kali-sleuth-kit-suite	tsk_recover
+twofi	twofi		kali-menu	kali-password-profiling-wordlists	twofi -h
+ubertooth-util	ubertooth		kali-menu	kali-bluetooth	ubertooth-util
+udptunnel	udptunnel		kali-udptunnel	kali-protocol-tunneling	udptunnel -h
+undbx	undbx		kali-menu	kali-digital-forensics	undbx -h
+unhide	unhide		kali-menu	kali-forensics	unhide -h
+unicornscan	unicornscan		kali-unicornscan	kali-network-information,kali-network-service-discovery	unicornscan -h
+uniscan-gui	uniscan	window	kali-menu	kali-web-vulnerability-scanning	uniscan-gui
+unix-privesc-check	unix-privesc-check		kali-unix-privesc-check	kali-privilege-escalation	unix-privesc-check
+urlcrazy	urlcrazy		kali-menu	kali-web-scanning	urlcrazy -h
+uro	uro		kali-uro	kali-web-scanning	uro -h
+veil	veil		kali-veil	kali-defense-evasion	veil
+villain	villain		kali-villain	kali-command-and-control	villain
+vinetto	vinetto		kali-menu	kali-digital-forensics	vinetto -h
+voiphopper	voiphopper		kali-voiphopper	kali-voip	voiphopper -h
+vopono	vopono		kali-vopono	kali-protocol-tunneling	vopono -h
+wafw00f	wafw00f		kali-wafw00f	kali-network-security-appliances	wafw00f -h
+wapiti	wapiti		kali-wapiti	kali-web-vulnerability-scanning	wapiti -h
+wash	reaver		kali-reaver	kali-wifi	wash -h
+watobo	watobo	window	kali-watobo	kali-web-vulnerability-scanning	watobo
+waybackpy	waybackpy		kali-waybackpy	kali-web-scanning	waybackpy --help
+wcvs	web-cache-vulnerability-scanner		kali-wcvs	kali-web-vulnerability-scanning	wcvs -h
+webacoo	webacoo		kali-menu	kali-persistence	webacoo -h
+webscarab	webscarab	window	kali-webscarab	kali-web-vulnerability-scanning	webscarab
+webshells	webshells		kali-webshells	kali-persistence	webshells
+weevely	weevely		kali-weevely	kali-persistence	weevely terminal -h
+wfuzz	wfuzz		kali-wfuzz	kali-web-scanning	wfuzz -h
+whatweb	whatweb		kali-whatweb	kali-web-scanning	whatweb -h
+wifi-honey	wifi-honey		kali-menu	kali-wifi-credential-access	wifi-honey -h
+wifiphisher	wifiphisher		kali-wifiphisher	kali-wifi-credential-access	wifiphisher -h
+wifipumpkin3	wifipumpkin3		kali-wifipumpkin3	kali-collection	wifipumpkin3 -h
+wifite	wifite		kali-wifite	kali-wifi-credential-access	wifite -h
+winpeas	peass		kali-winpeas	kali-privilege-escalation	winpeas
+wireshark	wireshark	window	kali-wireshark	kali-network-sniffing,kali-discovery	wireshark
+witnessme	witnessme		kali-menu	kali-reporting-tools	witnessme -h
+wixl	wixl		kali-menu	kali-resource-development	wixl -h
+wmic	wmi-client		kali-menu	kali-execution	wmic --help
+wmis	wmi-client		kali-menu	kali-execution	wmis --help
+wordlists	wordlists		kali-wordlists	kali-password-profiling-wordlists,kali-credential-access	wordlists
+wpprobe	wpprobe		kali-wpprobe	kali-web-scanning	wpprobe -h
+wpscan	wpscan		kali-wpscan	kali-web-vulnerability-scanning	wpscan -h
+xfreerdp	freerdp-x11			kali-pass-the-hash,kali-lateral-movement,kali-application-layer-protocol	xfreerdp
+xhydra	hydra-gtk	window	kali-hydra	kali-brute-force,kali-credential-access	xhydra
+xplico-webui-start	xplico		kali-xplico-webui-start	kali-forensics,kali-system-services	xplico-webui-start
+xplico-webui-stop	xplico		kali-xplico-webui-start	kali-system-services	xplico-webui-stop
+xspy	xspy		kali-menu	kali-keylogger	xspy
+xsser	xsser	window	kali-xsser	kali-execution	xsser --gtk
+xsstrike	xsstrike		kali-xsstrike	kali-execution	xsstrike -h
+yara	yara		kali-yara	kali-forensics	yara --help
+yersinia	yersinia		kali-yersinia	kali-system-network-configuration-discovery	yersinia -I
+zaproxy	zaproxy	window	kali-zaproxy	kali-web-vulnerability-scanning	zaproxy
+zenmap	zenmap	window		kali-network-information,kali-vulnerability-scanning,kali-reconnaissance,kali-network-service-discovery,kali-discovery	zenmap
+dig	bind9-dnsutils		tool-dig	kali-network-information-dns	dig -h
+whois	whois		tool-whois	kali-network-information	whois --help
+exiftool	libimage-exiftool-perl		tool-exiftool	kali-digital-forensics	echo ExifTool $(exiftool -ver)
+python3	python3		tool-python3		python3
+gcc	build-essential		tool-gcc		gcc --version
+git	git		tool-git		git --help
+node	nodejs		tool-node		node

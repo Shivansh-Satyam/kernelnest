@@ -98,7 +98,7 @@ final class Engine {
         @Override public void onReceive(Context x, Intent i) {
             UsbDevice d = i.getParcelableExtra(UsbManager.EXTRA_DEVICE);
             if (d == null) return;
-            if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(i.getAction())) { if (ready && VmService.ui != null) VmService.ui.offerUsb(d); }
+            if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(i.getAction())) { if (test == Test.NO && ready && VmService.ui != null) VmService.ui.offerUsb(d); }
             else new Thread(() -> detach(d.getDeviceName()), "engine-usb").start();
         }
     };
@@ -109,6 +109,16 @@ final class Engine {
 
     /** A USB device in the guest, with what has to stay open for it. */
     private record Attached(UsbDeviceConnection connection, int set) {}
+
+    /**
+     * A start of Volt for things that nobody trusts. What it writes goes into a temporary file that has no name and is gone afterwards; the phone's files, USB
+     * devices and opened ports stay out. OFFLINE also cuts the network off inside the engine, where nothing in the guest can change it.
+     */
+    enum Test { NO, OFFLINE, ONLINE }
+    Test test = Test.NO;
+
+    /** Whether a safe test is running. */
+    static boolean testing() { Engine e = now; return e != null && e.test != Test.NO; }
 
     private Engine(Context c, File root, File run, Ubuntu.Launch launch) { this.c = c; this.root = root; this.run = run; this.launch = launch; }
 
@@ -187,8 +197,9 @@ final class Engine {
     }
 
     /** systemd: starts all of the system's services instead of only a shell. */
-    static Engine prepare(Context context, File root, boolean systemd, IntConsumer percent) throws Exception {
+    static Engine prepare(Context context, File root, boolean systemd, Test test, IntConsumer percent) throws Exception {
         Context c = context.getApplicationContext();
+        if (test != Test.NO && !volt(root)) throw new IOException("Only Volt has safe tests.");
         boolean arm = Ubuntu.arm(c), volt = volt(root);
         File dir = unpack(c, percent), run = new File(c.getFilesDir(), "engine-run"), lib = new File(c.getApplicationInfo().nativeLibraryDir);
         run.mkdirs();
@@ -212,7 +223,7 @@ final class Engine {
             initrd = new File(dir, "volt/initrd");
             // Android's file system only stores what the guest has written. A disk can grow, but making it smaller would cut files off.
             try (RandomAccessFile disk = new RandomAccessFile(new File(root, DISK), "rw")) { long wanted = (long) Math.max(1, m.diskGb()) << 30; if (disk.length() < wanted) disk.setLength(wanted); }
-            Collections.addAll(a, "-drive", "file=" + real + "/" + DISK + ",format=raw,if=none,id=disk,discard=unmap,detect-zeroes=unmap", "-device", "virtio-blk-pci,drive=disk");
+            Collections.addAll(a, "-drive", "file=" + real + "/" + DISK + ",format=raw,if=none,id=disk,discard=unmap,detect-zeroes=unmap" + (test == Test.NO ? "" : ",snapshot=on"), "-device", "virtio-blk-pci,drive=disk");
         } else {
             Kernel k = kernel(root);
             if (k == null) throw new IOException("This machine has no kernel of its own yet.");
@@ -228,7 +239,7 @@ final class Engine {
         String host = Ubuntu.read(new File(root, "etc/hostname")).trim(), proxy = Ubuntu.proxy(c);
         line.append(" vm.size=").append(p.getInt("columns", 48)).append('x').append(p.getInt("rows", 40)).append(" vm.tz=").append(volt ? TimeZone.getDefault().getID() : Ubuntu.zone(root)).append(" vm.host=").append(host.isEmpty() ? "volt" : host);
         if (!proxy.isEmpty()) line.append(" vm.proxy=http://").append(proxy.replaceFirst("^(localhost|127\\.0\\.0\\.1):", "10.0.2.2:"));
-        if (Environment.isExternalStorageManager()) {
+        if (Environment.isExternalStorageManager() && test == Test.NO) {
             line.append(" vm.share=1");
             Collections.addAll(a, "-fsdev", "local,id=phone,path=" + Environment.getExternalStorageDirectory() + ",security_model=none,multidevs=remap", "-device", "virtio-9p-pci,fsdev=phone,mount_tag=phone");
         }
@@ -243,7 +254,7 @@ final class Engine {
                 "-device", "virtio-serial-pci,max_ports=8", "-chardev", "stdio,id=con,signal=off", "-device", "virtconsole,chardev=con",
                 "-chardev", "socket,id=ctl,path=" + run + "/ctl,server=on,wait=off", "-device", "virtserialport,chardev=ctl,name=vm.control",
                 "-qmp", "unix:" + run + "/qmp,server=on,wait=off",
-                "-netdev", "user,id=net,ipv4=on,ipv6=" + (sixes(c) ? "on" : "off"), "-device", "virtio-net-pci,netdev=net,romfile=",
+                "-netdev", "user,id=net,ipv4=on,ipv6=" + (sixes(c) && test != Test.OFFLINE ? "on" : "off") + (test == Test.OFFLINE ? ",restrict=on" : ""), "-device", "virtio-net-pci,netdev=net,romfile=",
                 "-device", "virtio-rng-pci", "-device", "virtio-balloon-pci,id=balloon,free-page-reporting=on", "-device", "qemu-xhci,id=usb,p2=8,p3=8");
         if (!arm) Collections.addAll(q, "-global", "apic.vapic=off");   // it needs one more firmware file and helps nobody here
         if (!volt) for (int i = 1; i < TERMINALS; i++) Collections.addAll(q, "-chardev", "socket,id=con" + i + ",path=" + run + "/con" + i + ",server=on,wait=off", "-device", "virtconsole,chardev=con" + i);
@@ -255,6 +266,7 @@ final class Engine {
         List<String> env = new ArrayList<>(List.of("PATH=/system/bin", "TERM=xterm-256color", "TMPDIR=" + tmp, "HOME=" + tmp, "LD_LIBRARY_PATH=" + dir + "/lib", "LD_PRELOAD=" + lib + "/libengine.so", "VM_DNS=" + run + "/resolv.conf"));
         if (!volt) env.add("VM_ROOT=" + real);
         Engine e = new Engine(c, root, run, new Ubuntu.Launch(q.get(0), q.toArray(new String[0]), env.toArray(new String[0])));
+        e.test = test;
         e.servers();
         return e;
     }
@@ -329,7 +341,7 @@ final class Engine {
 
     void start() {
         now = this;
-        session = VmService.run(c, "Console", launch);
+        session = VmService.run(c, test == Test.NO ? "Console" : "Safe test", launch);
         new Thread(this::listen, "engine-control").start();
         c.getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(network);
         IntentFilter f = new IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED);
@@ -493,6 +505,7 @@ final class Engine {
     /** Hands a device over to the guest. Not on the main thread, because Android may ask the user first. */
     void attach(UsbDevice d) throws IOException, JSONException {
         if (has(d)) return;
+        if (test != Test.NO) throw new IOException("USB devices stay out of a safe test.");
         UsbDeviceConnection con = Usb.connect(c, d.getDeviceName());
         if (con == null) throw new IOException("Android did not allow it.");
         int set = d.getDeviceId();
@@ -522,6 +535,7 @@ final class Engine {
 
     /** Opens the phone's ports that the user wants to reach the machine through: "2222:22 8080:80". Not on the main thread. */
     String ports() {
+        if (test != Test.NO) return null;
         StringBuilder wrong = new StringBuilder();
         String was = open;
         open = Ubuntu.prefs(c).getString(root.getName() + "." + PORTS, "");

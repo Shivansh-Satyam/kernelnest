@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 import java.io.InputStream;
 import java.io.IOException;
+import android.annotation.SuppressLint;
 import android.graphics.RectF;
 import android.graphics.BitmapFactory;
 import android.graphics.Bitmap;
@@ -50,11 +51,14 @@ final class Hud {
     record Theme(String key, String name, int style, int ink, int panel, int raised, int line, int text, int dim, int accent, int second) {}
 
     static final Theme[] THEMES = {
-            new Theme("neon", "Neon", R.style.Neon, 0xFF04070A, 0xFF0A1219, 0xFF12202B, 0xFF2B4657, 0xFFF4FBFF, 0xFFAEC4D0, 0xFF1DF5A6, 0xFF22CFFF),
-            new Theme("ocean", "Ocean", R.style.Ocean, 0xFF030813, 0xFF0A1426, 0xFF11223D, 0xFF2B4A7C, 0xFFF2F7FF, 0xFFAEC2E2, 0xFF35B8FF, 0xFF6F8BFF),
-            new Theme("violet", "Ultraviolet", R.style.Violet, 0xFF08050F, 0xFF130D20, 0xFF1F1633, 0xFF47367A, 0xFFF8F4FF, 0xFFC4B8E0, 0xFFB48BFF, 0xFFFF78DC),
-            new Theme("amber", "Amber", R.style.Amber, 0xFF0A0703, 0xFF171008, 0xFF261B0E, 0xFF594121, 0xFFFFF8EC, 0xFFD8C4A2, 0xFFFFB92E, 0xFFFF8748),
-            new Theme("rose", "Crimson", R.style.Rose, 0xFF0B0406, 0xFF190A0F, 0xFF2A121A, 0xFF612B3B, 0xFFFFF3F5, 0xFFDDB4BF, 0xFFFF5F86, 0xFFFF9A62),
+            new Theme("deck", "Cyberdeck", R.style.Deck, 0xFF06080B, 0xFF10151C, 0xFF1C242E, 0xFF3A4858, 0xFFF6FBFF, 0xFFB4C2CE, 0xFF16F2C0, 0xFF2BB8FF),
+            new Theme("neon", "Neon", R.style.Neon, 0xFF04070A, 0xFF0A1219, 0xFF12202B, 0xFF2B4657, 0xFFF4FBFF, 0xFFAEC4D0, 0xFF1DF56A, 0xFFD6F23C),
+            new Theme("ocean", "Sky blue", R.style.Ocean, 0xFF030813, 0xFF0A1426, 0xFF11223D, 0xFF2B4A7C, 0xFFF2F7FF, 0xFFAEC2E2, 0xFF35B8FF, 0xFF16F2C0),
+            new Theme("violet", "Royal purple", R.style.Violet, 0xFF08050F, 0xFF130D20, 0xFF1F1633, 0xFF47367A, 0xFFF8F4FF, 0xFFC4B8E0, 0xFFB48BFF, 0xFFFF5FA8),
+            new Theme("amber", "Yellow", R.style.Amber, 0xFF0A0803, 0xFF17130A, 0xFF272010, 0xFF5C4C22, 0xFFFFFBEE, 0xFFD8CBA2, 0xFFFFD42E, 0xFFFF8A3D),
+            new Theme("rose", "Vine red", R.style.Rose, 0xFF0C0407, 0xFF1B0A11, 0xFF2E121C, 0xFF6B2A3D, 0xFFFFF3F5, 0xFFDDB4BF, 0xFFFF4768, 0xFFFFA03D),
+            new Theme("copper", "Copper brown", R.style.Copper, 0xFF0D0906, 0xFF1B130D, 0xFF2C2016, 0xFF5F4632, 0xFFFFF8F0, 0xFFD6C2AE, 0xFF2EE6C0, 0xFFFFB347),
+            new Theme("graphite", "Graphite", R.style.Graphite, 0xFF0B0B0C, 0xFF161719, 0xFF25272A, 0xFF4A4E54, 0xFFFAFAFA, 0xFFC4C7CC, 0xFFD9F23A, 0xFF35D6FF),
             new Theme("slate", "Steel", R.style.Slate, 0xFF10161D, 0xFF19222C, 0xFF24303D, 0xFF44596E, 0xFFF4F9FF, 0xFFB9C8D6, 0xFF5FE3F2, 0xFF86ACFF),
             new Theme("contrast", "High contrast", R.style.Contrast, 0xFF000000, 0xFF000000, 0xFF141414, 0xFFA8A8A8, 0xFFFFFFFF, 0xFFE6E6E6, 0xFFFFEB3B, 0xFFFFEB3B),
     };
@@ -72,7 +76,7 @@ final class Hud {
 
     static void load(Context c) {
         android.content.SharedPreferences p = Ubuntu.prefs(c);
-        String key = p.getString("theme", "neon");
+        String key = p.getString("theme", "deck");
         for (Theme t : THEMES) if (t.key.equals(key)) wear(t);
         scale = p.getInt("text_size", 100) / 100f;
         if (faces == null) faces = new Typeface[]{mono(c, 400), mono(c, 700), mono(c, 800)};
@@ -89,8 +93,8 @@ final class Hud {
     private Hud() {}
 
     // Every group of boxes has one of these colours, and its boxes are built alike. Subgroups differ by a shade only.
-    /** Bright colours far enough apart to tell groups from each other: green, sky, violet, amber, pink, blue, orange. */
-    private static final int[] HUES = {0xFF1DF5A6, 0xFF22CFFF, 0xFFB48BFF, 0xFFFFC53D, 0xFFFF6FB0, 0xFF6C9BFF, 0xFFFF8F4D};
+    /** Bright colours far enough apart to tell groups from each other: aqua green, sky blue, purple, yellow, vine red, lime, copper. */
+    private static final int[] HUES = {0xFF16F2C0, 0xFF2BC4FF, 0xFFB57BFF, 0xFFFFD23D, 0xFFFF4768, 0xFFD6F23C, 0xFFFF9A52};
 
     /** The first is the colour of the theme. The high contrast theme keeps to one. */
     static int hue(int n) { return n % HUES.length == 0 || theme.key.equals("contrast") ? ACCENT : HUES[n % HUES.length]; }
@@ -160,7 +164,52 @@ final class Hud {
         t.setLetterSpacing(0.08f);
         t.setContentDescription(s);
         t.setAccessibilityHeading(true);
+        t.setPadding(dp(c, 14), 0, 0, 0);
+        t.setBackground(new Rule(t, t.getCurrentTextColor()));
         return t;
+    }
+
+    /** A block before a heading, and a line behind it to the edge of the page, with something written at its end. */
+    static final class Rule extends Drawable {
+        private final TextView of;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG), words = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path block = new Path();
+        private final int colour;
+        private String end = "";
+
+        Rule(TextView of, int colour) { this.of = of; this.colour = colour; words.setTypeface(font(700)); words.setTextAlign(Paint.Align.RIGHT); }
+
+        /** Also read out by screen readers. */
+        void end(String s) { end = s; of.setContentDescription(of.getContentDescription() + ", " + s); invalidateSelf(); }
+
+        @Override public void draw(Canvas c) {
+            android.text.Layout l = of.getLayout();
+            if (l == null) return;
+            Context x = of.getContext();
+            Rect r = getBounds();
+            float unit = dp(x, 1), from = of.getPaddingLeft() - 14 * unit, mid = r.top + of.getPaddingTop() + (l.getLineTop(0) + l.getLineBottom(0)) / 2f;
+            paint.setColor(colour);
+            paint.setStyle(Paint.Style.FILL);
+            block.rewind();
+            block.moveTo(from + 3 * unit, mid - 6 * unit); block.lineTo(from + 9 * unit, mid - 6 * unit); block.lineTo(from + 6 * unit, mid + 6 * unit); block.lineTo(from, mid + 6 * unit); block.close();
+            c.drawPath(block, paint);
+            float a = of.getPaddingLeft() + l.getLineWidth(0) + 10 * unit, b = r.right - of.getPaddingRight();
+            words.setTextSize(of.getTextSize());
+            if (!end.isEmpty() && words.measureText(end) < b - a) {
+                words.setColor(DIM);
+                c.drawText(end, b, mid - (words.ascent() + words.descent()) / 2, words);
+                b -= words.measureText(end) + 10 * unit;
+            }
+            if (b - a < 24 * unit) return;
+            paint.setColor(fade(colour, 0x70));
+            c.drawRect(a, mid - unit / 2, b, mid + unit / 2, paint);
+            paint.setColor(colour);
+            c.drawRect(b - 12 * unit, mid - unit * 1.5f, b, mid + unit * 1.5f, paint);
+        }
+
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(ColorFilter f) { }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     static ImageView icon(Context c, int drawable, int colour) {
@@ -181,9 +230,42 @@ final class Hud {
         return i;
     }
 
+    /** For words with a fixed place: they get smaller instead of being cut off when the user has chosen large letters. */
+    static <T extends TextView> T fit(T t, float sp) {
+        float scale = t.getResources().getConfiguration().fontScale;
+        t.setSingleLine(false);   // such text has no width that it has to fit into
+        t.setMaxLines(1);
+        t.setAutoSizeTextTypeUniformWithConfiguration(11, Math.max(12, Math.round(sp * scale)), 1, android.util.TypedValue.COMPLEX_UNIT_DIP);
+        return t;
+    }
+
+    /** A button whose letters get smaller when its words would not fit, which happens with large letters. */
+    @SuppressLint({"ViewConstructor", "AppCompatCustomView"})
+    private static final class Fitting extends Button {
+        private final int icon;
+        private float wanted;
+        private boolean own;
+
+        Fitting(Context c, int icon) { super(c, null, 0, 0); this.icon = icon; }
+
+        @Override public void setTextSize(int unit, float size) { super.setTextSize(unit, size); if (!own) wanted = getTextSize(); }
+        @Override public int getBaseline() { return -1; }   // buttons beside each other stay level, whatever their letters
+
+        @Override protected void onMeasure(int w, int h) {
+            if (MeasureSpec.getMode(w) == MeasureSpec.EXACTLY && wanted > 0) {
+                android.text.TextPaint p = new android.text.TextPaint(getPaint());
+                p.setTextSize(wanted);
+                float room = MeasureSpec.getSize(w) - getPaddingLeft() - getPaddingRight() - icon, need = android.text.Layout.getDesiredWidth(getText(), p) - icon;
+                float size = need <= room ? wanted : Math.max(dp(getContext(), 12), (float) Math.floor(wanted * room / need));
+                if (size != getTextSize()) { own = true; super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size); own = false; }
+            }
+            super.onMeasure(w, h);
+        }
+    }
+
     /** Filled buttons are for the one main action of a screen or card. */
     static Button button(Context c, int icon, String label, int colour, boolean filled, View.OnClickListener l) {
-        Button b = new Button(c, null, 0, 0);
+        Button b = new Fitting(c, icon == 0 ? 0 : dp(c, 28));
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(readable(14));
@@ -216,7 +298,7 @@ final class Hud {
     static void paint(Button b, int colour, boolean filled) {
         Context c = b.getContext();
         b.setTextColor(filled ? ON : quiet(colour));
-        b.setBackground(press(c, new Frame(c, filled ? colour : RAISED, filled ? colour : mix(colour == DIM ? LINE : colour, 0.5f), 10), 10));
+        b.setBackground(press(c, new Frame(c, filled ? colour : colour == DIM ? RAISED : mix(colour, 0.12f), filled ? colour : mix(colour == DIM ? LINE : colour, 0.6f), 10), 10));
     }
 
     static Drawable press(Context c, Drawable d, float cut) { return new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), d, new Frame(c, 0xFFFFFFFF, 0xFFFFFFFF, cut)); }
@@ -255,6 +337,39 @@ final class Hud {
         s.setShowText(false);
     }
 
+    /** A block of its own for one place in the app: its picture, its name, and what it holds. picture: a logo, or null for the icon. */
+    static View tile(Context c, Drawable picture, int icon, String name, String detail, int colour, boolean flat, View.OnClickListener l) {
+        LinearLayout t = new LinearLayout(c);
+        t.setOrientation(flat ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        t.setGravity(Gravity.CENTER);
+        int p = dp(c, 4);
+        t.setPadding(p, p, p, p);
+        t.setMinimumHeight(dp(c, flat ? 40 : 50));
+        t.setBackground(press(c, new Frame(c, mix(colour, 0.13f), mix(colour, 0.75f), 10), 10));
+        ImageView i = picture == null ? icon(c, icon, colour) : new ImageView(c);
+        if (picture != null) i.setImageDrawable(picture);
+        if (picture == null) i.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        t.addView(i, size(c, 20, 20, 0, 0, 0));
+        LinearLayout words = column(c);
+        words.setGravity(Gravity.CENTER);
+        for (String s : detail.isEmpty() ? new String[]{name} : new String[]{name, detail}) {
+            TextView w = text(c, s, 11, s == name ? TEXT : DIM, s == name ? 700 : 400);
+            w.setGravity(Gravity.CENTER);
+            w.setSingleLine();
+            w.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if (flat) { words.addView(w); continue; }
+            float scale = c.getResources().getConfiguration().fontScale;   // three beside each other: letters get smaller before a name is cut off
+            fit(w, 13);
+            words.addView(w, size(c, -1, 20 * Math.max(1, scale), 0, 0, 0));
+        }
+        t.addView(words, flat ? size(c, -2, -2, 0, 0, 8) : size(c, -1, -2, 0, 1, 0));
+        t.setContentDescription(detail.isEmpty() ? name : name + ", " + detail);
+        t.setFocusable(true);
+        t.setStateListAnimator(push(t));
+        t.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); l.onClick(v); });
+        return t;
+    }
+
     static LinearLayout column(Context c) { LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); return l; }
 
     static LinearLayout.LayoutParams size(Context c, float w, float h, float weight, float top, float left) {
@@ -267,31 +382,56 @@ final class Hud {
     /** A box whose top left and bottom right corners are cut off. Panels have those corners lit; filled boxes run from their colour into its neighbour. */
     static final class Frame extends Drawable {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path(), lit = new Path();
-        private final Paint edge;
-        private final boolean blend;
+        private final Path path = new Path(), lit = new Path(), marks = new Path();
+        private final Paint edge, mark;
+        private final boolean blend, arrows;
         private final int first;
-        private final float cut, arm, tall;
+        private final float cut, arm, unit;
+        private float open;
 
         Frame(Context c, int fill, int line, float cut) { this(c, fill, line, cut, ACCENT); }
 
         /** lit: the colour of the two corners. */
         Frame(Context c, int fill, int line, float cut, int lit) {
-            this.fill.setColor(fill);
-            this.line.setColor(line);
+            boolean tint = line == LINE && fill == PANEL && lit != ACCENT && !theme.key.equals("contrast");   // a group's boxes are a dark shade of its colour: brown, plum, wine, navy
+            this.fill.setColor(tint ? mix(lit, 0.055f) : fill);
+            this.line.setColor(tint ? mix(lit, 0.32f) : line);
             this.line.setStyle(Paint.Style.STROKE);
             this.line.setStrokeWidth(dp(c, 1));
             this.cut = dp(c, Math.min(cut, 12));
             first = fill;
             blend = fill == line && bright(fill);
             arm = dp(c, 14);
-            tall = dp(c, 60);
+            unit = dp(c, 1);
+            arrows = blend && c.getResources().getConfiguration().fontScale < 1.2f;   // larger letters need the room
             if (line == LINE && line != fill) {
                 edge = new Paint(Paint.ANTI_ALIAS_FLAG);
                 edge.setStyle(Paint.Style.STROKE);
                 edge.setStrokeWidth(dp(c, 2));
                 edge.setColor(lit);
             } else edge = null;
+            mark = new Paint(Paint.ANTI_ALIAS_FLAG);
+            mark.setColor(blend ? fade(ON, 0x66) : lit);
+            mark.setStyle(Paint.Style.STROKE);
+            mark.setStrokeWidth(dp(c, blend ? 2.5f : 2));
+        }
+
+        /** The lit corners close in on a box that has just come, as if they were locking on to it. */
+        void lock() {
+            if (edge == null || lit.isEmpty()) return;
+            ValueAnimator a = ValueAnimator.ofFloat(1, 0);
+            a.setDuration(420);
+            a.setInterpolator(new android.view.animation.DecelerateInterpolator(2.5f));
+            a.addUpdateListener(x -> { open = (float) x.getAnimatedValue(); corners(getBounds()); invalidateSelf(); });
+            a.start();
+        }
+
+        private void corners(Rect r) {
+            float h = line.getStrokeWidth() / 2, a = r.left + h, b = r.top + h, x = r.right - h, y = r.bottom - h;
+            float across = arm + Math.max(0, r.width() / 2f - cut - arm) * open, down = arm + Math.max(0, r.height() / 2f - cut - arm) * open;
+            lit.rewind();
+            lit.moveTo(a, b + cut + down); lit.lineTo(a, b + cut); lit.lineTo(a + cut, b); lit.lineTo(a + cut + across, b);
+            lit.moveTo(x, y - cut - down); lit.lineTo(x, y - cut); lit.lineTo(x - cut, y); lit.lineTo(x - cut - across, y);
         }
 
         @Override protected void onBoundsChange(Rect r) {
@@ -300,9 +440,17 @@ final class Hud {
             path.moveTo(a + cut, b); path.lineTo(x, b); path.lineTo(x, y - cut); path.lineTo(x - cut, y); path.lineTo(a, y); path.lineTo(a, b + cut);
             path.close();
             lit.reset();
-            if (edge != null && r.height() >= tall) {
-                lit.moveTo(a, b + cut + arm); lit.lineTo(a, b + cut); lit.lineTo(a + cut, b); lit.lineTo(a + cut + arm, b);
-                lit.moveTo(x, y - cut - arm); lit.lineTo(x, y - cut); lit.lineTo(x - cut, y); lit.lineTo(x - cut - arm, y);
+            marks.reset();
+            if (edge != null && r.height() >= 60 * unit) {
+                corners(r);
+                if (r.height() >= 110 * unit) for (int i = 0; i < 3; i++) {   // three slanted strokes, as on the plate of a machine
+                    float at = x - (14 + i * 6) * unit;
+                    marks.moveTo(at, b + 3 * unit); marks.lineTo(at - 4 * unit, b + 9 * unit);
+                }
+            }
+            if (arrows && r.width() >= 250 * unit && r.height() >= 40 * unit) for (int i = 0; i < 3; i++) {   // arrows on the main button
+                float at = x - (26 - i * 7) * unit, mid = r.exactCenterY();
+                marks.moveTo(at - 2.5f * unit, mid - 5 * unit); marks.lineTo(at + 2.5f * unit, mid); marks.lineTo(at - 2.5f * unit, mid + 5 * unit);
             }
             if (blend) {
                 Shader s = new LinearGradient(r.left, 0, r.right, 0, first, partner(first), Shader.TileMode.CLAMP);
@@ -315,9 +463,35 @@ final class Hud {
             c.drawPath(path, fill);
             c.drawPath(path, line);
             if (!lit.isEmpty()) c.drawPath(lit, edge);
+            if (!marks.isEmpty()) c.drawPath(marks, mark);
         }
         @Override public void setAlpha(int a) { fill.setAlpha(a); line.setAlpha(a); }
         @Override public void setColorFilter(ColorFilter f) { fill.setColorFilter(f); line.setColorFilter(f); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /** The colours of a theme as slanted strips. */
+    static final class Swatch extends Drawable {
+        private final int[] colours;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+
+        Swatch(Context c, Theme t) { colours = new int[]{t.accent, t.second, t.line, t.raised}; p.setStrokeWidth(dp(c, 1)); }
+
+        @Override public void draw(Canvas c) {
+            Rect r = getBounds();
+            float lean = r.height() * 0.4f, w = (r.width() - lean) / colours.length;
+            for (int i = 0; i < colours.length; i++) {
+                float x = r.left + i * w, b = x + w * 0.8f;
+                path.rewind();
+                path.moveTo(x + lean, r.top); path.lineTo(b + lean, r.top); path.lineTo(b, r.bottom); path.lineTo(x, r.bottom); path.close();
+                p.setColor(colours[i]);
+                c.drawPath(path, p);
+            }
+        }
+
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(ColorFilter f) { }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
@@ -331,7 +505,7 @@ final class Hud {
         /** levels: follows the progress of the bar it belongs to, instead of set(). */
         Bar(Context c, int colour, float height, boolean levels) {
             on.setColor(colour);
-            off.setColor(LINE);
+            off.setColor(theme.key.equals("contrast") ? 0xFF444444 : LINE);   // not as bright as the lines there, or it would look lit
             blend = bright(colour);
             this.height = dp(c, height + 2);
             block = dp(c, 7);
@@ -357,6 +531,77 @@ final class Hud {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
+    /** The app's logo, or Volt's. It draws itself once when it comes, and again when it is touched. */
+    @SuppressLint("ViewConstructor")
+    static final class Mark extends ImageView {
+        private final android.graphics.drawable.AnimatedVectorDrawable d;
+
+        Mark(Context c, boolean volt) {
+            super(c);
+            d = (android.graphics.drawable.AnimatedVectorDrawable) c.getDrawable(volt ? R.drawable.mark_volt_draw : R.drawable.mark_draw);
+            setImageDrawable(d);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            setOnClickListener(v -> draw());
+            setFocusable(false);
+        }
+
+        private void draw() { if (ValueAnimator.areAnimatorsEnabled()) { d.stop(); d.start(); } }
+
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); post(this::draw); }
+    }
+
+    /** A block that jumps out of the small one that was touched, and back into it. */
+    static final class Pop {
+        final android.app.Dialog d;
+        private final View from, content;
+        private boolean going;
+
+        /** move: false when it was open already. */
+        Pop(android.app.Activity a, View from, View content, boolean move) {
+            this.from = from;
+            this.content = content;
+            d = new android.app.Dialog(a, R.style.Sheet) { @Override public void cancel() { close(null); } };
+            android.widget.ScrollView s = new android.widget.ScrollView(a);
+            s.setVerticalScrollBarEnabled(false);
+            s.setClipChildren(false);
+            s.addView(content);
+            d.setContentView(s);
+            d.setCanceledOnTouchOutside(true);
+            android.view.Window w = d.getWindow();
+            w.setWindowAnimations(0);
+            w.setGravity(Gravity.CENTER);
+            w.setLayout(Math.min(a.getResources().getDisplayMetrics().widthPixels - dp(a, 24), dp(a, 460)), -2);
+            d.show();
+            if (!move || !ValueAnimator.areAnimatorsEnabled()) return;
+            content.setAlpha(0);
+            content.post(() -> {
+                aim();
+                content.setScaleX(0.35f);
+                content.setScaleY(0.35f);
+                content.animate().alpha(1).scaleX(1).scaleY(1).setDuration(260).setInterpolator(new android.view.animation.OvershootInterpolator(1.1f)).withLayer().withEndAction(() -> { if (content.getBackground() instanceof Frame f) f.lock(); });
+            });
+        }
+
+        /** It grows out of the middle of the small block. */
+        private void aim() {
+            int[] p = new int[2], q = new int[2];
+            from.getLocationOnScreen(p);
+            content.setPivotX(0);
+            content.setPivotY(0);
+            content.getLocationOnScreen(q);
+            content.setPivotX(p[0] + from.getWidth() / 2f - q[0]);
+            content.setPivotY(p[1] + from.getHeight() / 2f - q[1]);
+        }
+
+        void close(Runnable then) {
+            if (going && then == null) return;
+            going = true;
+            Runnable end = () -> { try { d.dismiss(); } catch (IllegalArgumentException e) { /* its screen has gone already */ } if (then != null) then.run(); };
+            if (then != null || !ValueAnimator.areAnimatorsEnabled()) { end.run(); return; }   // what comes next should not have to wait
+            content.animate().alpha(0).scaleX(0.35f).scaleY(0.35f).setDuration(140).setInterpolator(new android.view.animation.AccelerateInterpolator()).withLayer().withEndAction(end);
+        }
+    }
+
     // ---- Movement. Each of these runs once, on properties that the graphics chip changes by itself, and not at all when the user turned animations off. ----
 
     /** Boxes come in from below, one after the other. */
@@ -364,7 +609,11 @@ final class Hud {
         if (!ValueAnimator.areAnimatorsEnabled()) return;
         v.setAlpha(0);
         v.setTranslationY(dp(v.getContext(), 22));
-        v.animate().alpha(1).translationY(0).setStartDelay(Math.min(place, 8) * 45L).setDuration(300).setInterpolator(new android.view.animation.DecelerateInterpolator(2)).withLayer();
+        v.animate().alpha(1).translationY(0).setStartDelay(Math.min(place, 8) * 45L).setDuration(300).setInterpolator(new android.view.animation.DecelerateInterpolator(2)).withLayer().withEndAction(() -> {
+            Drawable d = v.getBackground();
+            if (d instanceof RippleDrawable r && r.getNumberOfLayers() > 0) d = r.getDrawable(0);
+            if (d instanceof Frame f) f.lock();
+        });
     }
 
     /** What is touched gives way a little. */
@@ -596,11 +845,18 @@ final class Hud {
 
     private static void draw(Context c, Canvas v, String name, String text, int colour, float size, int px) {
         Bitmap logo = logo(c, name);
-        Frame frame = new Frame(c, logo == null ? mix(colour, 0.22f) : name.equals("os_kali") ? 0xFF2777FF : DARK.contains(name) ? 0xFFF2F6F8 : INK, colour, size >= 36 ? 8 : 5);
+        Frame frame = new Frame(c, name.equals("os_volt") ? INK : logo == null ? mix(colour, 0.22f) : name.equals("os_kali") ? 0xFF2777FF : DARK.contains(name) ? 0xFFF2F6F8 : INK, colour, size >= 36 ? 8 : 5);
         frame.setBounds(0, 0, px, px);
         frame.draw(v);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         float mid = px / 2f, half = px * 0.36f;
+        if (name.equals("os_volt")) {
+            Drawable d = c.getDrawable(R.drawable.mark_volt).mutate();
+            int edge = Math.round(px * 0.13f);
+            d.setBounds(edge, edge, px - edge, px - edge);
+            d.draw(v);
+            return;
+        }
         if (logo != null) { v.drawBitmap(logo, null, new RectF(mid - half, mid - half, mid + half, mid + half), p); return; }
         p.setTypeface(font(800));
         p.setColor(colour);

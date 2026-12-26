@@ -39,7 +39,7 @@ final class Tools {
     /** Puts the helpers into a machine, at every start like all of the app's scripts. */
     static void install(Context c, File root) throws IOException, ErrnoException {
         Ubuntu.script(c, root, "vm-tools", "vm-tools");
-        data(c, root, "tools.tsv");
+        for (String name : new String[]{"tools.tsv", "menu.tsv", "icons.zip"}) data(c, root, name);
         Languages.install(c, root);
         if (!Ubuntu.debian(root)) return;
         for (String name : new String[]{"vm-service", "systemctl", "service"}) Ubuntu.script(c, root, "vm-service", name);

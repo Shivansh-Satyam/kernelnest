@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <group android:name="all" android:pivotX="48" android:pivotY="48">
+      <group android:name="ring" android:pivotX="48" android:pivotY="48">
+        <path android:name="ring_1" android:pathData="M69.22,17.69 A37,37 0 0 1 50.58,84.91" android:strokeColor="#16F2C0" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:name="ring_2" android:pathData="M26.78,78.31 A37,37 0 0 1 45.42,11.09" android:strokeColor="#16F2C0" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+      </group>
+      <group android:name="bolt" android:pivotX="48" android:pivotY="48">
+        <path android:name="bolt_1" android:pathData="M60,3 L25,54 L43.5,54 L36,93 L71,42 L52.5,42 Z" android:fillColor="#D6F23C" />
+      </group>
+    </group>
+</vector>

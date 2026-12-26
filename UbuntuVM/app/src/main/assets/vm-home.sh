@@ -1,13 +1,14 @@
 #!/usr/bin/python3
 # The phone interface: a touch home screen for the machine's tools and apps. Managed by the KernelNest app, which rewrites this file.
-import colorsys, ctypes, datetime, os, re, shlex, shutil, signal, socket, subprocess, sys, threading, time
+import colorsys, ctypes, datetime, os, re, shlex, shutil, signal, socket, subprocess, sys, threading, time, zipfile
 import gi
 for name, version in (("Gdk", "3.0"), ("Gtk", "3.0"), ("Wnck", "3.0")): gi.require_version(name, version)   # some tools bring newer ones along
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, Wnck
+SHARE = "/usr/local/share/virtual-machine/"
 
 FIFO, FRONT = "/run/user/0/vm-home.fifo", "/run/user/0/vm-home.front"
 RULE = "Use this only on systems you own or have permission to test."
-MAIN, PANEL, LINE, TEXT, DIM, INK, RAISED, SECOND, WARN, BAD = "#1df5a6", "#0a1219", "#2b4657", "#f4fbff", "#aec4d0", "#04070a", "#12202b", "#22cfff", "#ffbe4d", "#ff6178"
+MAIN, PANEL, LINE, TEXT, DIM, INK, RAISED, SECOND, WARN, BAD = "#16f2c0", "#10151c", "#3a4858", "#f6fbff", "#b4c2ce", "#04070a", "#12202b", "#2bc4ff", "#ffbe4d", "#ff6178"
 
 def system():
     with open("/etc/os-release") as f: return dict(l.rstrip().replace('"', "").split("=", 1) for l in f if "=" in l)
@@ -45,7 +46,7 @@ def shade(colour, n):
     return "#" + "".join("%02x" % round(255 * v) for v in c)
 # As in the app, each group of boxes has one colour, and its boxes are built alike. Subgroups differ by a shade: five for tools, three for what the row of buttons starts, three readings, and the programs.
 TOOL, START, READ, APPS = 0, 5, 8, 11
-HUES = [shade(MAIN, n) for n in range(5)] + [shade("#ffc53d", -n) for n in range(3)] + [shade("#22cfff", n) for n in range(3)] + [shade("#b48bff", 0)]
+HUES = [shade(MAIN, n) for n in range(5)] + [shade("#ffd23d", -n) for n in range(3)] + [shade("#2bc4ff", n) for n in range(3)] + [shade("#b57bff", 0)]
 
 CSS = """
 * { font-family: "JetBrains Mono", monospace; }
@@ -66,7 +67,7 @@ window.home button { color: TEXT; text-shadow: none; padding: 12px; min-height: 
 window.home button box, window.home .strip box { background: transparent; }
 window.home button.app { background: transparent; padding: 10px 2px; border: 0; box-shadow: none; }
 window.home button.back label { font-size: 28px; }
-window.home button.app label { font-size: 16px; }
+window.home button.app label { font-size: 15px; } window.home button.app label.off, window.home button.app label.off:backdrop { color: DIM; } window.home button.app label.on, window.home button.app label.on:backdrop { color: TEXT; font-weight: 700; }
 window.home button.app:active { background: RAISED; border-radius: 0; }
 window.home button.tab { padding: 10px 14px; }
 window.home button.go { padding: 15px; }
@@ -84,11 +85,11 @@ menu { background: PANEL; border: 1px solid LINE; } menuitem { padding: 12px; } 
 CSS += frame("window.home button:not(.app)", PANEL, LINE, 10, MAIN) + frame("window.home button.tab", RAISED, mix(MAIN, .5)) + frame("window.home button.chip", RAISED, LINE)
 CSS += frame("window.home button:not(.app):active", mix(MAIN, .25), MAIN) + frame("window.home button.tab:checked", mix(MAIN, .22), MAIN)
 CSS += frame("window.home button.go", MAIN, MAIN, to=SECOND) + frame("window.home button.go:active", TEXT, TEXT) + frame("window.home button.go:disabled", PANEL, LINE)
-CSS += frame("window.home .strip", PANEL, LINE, 12, "#22cfff" if NAME != "contrast" else MAIN) + frame("window.home .badge", mix(MAIN, .2), MAIN, 6)
+CSS += frame("window.home .strip", PANEL, LINE, 12, "#2bc4ff" if NAME != "contrast" else MAIN) + frame("window.home .badge", mix(MAIN, .2), MAIN, 6)
 CSS += "window.home .badge, window.home .badge:backdrop { color: %s; font-size: 24px; font-weight: 800; min-width: 46px; min-height: 46px; }\n" % MAIN
 
 for n, c in enumerate(HUES):
-    CSS += frame("window.home button.hue%d:not(.tab)" % n, PANEL, LINE, 10, c) + frame("window.home button.tab.hue%d" % n, mix(c, .14), mix(c, .6)) + frame("window.home button.hue%d:active" % n, mix(c, .3), c) + frame("window.home button.tab.hue%d:checked" % n, mix(c, .3), c)
+    CSS += frame("window.home button.hue%d:not(.tab)" % n, PANEL if NAME == "contrast" else mix(c, .055), LINE if NAME == "contrast" else mix(c, .32), 10, c) + frame("window.home button.tab.hue%d" % n, mix(c, .14), mix(c, .6)) + frame("window.home button.hue%d:active" % n, mix(c, .3), c) + frame("window.home button.tab.hue%d:checked" % n, mix(c, .3), c)
     CSS += frame("window.home button.hue%d .badge" % n, mix(c, .22), c, 6) + "window.home button.hue%d .badge, window.home button.hue%d .badge:backdrop, window.home .hue%d.head, window.home .hue%d.head:backdrop, window.home .hue%d.value, window.home .hue%d.value:backdrop, window.home button.tab.hue%d label, window.home button.tab.hue%d label:backdrop { color: %s; }\n" % (*[n] * 8, c)
     CSS += frame("window.home button.new.hue%d:not(.tab)" % n, INK, mix(LINE, .7), 10, mix(c, .55))   # not installed yet: the same box, but unlit
 
@@ -101,7 +102,7 @@ KALI_TOOLS = [
   tool("Nmap", "nmap", "nmap", "Finds devices, open ports and services", "Uses normal connections. Raw-packet scans need a rooted phone.", [("host", "Name, address or network", "192.168.1.0/24")],
        [("Devices on a network", "nmap -sn {host}"), ("Quick: the 100 most used ports", "nmap -F {host}"), ("Services and versions", "nmap -sV {host}"), ("Every port (slow)", "nmap -p- {host}"), ("Common weaknesses", "nmap -sV --script vuln {host}")]),
   tool("DNS lookup", "dig", "bind9-dnsutils", "Addresses, mail and name servers of a domain", "", [("host", "Domain", "example.com")],
-       [("Everything useful", "for t in A AAAA MX NS TXT; do echo \"== $t\"; dig +short {host} $t; done"), ("Full answer", "dig {host} ANY")]),
+       [("Everything useful", "for t in A AAAA MX NS TXT; do echo \"== $t\"; dig +short {host} $t; done"), ("Only the address", "dig +short {host}"), ("Mail servers", "dig +short {host} MX"), ("Name of an address", "dig +short -x 1.1.1.1")]),
   tool("Whois", "whois", "whois", "Who registered a domain or address", "", [("host", "Domain or address", "example.com")], [("Look up", "whois {host}")]),
   tool("WhatWeb", "whatweb", "whatweb", "Recognises what a website is built with", "", [URL], [("Quick look", "whatweb {url}"), ("Detailed", "whatweb -v {url}")]),
   tool("theHarvester", "theHarvester", "theharvester", "Public names and addresses of an organisation", "", [("host", "Domain", "example.com")], [("Search public sources", "theHarvester -d {host} -b crtsh,duckduckgo")]),
@@ -177,6 +178,37 @@ OTHER_TOOLS = [
  ("Files", [t for g, l in KALI_TOOLS for t in l if t["name"] in ("ExifTool", "Binwalk")]),
 ]
 TOOLS = KALI_TOOLS if KALI else OTHER_TOOLS
+FIRST = ("Nmap", "Metasploit", "Wireshark", "Burp Suite", "John the Ripper", "Hydra", "sqlmap", "Aircrack-ng", "DNS lookup", "Whois", "Netcat", "Exploit database")   # what the start page of Kali has
+
+class Menu:
+    """Kali's own menu: its categories with their parts, the tools in them, and how each one is opened there. The icons are the tools' own."""
+    def __init__(self):
+        self.groups, self.tools, self.icons, self.zip = [], [], {}, None
+        try:
+            with open(SHARE + "menu.tsv", encoding="utf-8") as f:
+                for w in (l.rstrip("\n").split("\t") for l in f if l[0] != "#"):
+                    if w[0] == "@": self.groups.append(dict(key=w[1], name=w[2], icon=w[3], parts=[]))
+                    elif w[0] == "=": self.groups[-1]["parts"].append(dict(key=w[1], name=w[2], icon=w[3]))
+                    else: self.tools.append(dict(name=w[0], package=w[1], window=w[2] == "window", icon=w[3], groups=w[4].split(","), run=w[5]))
+            self.zip = zipfile.ZipFile(SHARE + "icons.zip")
+        except (OSError, IndexError, zipfile.BadZipFile): pass
+    def within(self, key): return [t for t in self.tools if key in t["groups"]]
+    def named(self, guide):
+        """What a page of this file is in the menu. The page has the better name."""
+        some = [t for t in self.tools if t["package"] == guide["package"].split()[0]]
+        t = next((t for t in some if t["name"] == guide["program"]), some[0] if some else None)
+        return dict(t or dict(window=guide["window"], icon="", groups=[], run=guide["modes"][0][1]), name=guide["name"], package=guide["package"])
+    def image(self, name, letter, size=56):
+        """An icon, sharp at every scale. A tool that has none gets its first letter."""
+        if name not in self.icons and self.zip:
+            try:
+                self.icons[name] = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(self.zip.read(name)), GdkPixbuf.Colorspace.RGB, True, 8, 112, 112, 448)   # bare pixels: reading a PNG starts one more process, and Android counts them
+            except KeyError: self.icons[name] = None
+        p = self.icons.get(name)
+        if p is None:
+            l = Gtk.Label(label=letter.upper(), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER); l.get_style_context().add_class("badge"); l.set_size_request(size, size); return l
+        i = Gtk.Image.new_from_gicon(p, Gtk.IconSize.DIALOG); i.set_pixel_size(size); return i
+MENU = Menu()
 PAGES = {t["package"].split()[0]: t for t in [t for _, l in KALI_TOOLS + OTHER_TOOLS for t in l] + MORE_TOOLS}
 SETS = (("top10", "Top 10", "The ten best-known ones", "kali-tools-top10"), ("default", "Kali's standard tools", "What a new Kali PC comes with", "kali-linux-default"),
         ("large", "Kali's large set", "Many more, for every kind of work", "kali-linux-large"), ("everything", "Everything", "This takes hours", "kali-linux-everything"))
@@ -209,9 +241,42 @@ def terminal(command, title, show=None):
     start("xfce4-terminal", "--maximize", "--hide-menubar", "--hide-scrollbar", "--font", "JetBrains Mono 8", "--color-bg", "#000000", "--title", title, "-x", "bash", "-c",
           f"{show}; {command}; {end}; exec {SHELL} -l" if command else f"exec {SHELL} -l")
 
+idle = {}
+def tidy():
+    """Newer systems read pictures in helper programs that stay around for nothing. Android ends everything once there are more than 32 programs, so those
+    that did no work since the last look go. A new one starts by itself when it is needed."""
+    global idle
+    now = {}
+    for p in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open("/proc/%s/stat" % p) as f: name, rest = f.read().split("(", 1)[1].rsplit(")", 1)
+            if not name.startswith("glycin"): continue
+            now[p] = rest.split()[11:13]
+            if idle.get(p) == now[p]: os.kill(int(p), signal.SIGKILL)
+        except (OSError, IndexError, ValueError): pass
+    idle = now
+
+opened = {}
+def open_tool(e, screen):
+    """As Kali's menu does it: the tool says what it can do, and below that waits a prompt to use it, as often as you like. A window that is open already comes back."""
+    title = e["name"]
+    if time.monotonic() - opened.get(title, -9) < 2: return   # its window is on the way
+    opened[title] = time.monotonic()
+    for w in screen.get_windows():
+        if w.get_name() == title and w.get_window_type() == Wnck.WindowType.NORMAL and w.get_pid() != os.getpid(): w.activate(Gtk.get_current_event_time()); return
+    if e["window"]: start("sh", "-c", e["run"]); return
+    guide = PAGES.get(e["package"].split()[0]); tips = []
+    for name, command in guide["modes"] if guide else ():
+        for key, _, hint in guide["fields"]: command = command.replace("{" + key + "}", hint)
+        if len(command) < 60 and command != e["run"]: tips.append((command, name))
+    say = "printf '\\033[1;36m$ %%s\\033[0m\\n' %s; " % shlex.quote(e["run"])
+    if tips: end = "printf '\\n\\033[1;33mFor example\\033[0m\\n'; printf '  \\033[1;32m%%s\\033[0m\\n    %%s\\n' %s; echo; " % " ".join(shlex.quote(x) for t in tips[:3] for x in t)
+    else: end = "echo; "
+    start("xfce4-terminal", "--maximize", "--hide-menubar", "--hide-scrollbar", "--font", "JetBrains Mono 8", "--color-bg", "#000000", "--dynamic-title-mode", "none", "--title", title, "-x", "bash", "-c", say + "eval " + shlex.quote(e["run"]) + "; " + end + f"exec {SHELL} -i")
+
 def app(*words):
     """Asks something of the Android app around this machine."""
-    subprocess.Popen(["vm-app", *words], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    threading.Thread(target=subprocess.run, args=(["vm-app", *words],), kwargs=dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True), daemon=True).start()
 
 def field(e):
     """Touching a text field opens the keyboard, as everywhere on a phone."""
@@ -451,7 +516,7 @@ class Home(Gtk.Window):
     def in_front(self, *_):
         """Tells the app whether this window is in front: then it sends how far the finger moved instead of wheel steps."""
         w = self.screen_.get_active_window()
-        if w is None or w.get_pid() == os.getpid(): open(FRONT, "w").close()
+        if w is None or w.get_pid() == os.getpid(): open(FRONT, "w").close(); self.shop.look()   # something may have been installed in a terminal
         elif os.path.exists(FRONT): os.unlink(FRONT)
 
     def opened(self, _, w):
@@ -525,12 +590,13 @@ class Home(Gtk.Window):
         quick = box(False, 10, button("Terminal", lambda: terminal("", "Terminal"), "tab", "hue%d" % START), button("Files", lambda: start("thunar", "/sdcard" if os.path.isdir("/sdcard") else "/root"), "tab", "hue%d" % (START + 1)),
                     button("Update", lambda: terminal("vm-setup", "Update"), "tab", "hue%d" % (START + 2))); quick.set_homogeneous(True); both = box(False, 10, *self.tabs.values()); both.set_homogeneous(True); [b.set_child_packing(c, True, True, 0, Gtk.PackType.START) for b in (quick, both) for c in b.get_children()]
         self.tools_, self.apps_ = box(True, 8), Gtk.FlowBox(max_children_per_line=4, min_children_per_line=4, homogeneous=True, selection_mode=Gtk.SelectionMode.NONE, row_spacing=6)
-        self.found = Rows(p, lambda t: self.row(t, p)); self.found.set_no_show_all(True); self.wait = 0
-        for c in (self.clock, self.date, strip, self.search, quick, both, self.tools_, self.found, self.apps_): p.body.pack_start(c, False, False, 0)
+        self.found = Rows(p, lambda t: self.row(t, p)); self.found.set_no_show_all(True); self.wait = 0; self.hits = box(True, 4); self.hits.set_no_show_all(True); self.hits.show()
+        for c in (self.clock, self.date, strip, self.search, quick, both, self.tools_, self.hits, self.found, self.apps_): p.body.pack_start(c, False, False, 0)
         self.fill_tools(); self.fill_apps(); self.tick()
         self.stack.add_named(p, "front")
 
     def tick(self):
+        tidy(); self.shop.look()
         n = datetime.datetime.now(); self.clock.set_text(n.strftime("%H:%M")); self.date.set_text(n.strftime("%A, %d %B") + ", " + OS.get("NAME", "Linux").replace(" GNU/Linux", " Linux"))
         try:
             with open("/proc/stat") as f: t = [int(x) for x in f.readline().split()[1:9]]
@@ -557,20 +623,66 @@ class Home(Gtk.Window):
 
     def fill_tools(self):
         for c in self.tools_.get_children(): c.destroy()
-        self.cards = []; self.front_.live = []
+        self.front_.live = []
         every = label("", "dim"); self.every = self.card("\u2630", "All tools", every, self.catalogue)
         self.front_.live.append(lambda: every.set_text(self.counts(self.shop.tools.values()) if self.shop.tools else "Making the list..."))
-        self.tools_.pack_start(self.every, False, False, 4)
-        for n, (group, tools) in enumerate(TOOLS):
-            h = label(group, "head", "hue%d" % (TOOL + n % 5)); h.set_margin_top(14); self.tools_.pack_start(h, False, False, 2); cards = []
-            for t in tools:
-                b = self.card(t["name"][0].upper(), t["name"], label(t["detail"], "dim"), lambda t=t: self.tool(t), self.state(t["package"], self.front_, "Get", t["program"]), n)
-                self.tools_.pack_start(b, False, False, 0); cards.append((b, (t["name"] + " " + t["detail"] + " " + t["program"]).lower()))
-            self.cards.append((h, cards))
+        add = lambda w: self.tools_.pack_start(w, False, False, 0)
+        def head(text, n): h = label(text, "head", "hue%d" % (TOOL + n % 5)); h.set_margin_top(10); add(h)
+        if KALI and MENU.groups:
+            guides = {t["name"]: t for _, l in KALI_TOOLS for t in l}
+            head("Most used", 0); [add(r) for r in self.grid([MENU.named(guides[n]) for n in FIRST], self.front_)]
+            head("Kali's menu", 2); [add(r) for r in self.grid(MENU.groups, self.front_)]
+        else:
+            for n, (group, tools) in enumerate(TOOLS): head(group, n); [add(r) for r in self.grid([MENU.named(t) for t in tools], self.front_)]
+        add(label("Tap to open. Grey names are not installed yet: tap to get them. Hold an icon for ready-made commands, details and removal.", "dim")); add(self.every)
         self.tools_.show_all(); self.changed()
 
+    # ---- Icons ----
+    def grid(self, items, page, wide=4):
+        """Rows of icons, each made when it is asked for."""
+        for n in range(0, len(items), wide):
+            r = Gtk.Box(homogeneous=True, spacing=2)
+            for e in items[n:n + wide]: r.pack_start(self.icon(e, page), True, True, 0)
+            for _ in range(wide - len(items[n:n + wide])): r.pack_start(Gtk.Box(), True, True, 0)
+            yield r
+    def icon(self, e, page):
+        n = Gtk.Label(label={"Reconnaissance": "Recon", "Services and Other Tools": "Services"}.get(e["name"], e["name"]), wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, justify=Gtk.Justification.CENTER, lines=2, ellipsize=Pango.EllipsizeMode.END, max_width_chars=9, valign=Gtk.Align.START)
+        c = box(True, 6, MENU.image(e["icon"], e["name"][0]), n); group = "parts" in e
+        b = button(c, lambda: self.menu_page(e) if group else self.touch(e), "app"); b.set_valign(Gtk.Align.START)
+        if group: n.get_style_context().add_class("on"); return b
+        b.connect("button-press-event", lambda _, v: v.button == 3 and (self.about(e), True)[1])
+        def show():
+            j = self.shop.job("get", *e["package"].split()); has = self.shop.has(e["package"], e["run"].split()[0]); s = n.get_style_context()
+            n.set_text(("%d%% " % j["percent"] if j and j["state"] == "runs" else "") + e["name"]); s.add_class("on" if has else "off"); s.remove_class("off" if has else "on")
+        page.live.append(show); show(); b.connect("destroy", lambda _: show in page.live and page.live.remove(show))
+        return b
+    def touch(self, e):
+        if self.shop.has(e["package"], e["run"].split()[0]): app("keyboard", "off"); open_tool(e, self.screen_)
+        else: self.about(e)
+    def about(self, e):
+        package = e["package"].split()[0]; t = self.shop.tools.get(package)
+        self.tool(PAGES.get(package) or (self.page_of(t) if t else tool(e["name"], e["run"].split()[0], e["package"], "Part of Kali's menu", modes=[("Open", e["run"])], window=e["window"])))
+    def menu_page(self, g):
+        """One category of Kali's menu, with its parts below each other. What is installed comes first."""
+        p = Page(); p.live = []; mine = Gtk.ToggleButton(label="Installed"); mine.get_style_context().add_class("tab"); mine.set_valign(Gtk.Align.CENTER)
+        def make(x):
+            if isinstance(x, str): l = label(x, "head", "hue2"); l.set_margin_top(12); return l
+            return next(self.grid(x, p))
+        rows = Rows(p, make)
+        def fill(*_):
+            out = []
+            for part in [g] + g["parts"]:
+                has = lambda e: self.shop.has(e["package"], e["run"].split()[0])
+                l = sorted((e for e in MENU.within(part["key"]) if not mine.get_active() or has(e)), key=lambda e: (not has(e), e["name"].lower()))
+                if l and part is not g: out.append(part["name"])
+                out += [l[n:n + 4] for n in range(0, len(l), 4)]
+            rows.fill(out, "Nothing here is installed yet.")
+        mine.connect("toggled", fill); h = self.header(g["name"]); h.pack_end(mine, False, False, 0)
+        p.body.pack_start(h, False, False, 0); p.body.pack_start(rows, False, False, 0); fill(); self.put("menu", p)
+
     def card(self, letters, name, detail, action, state=None, hue=0):
-        badge = Gtk.Label(label=letters, valign=Gtk.Align.CENTER); badge.get_style_context().add_class("badge")
+        if isinstance(letters, str): badge = Gtk.Label(label=letters, valign=Gtk.Align.CENTER); badge.get_style_context().add_class("badge")
+        else: badge = letters
         row = box(False, 14, badge); row.pack_start(box(True, 2, label(name, "name"), detail), True, True, 0)
         if state: row.pack_end(state, False, False, 4)
         b = button(row, action, "hue%d" % (TOOL + hue % 5))
@@ -587,7 +699,8 @@ class Home(Gtk.Window):
         return l
     def row(self, t, page):
         guide = PAGES.get(t["name"]); name = (guide or t)["name"]
-        return self.card(name[0].upper(), name, label((guide or t)["detail"], "dim"), lambda: self.tool(guide or self.page_of(t)), self.state(t["name"], page, bytes_(t["size"]) + "+" if t["here"] else "not here"))   # and what it needs
+        own = next((e["icon"] for e in MENU.tools if e["package"] == t["name"] and e["icon"]), None)
+        return self.card(MENU.image(own, name[0], 46) if own else name[0].upper(), name, label((guide or t)["detail"], "dim"), lambda: self.tool(guide or self.page_of(t)), self.state(t["name"], page, bytes_(t["size"]) + "+" if t["here"] else "not here"))   # and what it needs
     def counts(self, tools):
         n = len(tools); mine = sum(self.shop.has(t["name"]) for t in tools) if self.shop.mine is not None else 0
         return "%d %s" % (n, "tool" if n == 1 else "tools") + (", %d installed" % mine if mine else "")
@@ -610,14 +723,18 @@ class Home(Gtk.Window):
     def filter(self):
         q = self.search.get_text().strip().lower()
         some = False
-        for h, cards in self.cards:
-            hits = [b.set_visible(q in text) or (q in text) for b, text in cards]; h.set_visible(any(hits)); some = some or any(hits)
+        for c in self.hits.get_children(): c.destroy()
+        names = set(); found = []
+        for e in ([MENU.named(t) for _, l in TOOLS for t in l] + (MENU.tools if KALI else [])) if q else ():
+            guide = PAGES.get(e["package"].split()[0], {}); text = " ".join((e["name"], e["package"], guide.get("name", ""), guide.get("detail", ""), guide.get("program", ""))).lower()
+            if q in text and (e["package"], e["run"]) not in names: names.add((e["package"], e["run"])); found.append(e)
+        found = sorted(found, key=lambda e: not e["name"].lower().startswith(q))[:12]; some = bool(found)
+        for r in self.grid(found, self.front_): self.hits.pack_start(r, False, False, 0); r.show_all()
         for c in self.apps_.get_children(): c.set_visible(q in c.name_); some = some or q in c.name_
-        self.every.set_visible(not q)
-        self.tools_.set_visible(bool(q) or self.key == "tools"); self.apps_.set_visible(bool(q) or self.key == "apps")
+        self.tools_.set_visible(not q and self.key == "tools"); self.apps_.set_visible(bool(q) or self.key == "apps")
         self.found.set_visible(bool(q))
         if self.wait: GLib.source_remove(self.wait)
-        self.wait = GLib.timeout_add(150, self.find, q, self.found, {t["package"].split()[0] for _, l in TOOLS for t in l}, "" if some else "No tool like this. Enter runs it as a command.")   # not at every letter
+        self.wait = GLib.timeout_add(150, self.find, q, self.found, {e["package"].split()[0] for e in found}, "" if some else "No tool like this. Enter runs it as a command.")   # not at every letter
     def find(self, q, rows, but=(), none="Nothing found."):
         """Everything that has all the words, best first: the name itself, names that begin with it, names that contain it, and then the rest."""
         self.wait = 0; words = q.split()
@@ -733,7 +850,10 @@ class Home(Gtk.Window):
             if known and known["programs"]: add(label("Programs in it", "head"), label(", ".join(known["programs"][:60]), "dim"))
             if security: add(label(RULE, "dim"))
             return self.put("tool", p)
-        if t["modes"]: self.form(t, add)
+        mine = MENU.named(t) if any(e["package"] == package for e in MENU.tools) else None
+        if mine: add(button("Open" if mine["window"] else "Open in a terminal", lambda: self.touch(mine), "go"))
+        if t["modes"] and not (mine and len(t["modes"]) == 1 and not t["fields"]): self.form(t, add)
+        elif mine: pass
         else: add(label("It has no program to start. Its files are for other tools.", "dim"), button("Show its files", lambda: terminal("vm-tools open " + package, t["name"]), "go"))
         if security: add(label(RULE, "dim"))
         self.extras(t, p, package)

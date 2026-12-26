@@ -14,11 +14,12 @@ The app contains or uses the following programs. They keep their own licences.
 | Termux terminal-view, terminal-emulator | 0.118.0 | Apache-2.0 | https://github.com/termux/termux-app |
 | XZ for Java | 1.10 | 0BSD | https://tukaani.org/xz/java.html |
 | JetBrains Mono | | OFL-1.1 | https://github.com/JetBrains/JetBrainsMono, text in `UbuntuVM/app/src/main/assets/licenses` |
+| Kali's menu (`kali-menu`): tool icons, categories, start commands | 2026.4.2 | GPL-3.0 | complete source in `UbuntuVM/third-party`, turned into the app's files by `UbuntuVM/scripts/menu.py` |
 | Devicon, most logos | 2.18.0 | MIT | https://github.com/devicons/devicon |
 | Simple Icons, some logos | 16.41.0 | CC0-1.0 | https://github.com/simple-icons/simple-icons |
 
 PRoot and QEMU are Termux's builds, unchanged. `UbuntuVM/scripts/engine.sh` puts empty libraries in place of some that QEMU never uses here.
 
-**Logos:** the logos of operating systems and programming languages only show which system or language is meant. They belong to their owners, who have nothing to do with this app and do not endorse it. They are shown in their own colours. Ubuntu is a trademark of Canonical, Kali Linux of OffSec, Debian of Software in the Public Interest, Fedora of Red Hat, and Linux of Linus Torvalds.
+**Logos:** the logos of operating systems, programming languages and tools only show which one is meant. They belong to their owners, who have nothing to do with this app and do not endorse it. They are shown in their own colours. Ubuntu is a trademark of Canonical, Kali Linux of OffSec, Debian of Software in the Public Interest, Fedora of Red Hat, and Linux of Linus Torvalds.
 
 **If you pass the app on:** the GPL obliges whoever gives out the programs to also provide their exact source code. The links above lead to the projects. Before a wide release, the exact source archives should be published next to the app.

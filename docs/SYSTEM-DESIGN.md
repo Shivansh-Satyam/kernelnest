@@ -38,6 +38,8 @@ PRoot starts a program and watches its system calls. When the program asks for `
 ### Machine with its own kernel: QEMU
 `Engine` starts QEMU, which emulates a whole computer in software (TCG), as apps have no access to KVM. The machine's folder is handed in over 9p, and the network is QEMU's user mode network. At most two processors are used. It has kernel modules, its own network card and system services, and is several times slower.
 
+Volt can also start as a **safe test**. Its disk is then opened with `snapshot=on`: writes go into a temporary overlay that is deleted when QEMU ends, so the real disk is never changed. The phone's shared storage, USB devices and port forwards are left out. Without network, QEMU's network runs with `restrict=on`, which also blocks name lookups and the phone itself; the guest cannot change that.
+
 ## From a tap to a running desktop
 ```mermaid
 sequenceDiagram

@@ -100,6 +100,8 @@ static struct {
     pthread_cond_t changed;
     int open_port, open_v;     // the user's proxy, which the firewall lets through
     uint8_t open_to[16];
+    uint8_t server[8][17];     // the network's name servers, which the firewall lets through at home: 4 or 6, then the address
+    int servers;
     int rules, stopped;        // the firewall: which of the rules below are on, and how much they have stopped. Read and written with atomics
     int running, stop, wake;   // running: 1, or 2 while it is ending
     struct listener *joining;
@@ -897,6 +899,13 @@ static int at_home(int v, const uint8_t *a) {
         || (a[0] == 100 && (a[1] & 0xc0) == 64) || a[0] >= 224 || (E.known[0] && !memcmp(a, E.real[0], 3));
 }
 
+/** Whether this is one of the network's name servers. Often that is the router, which is at home. */
+static int name_server(int v, const uint8_t *a) {
+    int n = __atomic_load_n(&E.servers, __ATOMIC_ACQUIRE);
+    for (int i = 0; i < n; i++) if (E.server[i][0] == v && !memcmp(E.server[i] + 1, a, (size_t) size(v))) return 1;
+    return 0;
+}
+
 /** Whether the firewall stops this packet. Looks at every one, not only at the first of a connection, so a stricter rule also ends what is open. */
 static int forbidden(const struct packet *p) {
     int r = __atomic_load_n(&E.rules, __ATOMIC_RELAXED);
@@ -905,7 +914,7 @@ static int forbidden(const struct packet *p) {
     int port = (p->proto == TCP || p->proto == UDP) && p->n >= 4 ? get16(p->l4 + 2) : -1, name = port == 53 || port == 853;
     int proxy = __atomic_load_n(&E.open_port, __ATOMIC_ACQUIRE);
     if (proxy && port == proxy && p->proto == TCP && p->v == E.open_v && !memcmp(p->dst, E.open_to, (size_t) size(p->v))) return 0;
-    if ((r & HOME) && !name && at_home(p->v, p->dst)) return 1;   // the name server is often the router
+    if ((r & HOME) && at_home(p->v, p->dst) && !(name && name_server(p->v, p->dst))) return 1;
     if ((r & WEB) && !name && port != 80 && port != 443 && !(port == 123 && p->proto == UDP)) return 1;
     return 0;
 }
@@ -1167,6 +1176,16 @@ JNIEXPORT jint JNICALL Java_dev_pocketvm_app_Capture_limit(JNIEnv *env, jclass c
         __atomic_store_n(&E.rules, rules, __ATOMIC_RELEASE);
     }
     return __atomic_load_n(&E.stopped, __ATOMIC_RELAXED);
+}
+
+/** The name servers that stay reachable: 17 bytes for each. */
+JNIEXPORT void JNICALL Java_dev_pocketvm_app_Capture_servers(JNIEnv *env, jclass c, jbyteArray all) {
+    (void) c;
+    int n = (*env)->GetArrayLength(env, all) / 17;
+    if (n > 8) n = 8;
+    __atomic_store_n(&E.servers, 0, __ATOMIC_RELEASE);   // not while they change
+    if (n) (*env)->GetByteArrayRegion(env, all, 0, n * 17, (jbyte *) E.server);
+    __atomic_store_n(&E.servers, n, __ATOMIC_RELEASE);
 }
 
 /** Gets the engine ready for an interface with these addresses. The caller makes sure that there is only one. */

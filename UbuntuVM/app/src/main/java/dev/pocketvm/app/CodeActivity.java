@@ -68,6 +68,8 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
     }
 
     private FrameLayout root, editor;
+    private LinearLayout places;
+    private View edit;
     private LinearLayout page, top, tabs, split, bar, signs, find, words;
     private View scrim;
     private HorizontalScrollView wordStrip;
@@ -154,6 +156,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         files.refresh();
         reload();
         panel.resumed();
+        places();   // the machine may have changed meanwhile
         LanguageJobs.refresh(this);
     }
 
@@ -203,11 +206,13 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         scroll.addView(tabs);
         top.addView(scroll, new LinearLayout.LayoutParams(0, dp(48), 1));
         top.addView(Hud.iconButton(this, R.drawable.ic_plus, "New file", v -> files.newFile(now == null ? null : now.file.getParentFile(), null)), Hud.size(this, 44, 48, 0, 0, 0));
-        top.addView(Hud.iconButton(this, R.drawable.ic_code_more, "Menu", v -> menu()), Hud.size(this, 44, 48, 0, 0, 0));
+        top.addView(edit = Hud.iconButton(this, R.drawable.ic_code_more, "Edit", v -> menu()), Hud.size(this, 44, 48, 0, 0, 0));
         page.addView(top);
         View rule = new View(this);
         rule.setBackgroundColor(Hud.LINE);
         page.addView(rule, Hud.size(this, -1, 1, 0, 0, 0));
+        page.addView(places = new LinearLayout(this));
+        places();
         buildFind();
 
         split = new LinearLayout(this);
@@ -267,6 +272,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
             if (typing && shown) code = false; else if (!typing) output = false;
         }
         top.setVisibility(keyboard && low ? View.GONE : View.VISIBLE);
+        places.setVisibility(keyboard || shown && (full || low) ? View.GONE : View.VISIBLE);   // while typing, the room belongs to the text
         editor.setVisibility(code ? View.VISIBLE : View.GONE);
         panel.setVisibility(output ? View.VISIBLE : View.GONE);
         editor.setLayoutParams(new LinearLayout.LayoutParams(wide ? 0 : -1, wide ? -1 : 0, output ? 1 - part : 1));
@@ -555,6 +561,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
     }
 
     private void showTabs() {
+        edit.setVisibility(now == null ? View.GONE : View.VISIBLE);   // everything in it is about the open file
         tabs.removeAllViews();
         for (Open o : open) {
             boolean on = o == now;
@@ -1081,7 +1088,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
     // ---- Menu ----
 
     private void menu() {
-        Sheet s = new Sheet(this, now == null ? "Code" : now.file.getName(), Ubuntu.installed(this) ? "Runs in " + Ubuntu.title(Ubuntu.root(this)) : "", Hud.ACCENT);
+        Sheet s = new Sheet(this, now == null ? "Code" : now.file.getName(), Ubuntu.installed(this) && !Engine.volt(Ubuntu.root(this)) ? "Runs in " + Ubuntu.title(Ubuntu.root(this)) : "", Hud.ACCENT);
         if (now != null) {
             CodeDoc d = now.doc;
             Languages.Language l = Languages.of(now.file);
@@ -1093,25 +1100,45 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
             s.heading("Run");
             s.item(R.drawable.ic_bolt, "Run options", () -> options(now.file));
             if (l != null && l.repl() != null && !l.repl().isEmpty()) s.item(R.drawable.ic_code_play, l.name() + " prompt", () -> prompt(l, now.file.getParentFile()));
-        } else s.heading("Run");
-        s.item(R.drawable.ic_terminal, "Terminal here", () -> prompt(null, now == null ? null : now.file.getParentFile()));
-        s.item(R.drawable.ic_box, "Languages", () -> StoreActivity.open(this, null));
-        if (Ubuntu.machines(this).size() > 1) s.item(R.drawable.ic_cpu, "Change machine", this::chooseMachine);
+        }
         s.show();
     }
 
+    /** Three blocks that are always in sight: the languages, the machine that programs run in, and a terminal beside the code. */
+    private void places() {
+        places.removeAllViews();
+        boolean flat = wide || getResources().getConfiguration().screenHeightDp < 480;
+        places.setPadding(dp(10), dp(8), dp(10), dp(8));
+        File m = Ubuntu.root(this);
+        boolean any = Ubuntu.installed(this) && !Engine.volt(m);
+        View[] all = {
+            Hud.tile(this, null, R.drawable.ic_box, "Languages", "", Hud.hue(5), flat, v -> StoreActivity.open(this, null)),
+            Hud.tile(this, any ? Ubuntu.logo(this, m, 24) : null, R.drawable.ic_cpu, any ? Ubuntu.title(m) : "Machine", "", Hud.hue(1), flat, v -> chooseMachine(this, this::runIn)),
+            Hud.tile(this, null, R.drawable.ic_terminal, "Terminal", "", Hud.hue(3), flat, v -> prompt(null, now == null ? null : now.file.getParentFile()))};
+        all[1].setContentDescription(any ? "Programs run in " + Ubuntu.title(m) + ". Change machine" : "Choose the machine for programs");
+        for (View v : all) places.addView(v, Hud.size(this, 0, -1, v == all[0] ? 1.12f : 1, 0, v == all[0] ? 0 : 8));
+    }
+
+    private void runIn(File m) {
+        File was = Ubuntu.root(this);
+        Runnable go = () -> { Ubuntu.use(this, m); LanguageJobs.refresh(this); places(); say("Programs now run in " + Ubuntu.title(m) + ".", null, null); };
+        if (VmService.SESSIONS.isEmpty()) { go.run(); return; }
+        new AlertDialog.Builder(this).setTitle("Turn off " + Ubuntu.title(was) + "?").setMessage("One machine runs at a time. " + Ubuntu.title(was) + " closes, with every program open in it." + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
+                .setNegativeButton("Cancel", null).setPositiveButton("Turn off", (x, w) -> VmService.closeAll(this, go)).show();
+    }
+
     /** Programs run in one machine at a time, and the code is the same in all of them. */
-    private void chooseMachine() {
-        List<File> l = new ArrayList<>();
-        for (File m : Ubuntu.machines(this)) if (!Engine.volt(m)) l.add(m);
-        new AlertDialog.Builder(this).setTitle("Run programs in").setNegativeButton("Cancel", null).setItems(l.stream().map(Ubuntu::title).toArray(String[]::new), (d, i) -> {
-            File m = l.get(i), was = Ubuntu.root(this);
-            if (m.equals(was)) return;
-            Runnable go = () -> { Ubuntu.use(this, m); LanguageJobs.refresh(this); say("Programs now run in " + Ubuntu.title(m) + ".", null, null); };
-            if (VmService.SESSIONS.isEmpty()) { go.run(); return; }
-            new AlertDialog.Builder(this).setTitle("Turn off " + Ubuntu.title(was) + "?").setMessage("One machine runs at a time. " + Ubuntu.title(was) + " closes, with every program open in it." + (Guard.installing() ? "\n\nIt is still installing programs. That stops halfway; the next apt command repairs it." : ""))
-                    .setNegativeButton("Cancel", null).setPositiveButton("Turn off", (x, w) -> VmService.closeAll(this, go)).show();
-        }).show();
+    static void chooseMachine(Activity a, java.util.function.Consumer<File> chosen) {
+        File was = Ubuntu.root(a);
+        Sheet s = new Sheet(a, "Run programs in", "", Hud.hue(1));
+        int n = 0;
+        for (File m : Ubuntu.machines(a)) {
+            if (Engine.volt(m)) continue;
+            n++;
+            s.option(Ubuntu.logo(a, m, 40), Ubuntu.title(m), Ubuntu.version(m), m.equals(was), () -> { if (!m.equals(was)) chosen.accept(m); });
+        }
+        if (n > 0) s.show();
+        else android.widget.Toast.makeText(a, "Programs need a machine such as Ubuntu or Kali. Set one up first, on the page with all machines.", android.widget.Toast.LENGTH_LONG).show();
     }
 
     // ---- Other apps and the phone's files ----
@@ -1215,7 +1242,6 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         }
         while (row != null && row.getChildCount() < columns) row.addView(new View(this), Hud.size(this, 0, 1, 1, 0, 8));
         l.addView(Hud.button(this, R.drawable.ic_plus, "New file", Hud.ACCENT, true, v -> files.newFile(null, null)), Hud.size(this, -1, 52, 0, 24, 0));
-        l.addView(Hud.button(this, R.drawable.ic_box, "All languages", Hud.ACCENT, false, v -> StoreActivity.open(this, null)), Hud.size(this, -1, 50, 0, 8, 0));
         welcome.removeAllViews();
         welcome.addView(l);
     }

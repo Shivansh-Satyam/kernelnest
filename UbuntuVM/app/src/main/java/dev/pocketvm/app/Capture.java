@@ -198,7 +198,26 @@ public final class Capture extends VpnService {
         return best;
     }
 
-    private static boolean ours(NetworkCapabilities k) { return k != null && k.hasTransport(NetworkCapabilities.TRANSPORT_VPN) && k.getOwnerUid() == Process.myUid(); }
+    static boolean ours(NetworkCapabilities k) { return k != null && k.hasTransport(NetworkCapabilities.TRANSPORT_VPN) && k.getOwnerUid() == Process.myUid(); }
+
+    private static native void servers(byte[] all);
+
+    /** Tells the firewall which name servers the network has. */
+    static void servers(Context c) {
+        ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
+        LinkProperties p = cm.getLinkProperties(network(cm));
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(8 * 17);
+        if (p != null) for (InetAddress d : p.getDnsServers()) {
+            if (!b.hasRemaining()) break;
+            byte[] a = d.getAddress();
+            b.put((byte) (a.length == 4 ? 4 : 6)).put(java.util.Arrays.copyOf(a, 16));
+        }
+        System.loadLibrary("capture");
+        byte[] now = java.util.Arrays.copyOf(b.array(), b.position());
+        if (java.util.Arrays.equals(now, told)) return;   // while they are written, none of them can be reached
+        servers(told = now);
+    }
+    private static byte[] told;
 
     /** The name servers of the real network. */
     private static List<InetAddress> names(Context c) {

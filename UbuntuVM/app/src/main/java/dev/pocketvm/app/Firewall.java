@@ -56,7 +56,26 @@ final class Firewall {
         stop();
     }
 
-    private static void stop() { up = false; WORK.execute(Capture::release); }
+    private static void stop() {
+        up = false;
+        WORK.execute(() -> {
+            Capture.release();
+            unwatch();
+        });
+    }
+
+    private static void unwatch() {
+        if (network != null) app.getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(network);
+        network = null;
+    }
+
+    /** Another network has other name servers. */
+    private static final class Network extends android.net.ConnectivityManager.NetworkCallback {
+        @Override public void onLinkPropertiesChanged(android.net.Network n, android.net.LinkProperties p) { WORK.execute(() -> Capture.servers(app)); }
+        @Override public void onCapabilitiesChanged(android.net.Network n, android.net.NetworkCapabilities k) { WORK.execute(() -> Capture.servers(app)); }   // only now it is known to have internet
+        @Override public void onLost(android.net.Network n) { WORK.execute(() -> Capture.servers(app)); }
+    }
+    private static Network network;   // only touched by WORK
 
     /** Throws unless Linux programs may start now. Every way to start one passes here. */
     static void gate(Context c) throws IOException {
@@ -82,6 +101,7 @@ final class Firewall {
             try { no = Capture.hold(c, ask, () -> rules(c, mode)); }
             catch (InterruptedException | RuntimeException e) { Log.w("Firewall", "start", e); no = "Android did not start it. Try again."; }
             String result = no;
+            if (no != null) unwatch();
             MAIN.post(() -> {
                 up = result == null; starting = false; why = up ? "" : result;
                 if (done != null) done.run();
@@ -99,6 +119,8 @@ final class Firewall {
         int at = proxy.lastIndexOf(':');
         if (at > 0) try { port = Integer.parseInt(proxy.substring(at + 1)); address = InetAddress.getByName(proxy.substring(0, at)).getAddress(); }
         catch (IOException | NumberFormatException e) { Log.w("Firewall", "proxy", e); }
+        Capture.servers(c);
+        if (network == null) c.getSystemService(android.net.ConnectivityManager.class).registerNetworkCallback(new android.net.NetworkRequest.Builder().build(), network = new Network());
         Capture.rules(mode, address, port);
     }
 

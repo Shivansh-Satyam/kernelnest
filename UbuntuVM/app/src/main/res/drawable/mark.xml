@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <group android:name="all" android:pivotX="48" android:pivotY="48">
+      <group android:name="block" android:pivotX="48" android:pivotY="37">
+        <path android:name="block_1" android:pathData="M38,20 L58,20 L64,26 L64,46 L58,52 L38,52 L32,46 L32,26 Z" android:strokeColor="#F6FBFF" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:name="block_2" android:pathData="M44.5,29.5 L38.5,36 L44.5,42.5" android:strokeColor="#16F2C0" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:name="block_3" android:pathData="M51.5,29.5 L57.5,36 L51.5,42.5" android:strokeColor="#16F2C0" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+      </group>
+      <group android:name="nest1" android:pivotX="48" android:pivotY="38">
+        <path android:name="nest1_1" android:pathData="M77.34,43.24 A30,30 0 0 1 18.66,43.24" android:strokeColor="#16F2C0" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+      </group>
+      <group android:name="nest2" android:pivotX="48" android:pivotY="38">
+        <path android:name="nest2_1" android:pathData="M86.01,52.36 A41,41 0 0 1 9.99,52.36" android:strokeColor="#2BB8FF" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+      </group>
+    </group>
+</vector>

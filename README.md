@@ -1,10 +1,12 @@
+<img src="docs/images/logo.svg" width="96" align="right" alt="KernelNest's logo: a code block in a nest">
+
 # KernelNest
 
 *Called Virtual Machine up to version 1.4. The new version installs over the old one and keeps your machines.*
 
 **Linux computers on an Android phone or tablet, without root.** Kali, Ubuntu, Debian and others, with a desktop, a layout made for phones, a terminal, a code editor for 49 languages, and a small Linux of our own with its own kernel.
 
-> **Status: beta 1.7.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
+> **Status: beta 1.8.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
 
 | Home | Kali, phone layout | Code |
 |---|---|---|
@@ -47,13 +49,19 @@
 ### Home
 <img src="docs/images/home.png" width="260" align="right" alt="Home">
 
-Every machine has a card. It shows its share of processor and memory, how full it is, and up to three ways in. What you used last is the bright button:
+Everything fits on one screen. Touch a small block and it opens:
 
-- **Desktop**: windows and menus, in landscape.
-- **Phone layout**: upright, with big buttons.
-- **Terminal**: only text.
+- **Machines**: each block opens a card with the machine's share of processor and memory, how full it is, and up to three ways in: **Desktop** (windows and menus, in landscape), **Phone layout** (upright, with big buttons) and **Terminal**. The bright **Open** button goes straight to the machine you used last.
+- **Programming**: the code editor, the language library, the machine that programs run in, and a terminal.
+- **Phone**: Wi-Fi, Bluetooth and the firewall. **More** also has location, NFC, VPN, flashlight and volume.
 
-The three dots have the machine's limits, updates, a start with its own kernel, and erasing. One machine runs at a time.
+| A machine, opened | A safe test in Volt |
+|---|---|
+| <img src="docs/images/machine.png" width="230" alt="The card of Kali over the home page"> | <img src="docs/images/safetest.png" width="230" alt="The two kinds of safe test"> |
+
+The three dots on a card have the machine's limits, updates, a start with its own kernel, and erasing. One machine runs at a time.
+
+Android does not let an app without root switch Wi-Fi, location or a VPN by itself, or Bluetooth off. For those, the block opens Android's own page or panel.
 
 **Risks:** erasing a machine cannot be undone. Files that exist only in the machine are lost.
 
@@ -83,9 +91,18 @@ Reads the phone and suggests how much processor, memory and storage the machine 
 <img src="docs/images/kali.png" width="260" align="right" alt="Phone layout of Kali">
 
 - **Search, or type a command** at the top.
-- **Tools** lists Kali's catalogue of 811 tools. **Get** installs one.
+- **Tools** shows the tools as icons. In Kali they are sorted as in Kali's own menu, from Reconnaissance to Forensics, with the icons from there.
+- **Tap an icon** and the tool opens in a terminal, as in Kali: it prints its help and some examples, and you go on typing below. Tap it again later and the same terminal comes back.
+- **Hold an icon** for ready-made commands with fields to fill in, a description, and removal. A grey name is not installed yet: tap it to get it.
+- **All tools** is the whole catalogue of 811 tools.
 - **Apps** starts programs with windows. **Files** and **Update** do what they say.
 - The bar at the bottom has back, home, open windows, close, keyboard and menu.
+
+<br clear="right">
+
+| A part of Kali's menu | A tool, opened |
+|---|---|
+| <img src="docs/images/menu.png" width="230" alt="Reconnaissance, with the icons of its tools"> | <img src="docs/images/tool.png" width="230" alt="Two DNS lookups in a row below the help of dig"> |
 
 **Risks:** many of these tools can disturb or break into other people's devices. Using them on systems without permission is a crime in most countries. **Use them only on what is yours or what you may test.** Some company and college networks block them and may notice the attempt.
 
@@ -108,11 +125,13 @@ A normal Linux terminal. **+** opens another one. The extra keys at the bottom h
 <br clear="right">
 
 ### Volt
-<img src="docs/images/volt.png" width="260" align="right" alt="Volt">
+<img src="docs/images/volt.png" width="260" align="right" alt="A safe test in Volt, cut off from the internet">
 
 Our own small Linux. It runs in a real virtual machine with its own Linux kernel, is part of the app and needs no download. `volt` opens the control panel, `welcome` explains the rest.
 
-**Risks:** everything is computed in software, so it is several times slower than the other machines and uses more battery for the same work.
+**Safe test** starts Volt for things you do not trust. Your files, USB devices and open ports stay out of it, its programs cannot change your clipboard, and when you turn it off, every change is gone. **Without network** also cuts it off from the internet and from your phone. **With internet** is for links and downloads; turn the firewall on first, so that it cannot reach your devices at home.
+
+**Risks:** everything is computed in software, so it is several times slower than the other machines and uses more battery for the same work. A safe test is a strong wall, not a perfect one, and some malware behaves well when it notices a virtual machine. That nothing happened is no proof that something is harmless.
 
 <br clear="right">
 
@@ -120,6 +139,8 @@ Our own small Linux. It runs in a real virtual machine with its own Linux kernel
 <img src="docs/images/code.png" width="260" align="right" alt="Code editor">
 
 An editor with colours, undo, search and several open files. **Run** starts the program in the current machine, and you can type answers into the output. Errors show the line.
+
+Three blocks under the open files are always in sight, and also on the home page: **Languages** (the library), the **machine** that programs run in, and **Terminal**. The three dots only hold what changes the open file.
 
 **Risks:** a program you run can do everything the machine can do, including using the internet. Read code from strangers before you run it.
 
@@ -150,6 +171,7 @@ A store with 49 programming languages. Each is downloaded once and then works wi
 
 - **Firewall**: what Linux programs may reach, see below.
 - **Permissions** and **Appearance**: see below.
+- **Phone control**: the same as **More** on the home page.
 - **Protect the screen from burn-in**: leave it on for OLED screens.
 - **Slower, more compatible mode**: only for programs that do not start without it.
 - **Root mode**: only for phones that are already rooted.
@@ -157,6 +179,15 @@ A store with 49 programming languages. Each is downloaded once and then works wi
 - **Internet proxy**, **Run in the background**.
 
 **Risks:** **Root mode is the most dangerous switch in the app.** With it, Linux can change or break Android itself, and none of the protection described below holds. It was never tested on a rooted phone.
+
+<br clear="right">
+
+### Phone control
+<img src="docs/images/control.png" width="260" align="right" alt="Phone control">
+
+Shows what is on, and takes you to the switch. The flashlight goes on and off at once, and Android asks before Bluetooth goes on. Everything else opens Android's own page or panel, because an app without root may not switch it. **What Linux may use** leads to the permissions.
+
+**Risks:** none of its own.
 
 <br clear="right">
 
@@ -194,7 +225,7 @@ Everything is **off** until you turn it on. The switches for files, camera, micr
 ### Appearance
 <img src="docs/images/appearance.png" width="260" align="right" alt="Appearance">
 
-Seven themes (Neon, Ocean, Ultraviolet, Amber, Crimson, Steel and High contrast) and five text sizes. Both also apply to the phone layout inside Kali and Ubuntu. Things that belong together share a colour, in slightly different shades. All themes are dark, which is gentler on OLED screens.
+Ten themes (Cyberdeck, Neon, Sky blue, Royal purple, Yellow, Vine red, Copper brown, Graphite, Steel and High contrast) and five text sizes. Both also apply to the phone layout inside Kali and Ubuntu. Things that belong together share a colour, in slightly different shades. All themes are dark, which is gentler on OLED screens.
 
 **Risks:** none.
 
@@ -254,13 +285,13 @@ A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details 
 ## What was tested
 | Android | On | Result |
 |---|---|---|
-| 13 | a real phone (Realme 8), with version 1.7 | update from 1.4 keeps the machines; Kali's phone layout, Ubuntu's desktop, Volt, code: work. Camera, sound and tools were last tested with 1.4 |
+| 13 | a real phone (Realme 8), with versions 1.7 and 1.8 | update from 1.4 keeps the machines; firewall, Kali's phone layout, Ubuntu's desktop, Volt and its safe test, phone control, code: work. The new page of tools with icons was tested in the emulator (Kali and Ubuntu). Camera, sound and tools were last tested with 1.4 |
 | 14, 15, 17 | PC emulator | app, Ubuntu's terminal and Volt start |
 | 16 | PC emulator, with versions 1.6 and 1.7 | firewall, new look, Ubuntu's desktop with Firefox, Kali's phone layout, Volt, code: work |
 | Next version, beta 2, 16 KB memory pages | PC emulator | app and Volt start. Ubuntu's PC programs do not run there, because they are made for 4 KB pages. The phone version's are made for up to 64 KB, but no such phone was tried |
 | 11, 12 | | not tested |
 
-The firewall starts on the real phone, but what it blocks was **only tested in the emulator**. Never tried: the firewall together with another VPN, rooted phones and tablets.
+What the firewall blocks was tested on the real phone, in all three modes, with web, SSH, UDP, ping, IPv6 and the router. Connections that are already open are cut when you switch. Never tried: the firewall together with another VPN, rooted phones and tablets.
 
 **Not tested:** tablets, rooted phones, real USB Wi-Fi adapters, Ubuntu 18.04 and 20.04, openSUSE, Void and newer Fedora. New in this version and not tried yet: tools that arrived completely are installed although the network blocks others of the same group.
 

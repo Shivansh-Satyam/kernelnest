@@ -77,6 +77,12 @@ final class Ubuntu {
         return at < 0 ? n : n + " (" + root.getName().substring(at + 1) + ")";
     }
 
+    /** The logo of a machine's system. */
+    static android.graphics.drawable.Drawable logo(Context c, File m, float size) {
+        String id = Engine.volt(m) ? "volt" : release(m, "ID");
+        return Hud.badge(c, id, title(m), Hud.brand(id), size);
+    }
+
     /** A short name, such as "Kali Linux" or "Ubuntu". */
     static String title(File root) {
         String n = switch (release(root, "ID")) { case "kali" -> "Kali Linux"; case "ubuntu" -> "Ubuntu"; case "debian" -> "Debian"; default -> release(root, "NAME"); };

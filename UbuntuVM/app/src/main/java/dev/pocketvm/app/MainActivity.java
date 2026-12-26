@@ -206,7 +206,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     void turnOff() {
         String now = Ubuntu.title(Ubuntu.root(this));
         if (Guard.installing()) { unlessInstalling(() -> off(this::showHome)); return; }
-        new AlertDialog.Builder(this).setTitle("Turn off " + now + "?").setMessage("Programs open in it close. Save your work first.")
+        new AlertDialog.Builder(this).setTitle("Turn off " + now + "?").setMessage(Engine.testing() ? "This is a safe test. Everything in it is deleted, also files you saved in it." : "Programs open in it close. Save your work first.")
                 .setNegativeButton("Cancel", null).setPositiveButton("Turn off", (d, w) -> off(this::showHome)).show();
     }
 
@@ -246,7 +246,8 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPadding(dp(24), dp(24), dp(24), dp(24));
         page.addView(box, new LinearLayout.LayoutParams(MATCH, 0, 1));
-        box.addView(Hud.text(this, what, 15, colour, 700));
+        if (colour != Hud.BAD) box.addView(new Hud.Mark(this, name.equals("Volt")), Hud.size(this, 88, 88, 0, 0, 0));
+        box.addView(Hud.text(this, what, 15, colour, 700), Hud.size(this, -1, -2, 0, 12, 0));
         box.addView(Hud.text(this, name, 28, Hud.TEXT, 800));
         return box;
     }
@@ -318,7 +319,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     void showAppearance() {
         int size = Ubuntu.prefs(this).getInt("text_size", 100);
         Sheet s = new Sheet(this, "Appearance", "Text " + size + " %", Hud.ACCENT).heading("Theme");
-        for (Hud.Theme t : Hud.THEMES) s.item(R.drawable.ic_light, t.name(), t == Hud.theme, () -> look("theme", t.key()));
+        for (Hud.Theme t : Hud.THEMES) s.theme(t, t == Hud.theme, () -> look("theme", t.key()));
         s.heading("Text size");
         for (int n : Hud.SIZES) s.item(R.drawable.ic_size, n == 100 ? "Normal" : n + " %", n == size, () -> look("text_size", n));
         s.show();
@@ -566,11 +567,13 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     }
 
     /** Starts the current machine in the real virtual machine. The first time that takes a little longer, because the engine is unpacked. */
-    void startEngine(boolean full) {
+    void startEngine(boolean full) { startEngine(full, Engine.Test.NO); }
+
+    private void startEngine(boolean full, Engine.Test test) {
         if (Engine.now != null) { VmService.hold = false; showTerminal(); return; }
         File machine = Ubuntu.root(this);
         int colour = Hud.ACCENT;
-        LinearLayout box = showWait("Starting", Ubuntu.title(machine), colour);
+        LinearLayout box = showWait(test == Engine.Test.NO ? "Starting" : "Starting a safe test", Ubuntu.title(machine), colour);
         ProgressBar p = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         p.setProgressDrawable(new Hud.Bar(this, colour, 6, true));
         p.setVisibility(View.INVISIBLE);
@@ -580,7 +583,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         new Thread(() -> {
             Engine e = null;
             String error = null;
-            try { e = Engine.prepare(this, machine, full, n -> runOnUiThread(() -> { p.setVisibility(View.VISIBLE); p.setProgress(n); t.setText("Unpacking the virtual machine. This happens only once."); })); }
+            try { e = Engine.prepare(this, machine, full, test, n -> runOnUiThread(() -> { p.setVisibility(View.VISIBLE); p.setProgress(n); t.setText("Unpacking the virtual machine. This happens only once."); })); }
             catch (Exception x) { Log.e("KernelNest", "engine", x); error = String.valueOf(x.getMessage()); }
             Engine made = e;
             String why = error;
@@ -774,7 +777,11 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
 
     void onText(TerminalSession s) { if (term != null && s == term.getCurrentSession()) term.onScreenUpdated(); }
 
-    void copy(String text) { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Linux", text)); }
+    /** Called for what the user has marked, but also when a program asks the terminal for it. Out of a safe test, only the user may take something. */
+    void copy(String text) {
+        if (Engine.testing() && (term == null || !term.isSelectingText())) return;
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Linux", text));
+    }
 
     void paste() {
         ClipData clip = getSystemService(ClipboardManager.class).getPrimaryClip();
@@ -787,8 +794,9 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         File now = Ubuntu.root(this);
         String todo = Machine.of(this, now).setup();
         if (Engine.now != null) {
-            Sheet s = new Sheet(this, Ubuntu.title(now), "Own kernel", tint).item(R.drawable.ic_paste, "Paste", this::paste).item(R.drawable.ic_usb, "USB devices", this::showUsb)
-                    .item(R.drawable.ic_network, "Open ports", this::editPorts).item(R.drawable.ic_cpu, "Resources", () -> editResources(now)).item(R.drawable.ic_tune, "Settings", this::showSettings);
+            Sheet s = new Sheet(this, Ubuntu.title(now), "Own kernel", tint).item(R.drawable.ic_paste, "Paste", this::paste);
+            if (!Engine.testing()) s.item(R.drawable.ic_usb, "USB devices", this::showUsb).item(R.drawable.ic_network, "Open ports", this::editPorts);
+            s.item(R.drawable.ic_cpu, "Resources", () -> editResources(now)).item(R.drawable.ic_tune, "Settings", this::showSettings);
             if (term.getCurrentSession() != Engine.now.session) s.item(R.drawable.ic_close, "Close this terminal", () -> closeSession(term.getCurrentSession()));
             s.item(R.drawable.ic_power, "Turn off", this::turnOff).show();
             return;
@@ -809,6 +817,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
                 .heading("Protection")
                 .item(R.drawable.ic_shield, "Firewall: " + Firewall.name(Firewall.mode(this)), () -> Firewall.choose(this, () -> { }))
                 .item(R.drawable.ic_lock, "Permissions", this::showHardware)
+                .item(R.drawable.ic_wifi, "Phone control", () -> Control.open(this))
                 .heading("Look")
                 .item(R.drawable.ic_size, "Appearance", this::showAppearance)
                 .toggle(R.drawable.ic_light, "Protect the screen from burn-in", "Shifts the picture, dims it after a minute and turns it black after three.", p.getBoolean(ScreenCare.PREF, true), v -> save(ScreenCare.PREF, v))
@@ -831,6 +840,25 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
      * shows and changes what Android itself allows, which no program in a machine can get around.
      */
     private boolean asking;   // Android's page is open, and the panel shall show the truth after it
+
+    /** Starts Volt so that nothing of what happens in it stays. */
+    void safeTest(File volt) {
+        new Sheet(this, "Safe test", "", Hud.ACCENT)
+                .option(getDrawable(R.drawable.mark_volt), "Without network", "For files and commands you do not trust. Nothing gets in or out.", true, () -> startTest(volt, Engine.Test.OFFLINE))
+                .option(getDrawable(R.drawable.mark_volt), "With internet", Firewall.mode(this) == Firewall.NOTHING ? "The firewall is set to No network, so links and downloads will not work. You can change that on the home page." : Firewall.mode(this) == Firewall.OFF ? "For links and downloads. The firewall is off, so it could also reach your devices at home." : "For links and downloads. The firewall applies: " + Firewall.name(Firewall.mode(this)) + ".", false, () -> startTest(volt, Engine.Test.ONLINE))
+                .note("Volt starts as you left it. When it is turned off, every change made in the test is gone. Your files, USB devices and open ports stay out of it.")
+                .show();
+    }
+
+    private void startTest(File volt, Engine.Test test) {
+        use(volt, () -> {
+            if (Engine.now == null) { startEngine(false, test); return; }
+            new AlertDialog.Builder(this).setTitle("Restart Volt?").setMessage("A safe test needs a fresh start. Volt turns off first, with every program open in it.")
+                    .setNegativeButton("Cancel", null).setPositiveButton("Restart", (d, w) -> off(() -> startEngine(false, test))).show();
+        });
+    }
+
+    void refreshHome() { if (home != null) home.refresh(); }
 
     void showHardware() {
         Sheet s = new Sheet(this, "Permissions", "What Linux may use", Hud.ACCENT);

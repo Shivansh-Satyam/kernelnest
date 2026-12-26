@@ -109,14 +109,28 @@ final class Sheet {
         return this;
     }
 
+    /** A theme, with its own colours beside its name. */
+    Sheet theme(Hud.Theme t, boolean lit, Runnable r) {
+        item(R.drawable.ic_light, t.name(), lit, r);
+        LinearLayout i = (LinearLayout) row.getChildAt(row.getChildCount() - 1);
+        i.removeViewAt(0);
+        View v = new View(a);
+        v.setBackground(new Hud.Swatch(a, t));
+        i.addView(v, 0, Hud.size(a, 60, 26, 0, 0, 0));
+        return this;
+    }
+
     /** One of several, of which exactly one applies. */
-    Sheet option(String label, String detail, boolean lit, Runnable r) {
+    Sheet option(String label, String detail, boolean lit, Runnable r) { return option(null, label, detail, lit, r); }
+
+    Sheet option(android.graphics.drawable.Drawable logo, String label, String detail, boolean lit, Runnable r) {
         fill();
         LinearLayout t = new LinearLayout(a);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(Hud.dp(a, 14), Hud.dp(a, 11), Hud.dp(a, 14), Hud.dp(a, 12));
         t.setBackground(Hud.press(a, new Hud.Frame(a, lit ? Hud.mix(colour, 0.14f) : Hud.RAISED, lit ? colour : Hud.RAISED, 12), 12));
-        t.addView(Hud.text(a, NewMachine.twoLines(label, detail), 13, Hud.TEXT, 400), Hud.size(a, 0, -2, 1, 0, 0));
+        if (logo != null) { View v = new View(a); v.setBackground(logo); t.addView(v, Hud.size(a, 40, 40, 0, 0, 0)); }
+        t.addView(Hud.text(a, NewMachine.twoLines(label, detail), 13, Hud.TEXT, 400), Hud.size(a, 0, -2, 1, 0, logo == null ? 0 : 14));
         if (lit) t.addView(Hud.icon(a, R.drawable.ic_check, colour), Hud.size(a, 24, 24, 0, 0, 12));
         t.setContentDescription(label + ". " + detail);
         t.setSelected(lit);
@@ -125,6 +139,9 @@ final class Sheet {
         box.addView(t, Hud.size(a, -1, -2, 0, 8, 0));
         return this;
     }
+
+    /** An explanation under the choices. */
+    Sheet note(String s) { fill(); box.addView(Hud.text(a, s, 12, Hud.DIM, 400), Hud.size(a, -1, -2, 0, 12, 0)); return this; }
 
     void close() { d.dismiss(); }
 
