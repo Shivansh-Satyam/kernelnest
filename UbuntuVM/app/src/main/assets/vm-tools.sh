@@ -183,8 +183,8 @@ steps_() {
     case "$WHY" in "This network blocks"*) ready_ $now; return 1 ;; esac
     hopeless && return 1
     # One bad tool must not keep the others away.
-    a=$FROM b=$TO n=$(echo $now | wc -w) i=0
-    for p in $now; do FROM=$((a + (b - a) * i / n)); i=$((i + 1)); TO=$((a + (b - a) * i / n)); install_ $p || { hopeless && return 1; bad="$bad $p"; }; done
+    a=$FROM b=$TO all=$(echo $now | wc -w) i=0   # not n: install_ uses that
+    for p in $now; do FROM=$((a + (b - a) * i / all)); i=$((i + 1)); TO=$((a + (b - a) * i / all)); install_ $p || { hopeless && return 1; bad="$bad $p"; }; done
   done
 }
 

@@ -223,7 +223,9 @@ final class Ubuntu {
         script(c, root, "vm-capture", "vm-capture");
         for (String name : new String[]{"tcpdump", "tshark", "dumpcap"}) script(c, root, "vm-tcpdump", name);
         for (String at : new String[]{"libexec", libraries(root)}) script(c, root, "vm-extcap", "../../" + at + "/wireshark/extcap/vm-traffic");   // the first since Wireshark 4.6
-        if (debian(root)) { script(c, root, "vm-apt", "apt"); script(c, root, "vm-apt", "apt-get"); script(c, root, "vm-sysusers", "systemd-sysusers"); script(c, root, "vm-tmpfiles", "systemd-tmpfiles"); }
+        if (debian(root)) { script(c, root, "vm-apt", "apt"); script(c, root, "vm-apt", "apt-get"); script(c, root, "vm-sysusers", "systemd-sysusers"); script(c, root, "vm-tmpfiles", "systemd-tmpfiles");
+            // apt gives the scripts of packages a path of its own, and without this they would pass by the two programs above.
+            write(root, "etc/apt/apt.conf.d/90virtual-machine-path", "DPkg::Path \"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\";\n"); }
         if ("kali".equals(release(root, "ID"))) new File(root, "root/.hushlogin").createNewFile();   // hides its hint about missing tools at every login: the app offers them itself
         Tools.install(c, root);
         Devices.programs(c, root);

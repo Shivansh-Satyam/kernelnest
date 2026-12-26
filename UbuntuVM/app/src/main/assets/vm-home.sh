@@ -226,12 +226,30 @@ def smaller():
     phone, and a window that does not fit cannot fill the screen. So their text goes back to its normal part."""
     return "%.2f" % min(1, 96 * 1024 / max(1, Gtk.Settings.get_default().get_property("gtk-xft-dpi")))
 
+def fit(command):
+    """Since 4.6 Wireshark's start page has a panel at its side, with links and advertising. With it the window is wider than the phone, so it is folded away."""
+    if "wireshark" not in command or not os.path.isdir("/usr/libexec/wireshark"): return
+    path = os.path.join(GLib.get_user_config_dir(), "wireshark", "recent_common"); text = ""
+    try:
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", errors="surrogateescape") as f: text = f.read()
+        new = text
+        for part in ("learn", "tips"):
+            key = "gui.welcome_page.sidebar.%s_visible: " % part
+            new = new.replace(key + "true", key + "false") if key in new else new + key + "false\n"
+        if new != text:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8", errors="surrogateescape") as f: f.write(new)
+    except OSError: pass   # then the window is too wide, but it works
+
 def start(*command):
     """Starts something that has a life of its own. The thread is there for its end, or it would stay in the list of processes."""
     env = dict(os.environ) if command[0] == "xfce4-terminal" else dict(os.environ, GDK_DPI_SCALE=smaller())   # the terminal's text has its own size
+    fit(" ".join(command))
     threading.Thread(target=subprocess.run, args=(command,), kwargs=dict(start_new_session=True, env=env), daemon=True).start()
 
 def launch(a):
+    fit(a.get_commandline() or "")
     c = Gdk.Display.get_default().get_app_launch_context(); c.setenv("GDK_DPI_SCALE", smaller()); a.launch([], c)
 
 def terminal(command, title, show=None):
