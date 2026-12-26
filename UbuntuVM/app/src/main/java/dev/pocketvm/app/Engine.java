@@ -243,12 +243,13 @@ final class Engine {
                 "-device", "virtio-serial-pci,max_ports=8", "-chardev", "stdio,id=con,signal=off", "-device", "virtconsole,chardev=con",
                 "-chardev", "socket,id=ctl,path=" + run + "/ctl,server=on,wait=off", "-device", "virtserialport,chardev=ctl,name=vm.control",
                 "-qmp", "unix:" + run + "/qmp,server=on,wait=off",
-                "-netdev", "user,id=net,ipv6=" + (sixes(c) ? "on" : "off"), "-device", "virtio-net-pci,netdev=net,romfile=",
+                "-netdev", "user,id=net,ipv4=on,ipv6=" + (sixes(c) ? "on" : "off"), "-device", "virtio-net-pci,netdev=net,romfile=",
                 "-device", "virtio-rng-pci", "-device", "virtio-balloon-pci,id=balloon,free-page-reporting=on", "-device", "qemu-xhci,id=usb,p2=8,p3=8");
         if (!arm) Collections.addAll(q, "-global", "apic.vapic=off");   // it needs one more firmware file and helps nobody here
         if (!volt) for (int i = 1; i < TERMINALS; i++) Collections.addAll(q, "-chardev", "socket,id=con" + i + ",path=" + run + "/con" + i + ",server=on,wait=off", "-device", "virtconsole,chardev=con" + i);
         q.addAll(a);
 
+        Firewall.gate(c);
         File tmp = new File(c.getFilesDir(), "proot-tmp");
         tmp.mkdirs();
         List<String> env = new ArrayList<>(List.of("PATH=/system/bin", "TERM=xterm-256color", "TMPDIR=" + tmp, "HOME=" + tmp, "LD_LIBRARY_PATH=" + dir + "/lib", "LD_PRELOAD=" + lib + "/libengine.so", "VM_DNS=" + run + "/resolv.conf"));
@@ -261,7 +262,7 @@ final class Engine {
     /** Whether the phone has a real IPv6 address. Without one, addresses that lead nowhere would only slow the guest's programs down. */
     private static boolean sixes(Context c) {
         ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
-        LinkProperties l = cm.getLinkProperties(cm.getActiveNetwork());
+        LinkProperties l = cm.getLinkProperties(Capture.network(cm));   // not the firewall's tunnel, which always has one
         if (l != null) for (android.net.LinkAddress x : l.getLinkAddresses()) if (x.getAddress() instanceof java.net.Inet6Address i && !i.isLinkLocalAddress() && (i.getAddress()[0] & 0xE0) == 0x20) return true;
         return false;
     }

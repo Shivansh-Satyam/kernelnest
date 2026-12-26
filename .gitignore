@@ -12,3 +12,5 @@ build/
 
 # Parts for the PC emulator. scripts/ makes them again
 UbuntuVM/app/src/x64/
+hs_err_pid*.log
+replay_pid*.log

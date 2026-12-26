@@ -24,14 +24,18 @@ final class DesktopView extends View {
     /** Runs before a typed key so on-screen CTRL, ALT and SUPER can apply to it; the returned task runs after. */
     interface Modifiers { Runnable press(); }
 
+    /** Moves the page of the phone interface by exact pixels. False when another program is in front, which only understands a mouse wheel. */
+    interface Scroller { boolean ready(); void by(int tenths); }
+
     Rfb rfb;
     Modifiers modifiers;
+    Scroller scroller;
     /** Laptop-style touchpad instead of touching things directly. */
     boolean touchpad;
     /** For the phone interface: one finger scrolls, and holding it first drags. */
     boolean phone;
 
-    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG), cover = new Paint();
     private final int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
     private Bitmap screen, shape;
     private int hotX, hotY;
@@ -40,8 +44,12 @@ final class DesktopView extends View {
     // The gesture in progress
     private float downX, downY, lastX, lastY, spread, scroll, scrollX;
     private int held, fingers;
-    private boolean moved, used, pinching, scrolling, pressing;
-    private float speed;
+    private boolean moved, used, pinching, scrolling, pressing, exact;
+    private android.view.VelocityTracker speed;
+    private final android.widget.OverScroller roll = new android.widget.OverScroller(getContext());
+    private int rolled, asked;
+    private float rest;
+    private long askedAt;
     private long lastTap;
     private final Runnable longPress = () -> {
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
@@ -100,20 +108,40 @@ final class DesktopView extends View {
 
     @Override protected void onDraw(Canvas c) {
         if (screen == null || rfb == null) return;
+        Rfb.Shown now = rfb.shown;
         c.save();
         c.translate(offX, offY);
         c.scale(scale, scale);
-        synchronized (rfb.lock) { c.drawBitmap(screen, 0, 0, paint); }
+        c.drawBitmap(now.picture, 0, 0, paint);
+        int page = Math.min(now.page, now.picture.getHeight());
+        if (phone && page > 0) {
+            float w = now.picture.getWidth(), ahead = ahead(now, page);
+            c.save();
+            c.clipRect(0, 0, w, page);
+            if (ahead != 0) { c.drawColor(now.back); c.drawBitmap(now.picture, 0, ahead, paint); }
+            c.restore();
+            int h = now.picture.getHeight();
+            cover.setColor(now.back);
+            c.drawRect(0, h - Rfb.MARK_H, Rfb.MARK_W, h, cover);
+            if (ahead < 0) c.drawRect(0, h - Rfb.MARK_H + ahead, Rfb.MARK_W, h + ahead, cover);
+        }
         if (shape != null && (touchpad || !phone)) c.drawBitmap(shape, px - hotX, py - hotY, paint);
         c.restore();
+    }
+
+    /** How far the finger is ahead of what the machine has drawn. The picture is moved by that much, so it stays under the finger however long the machine takes. */
+    private float ahead(Rfb.Shown now, int page) {
+        if (android.os.SystemClock.uptimeMillis() - askedAt > 1000) return 0;   // nothing is on its way any more
+        float d = (asked - now.followed << 8 >> 8) / 10f;
+        return Math.max(-Math.min(now.below, page * 0.5f), Math.min(Math.min(now.above, page * 0.5f), d));
     }
 
     // ---- Pointer ----
 
     private void moveTo(float x, float y) {
         if (screen == null) return;
-        px = Math.max(0, Math.min(screen.getWidth() - 1, x));
-        py = Math.max(0, Math.min(screen.getHeight() - 1, y));
+        px = clamped(x, screen.getWidth());
+        py = clamped(y, screen.getHeight());
         rfb.pointer(held, (int) px, (int) py);
         invalidate();
     }
@@ -122,7 +150,7 @@ final class DesktopView extends View {
 
     private void hold(int buttons) { held = buttons; moveTo(px, py); }
 
-    private void click(int button) { hold(button); hold(0); }
+    private void click(int button) { if (exact) moveTo(px, py); hold(button); hold(0); }
 
     private void wheel(int button, int times) { for (int i = 0; i < times; i++) click(button); }
 
@@ -136,9 +164,15 @@ final class DesktopView extends View {
                 downX = lastX = x; downY = lastY = y;
                 moved = used = pinching = scrolling = pressing = false;
                 removeCallbacks(fling);
-                speed = scroll = 0;
+                roll.forceFinished(true);
+                if (speed == null) speed = android.view.VelocityTracker.obtain(); else speed.clear();
+                speed.addMovement(e);
+                scroll = 0;
+                exact = phone && !touchpad && scroller != null && scroller.ready();
+                if (exact && e.getEventTime() - askedAt > 1000) { asked = rfb.shown.followed; rest = 0; }   // everything asked for has arrived long ago
                 fingers = 1;
-                if (!touchpad) aim(x, y);
+                if (exact) { px = clamped((x - offX) / scale, screen.getWidth()); py = clamped((y - offY) / scale, screen.getHeight()); }   // told to the machine with the tap itself
+                else if (!touchpad) aim(x, y);
                 postDelayed(longPress, ViewConfiguration.getLongPressTimeout());
             }
             case MotionEvent.ACTION_POINTER_DOWN -> {
@@ -148,6 +182,7 @@ final class DesktopView extends View {
             case MotionEvent.ACTION_MOVE -> {
                 if (fingers >= 2) { if (e.getPointerCount() >= 2) twoFingers(e); return true; }
                 if (used) return true;
+                if (speed != null) speed.addMovement(e);
                 if (!moved && Math.hypot(x - downX, y - downY) > slop) {
                     moved = true;
                     removeCallbacks(longPress);
@@ -158,7 +193,6 @@ final class DesktopView extends View {
                 }
                 if (!moved) return true;
                 if (scrolling) {
-                    speed = speed * 0.6f + (y - lastY) * 0.4f;
                     glide(y - lastY);
                     lastX = x; lastY = y;
                     return true;
@@ -173,7 +207,7 @@ final class DesktopView extends View {
             case MotionEvent.ACTION_UP -> {
                 removeCallbacks(longPress);
                 if (held != 0) hold(0);
-                else if (fingers == 1 && scrolling) post(fling);
+                else if (fingers == 1 && scrolling) roll();
                 else if (pressing && !moved) click(RIGHT);
                 else if (fingers == 2 && !moved && !used) click(RIGHT);
                 else if (fingers == 3 && !moved && !used) click(MIDDLE);
@@ -184,8 +218,19 @@ final class DesktopView extends View {
         return true;
     }
 
-    /** Turns finger movement into wheel steps. */
+    /** Moves what is under the finger: by exact pixels where that is possible, otherwise in wheel steps. */
     private void glide(float dy) {
+        if (exact) {
+            rest += dy / scale * 10;
+            int n = Math.round(rest);
+            rest -= n;
+            if (n == 0) return;
+            asked = asked + n & 0xFFFFFF;
+            askedAt = android.os.SystemClock.uptimeMillis();
+            scroller.by(n);
+            invalidate();   // moves the picture at once, see ahead
+            return;
+        }
         float step = getResources().getDisplayMetrics().density * 30;
         scroll += dy;
         int n = (int) (scroll / step);
@@ -193,14 +238,29 @@ final class DesktopView extends View {
         scroll -= n * step;
     }
 
+    /** Lets the page roll on with the speed of the finger, as in any other app. */
+    private void roll() {
+        ViewConfiguration c = ViewConfiguration.get(getContext());
+        speed.computeCurrentVelocity(1000, c.getScaledMaximumFlingVelocity());
+        int v = (int) speed.getYVelocity();
+        if (Math.abs(v) < c.getScaledMinimumFlingVelocity()) return;
+        if (exact) v = Math.max(-2 * getHeight(), Math.min(2 * getHeight(), v));   // faster than that nobody can read, and the machine could not keep up
+        rolled = 0;
+        roll.fling(0, 0, 0, v, 0, 0, Integer.MIN_VALUE / 2, Integer.MAX_VALUE / 2);
+        postOnAnimation(fling);
+    }
+
     private final Runnable fling = new Runnable() {
         @Override public void run() {
-            speed *= 0.94f;
-            if (Math.abs(speed) < 2) return;
-            glide(speed);
-            postDelayed(this, 16);
+            if (rfb == null || !roll.computeScrollOffset()) return;
+            int now = roll.getCurrY();
+            if (now != rolled) glide(now - rolled);
+            rolled = now;
+            postOnAnimation(this);
         }
     };
+
+    private static float clamped(float v, int size) { return Math.max(0, Math.min(size - 1, v)); }
 
     private static float midX(MotionEvent e) { return (e.getX(0) + e.getX(1)) / 2; }
     private static float midY(MotionEvent e) { return (e.getY(0) + e.getY(1)) / 2; }

@@ -22,7 +22,6 @@ import java.util.Locale;
 final class Home extends ScrollView {
     private final MainActivity a;
     private final LinearLayout box;
-    private final Paint grid = new Paint();
     private final Runnable tick = this::tick;
     private Hud.Gauge cpu, ram, disk;
     private Hud.Trace trace;
@@ -33,20 +32,10 @@ final class Home extends ScrollView {
         this.a = a;
         setFillViewport(true);
         setVerticalScrollBarEnabled(false);
-        setWillNotDraw(false);
-        grid.setStrokeWidth(Hud.dp(a, 1));
-        grid.setShader(new LinearGradient(0, 0, 0, Hud.dp(a, 210), Hud.mix(Hud.ACCENT, 0.13f), Hud.INK, Shader.TileMode.CLAMP));
         box = Hud.column(a);
         box.setPadding(Hud.dp(a, 16), Hud.dp(a, 10), Hud.dp(a, 16), Hud.dp(a, 24));
         addView(box);
         refresh();
-    }
-
-    /** Faint graph paper behind the top of the page. */
-    @Override protected void onDraw(Canvas c) {
-        float step = Hud.dp(a, 22), h = Hud.dp(a, 210);
-        for (float x = step / 2; x < getWidth(); x += step) c.drawLine(x, 0, x, h, grid);
-        for (float y = step / 2; y < h; y += step) c.drawLine(0, y, getWidth(), y, grid);
     }
 
     void refresh() {
@@ -58,59 +47,51 @@ final class Home extends ScrollView {
         LinearLayout top = new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = Hud.text(a, "KernelNest", 25, Hud.TEXT, 800);
-        title.setLetterSpacing(-0.03f);
         title.setAccessibilityHeading(true);
         top.addView(title, Hud.size(a, 0, -2, 1, 0, 0));
         top.addView(Hud.iconButton(a, R.drawable.ic_tune, "Settings", v -> a.showSettings()), Hud.size(a, 48, 48, 0, 0, 0));
         box.addView(top);
-        box.addView(Hud.text(a, Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE, 13, Hud.DIM, 400));
-        LinearLayout facts = new LinearLayout(a);
-        fact(facts, String.valueOf(Machine.deviceCores()), "cores");
-        fact(facts, String.format(Locale.US, "%.1f", Machine.deviceRamMb(a) / 1024f), "GB memory");
-        fact(facts, String.valueOf(Machine.freeGb(a)), "GB free");
-        box.addView(facts, Hud.size(a, -1, -2, 0, 14, 0));
+        box.addView(Hud.text(a, "Android " + Build.VERSION.RELEASE + " \u00B7 " + Machine.deviceCores() + " cores \u00B7 " + String.format(Locale.US, "%.1f", Machine.deviceRamMb(a) / 1024f) + " GB memory \u00B7 "
+                + Machine.freeGb(a) + " GB free", 12, Hud.DIM, 400));
 
+        heading("Machines");
         List<File> all = Ubuntu.machines(a);
         for (File m : all) card(m);
-        box.addView(new CodeCard(a), Hud.size(a, -1, -2, 0, 16, 0));
-        Button explore = Hud.button(a, R.drawable.ic_code_find, "Explore systems", Hud.ACCENT, true, v -> a.explore());
-        box.addView(explore, Hud.size(a, -1, 54, 0, 16, 0));
-        boolean room = NewMachine.room(a);
-        Button add = Hud.button(a, R.drawable.ic_plus, "New machine", Hud.ACCENT, false, v -> a.newMachine());
-        add.setVisibility(room ? VISIBLE : GONE);
-        add.setContentDescription("New machine");
-        box.addView(add, Hud.size(a, -1, 54, 0, 16, 0));
+        LinearLayout row = new LinearLayout(a);
+        row.addView(Hud.button(a, R.drawable.ic_code_find, "Explore", Hud.ACCENT, all.isEmpty(), v -> a.explore()), Hud.size(a, 0, 52, 1, 0, 0));
+        if (NewMachine.room(a)) row.addView(Hud.button(a, R.drawable.ic_plus, "New machine", Hud.ACCENT, false, v -> a.newMachine()), Hud.size(a, 0, 52, 1.25f, 0, 8));
+        box.addView(row, Hud.size(a, -1, -2, 0, 12, 0));
+        heading("Programming");
+        box.addView(new CodeCard(a), Hud.size(a, -1, -2, 0, 10, 0));
         tick();
     }
 
-    private void fact(LinearLayout into, String value, String unit) {
-        LinearLayout f = Hud.column(a);
-        f.addView(Hud.text(a, value, 24, Hud.ACCENT, 700));
-        f.addView(Hud.text(a, unit, 12, Hud.DIM, 400));
-        into.addView(f, Hud.size(a, 0, -2, 1, 0, 0));
-    }
+    private void heading(String s) { box.addView(Hud.label(a, s, Hud.DIM), Hud.size(a, -1, -2, 0, 24, 0)); }
 
     private void card(File m) {
         boolean on = m.equals(running), own = Engine.runs(m) || Engine.volt(m), desktop = Ubuntu.canHaveDesktop(m) && !own;
         String name = Ubuntu.title(m);
-        int colour = Hud.colour(Ubuntu.release(m, "ID"));
+        int colour = Hud.ACCENT, brand = Hud.brand(Ubuntu.release(m, "ID"));
         Machine share = Machine.of(a, m);
         LinearLayout card = Hud.column(a);
         int p = Hud.dp(a, 16);
         card.setPadding(p, p, p, p);
-        card.setBackground(new Hud.Frame(a, Hud.PANEL, on ? colour : Hud.LINE, 18));
+        card.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 16));
 
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
         View badge = new View(a);
-        badge.setBackground(Hud.badge(a, name, colour, 46));
-        head.addView(badge, Hud.size(a, 46, 46, 0, 0, 0));
+        badge.setBackground(Hud.badge(a, name, brand, 44));
+        head.addView(badge, Hud.size(a, 44, 44, 0, 0, 0));
         LinearLayout names = Hud.column(a);
-        names.addView(Hud.text(a, name, 19, Hud.TEXT, 800));
-        names.addView(Hud.text(a, Ubuntu.version(m) + (own ? ", own kernel" : Ubuntu.desktopInstalled(m) ? ", desktop" : ", terminal"), 13, Hud.DIM, 400));
+        names.addView(Hud.text(a, name, 17, Hud.TEXT, 700));
+        String kind = own ? "own kernel" : Ubuntu.desktopInstalled(m) ? "desktop" : "terminal";
+        android.text.SpannableString state = new android.text.SpannableString(on ? "Running \u00B7 " + Ubuntu.version(m) : Ubuntu.version(m) + " \u00B7 " + kind);
+        if (on) state.setSpan(new android.text.style.ForegroundColorSpan(colour), 0, 7, 0);
+        names.addView(Hud.text(a, state, 12, Hud.DIM, 400), Hud.size(a, -1, -2, 0, 1, 0));
         head.addView(names, Hud.size(a, 0, -2, 1, 0, 14));
-        head.addView(Hud.light(a, colour, on), Hud.size(a, 9, 9, 0, 0, 0));
-        head.addView(Hud.text(a, on ? "Running" : "Off", 13, on ? colour : Hud.DIM, 700), Hud.size(a, -2, -2, 0, 0, 7));
+        if (on) head.addView(Hud.iconButton(a, R.drawable.ic_power, "Turn off: " + name, v -> a.turnOff()), Hud.size(a, 44, 44, 0, 0, 0));
+        head.addView(Hud.iconButton(a, R.drawable.ic_more, "More: " + name, v -> more(m, name, colour, share)), Hud.size(a, 40, 44, 0, 0, 0));
         card.addView(head);
 
         Hud.Gauge space = new Hud.Gauge(a, "Storage", colour);
@@ -119,7 +100,12 @@ final class Home extends ScrollView {
             card.addView(cpu = new Hud.Gauge(a, "Processor", colour), Hud.size(a, -1, -2, 0, 12, 0));
             card.addView(ram = new Hud.Gauge(a, "Memory", colour), Hud.size(a, -1, -2, 0, 12, 0));
             disk = space;
-        } else card.addView(Hud.text(a, share.cores() + (share.cores() == 1 ? " core, " : " cores, ") + Machine.gb(share.ramMb()) + " memory", 13, Hud.TEXT, 400), Hud.size(a, -1, -2, 0, 14, 0));
+        } else {
+            LinearLayout r = new LinearLayout(a);
+            r.addView(Hud.text(a, "Resources", 13, Hud.DIM, 400), Hud.size(a, 0, -2, 1, 0, 0));
+            r.addView(Hud.text(a, share.cores() + (share.cores() == 1 ? " core \u00B7 " : " cores \u00B7 ") + Machine.gb(share.ramMb()), 13, Hud.TEXT, 700));
+            card.addView(r, Hud.size(a, -1, -2, 0, 16, 0));
+        }
         card.addView(space, Hud.size(a, -1, -2, 0, 12, 0));
         storage(space, m, share);
 
@@ -127,25 +113,22 @@ final class Home extends ScrollView {
             Button b = Hud.button(a, R.drawable.ic_bolt, "Finish the setup", Hud.WARN, false, v -> a.use(m, () -> a.showTerminalAndSetup(share.setup())));
             card.addView(b, Hud.size(a, -1, 48, 0, 16, 0));
         }
-        if (desktop) {
-            LinearLayout looks = new LinearLayout(a);
-            boolean phone = Ubuntu.phone(a, m);   // the one used last is the bright one
-            Button pc = Hud.button(a, R.drawable.ic_desktop, "Desktop", colour, !phone, v -> a.use(m, () -> a.openDesktop(false)));
-            pc.setContentDescription("Open desktop: " + name);
-            looks.addView(pc, Hud.size(a, 0, 50, 1, 0, 0));
-            Button hand = Hud.button(a, R.drawable.ic_phone, "Phone UI", colour, phone, v -> a.use(m, () -> a.openDesktop(true)));
-            hand.setContentDescription("Open phone layout: " + name);
-            looks.addView(hand, Hud.size(a, 0, 50, 1, 0, 8));
-            card.addView(looks, Hud.size(a, -1, -2, 0, 16, 0));
-        }
-        LinearLayout row = new LinearLayout(a);
-        Button t = Hud.button(a, R.drawable.ic_terminal, "Terminal", colour, !desktop, v -> a.use(m, a::showTerminal));
+        boolean phone = desktop && Ubuntu.phone(a, m);   // what was used last is the main button
+        boolean main = m.equals(Ubuntu.root(a));   // only the machine used last has a bright button
+        Button pc = desktop ? Hud.button(a, R.drawable.ic_desktop, phone ? "Desktop" : "Open desktop", colour, main && !phone, v -> a.use(m, () -> a.openDesktop(false))) : null;
+        Button hand = desktop ? Hud.button(a, R.drawable.ic_phone, phone ? "Open phone layout" : "Phone layout", colour, main && phone, v -> a.use(m, () -> a.openDesktop(true))) : null;
+        Button t = Hud.button(a, R.drawable.ic_terminal, desktop ? "Terminal" : "Open terminal", colour, main && !desktop, v -> a.use(m, a::showTerminal));
         t.setContentDescription("Open terminal: " + name);
-        row.addView(t, Hud.size(a, 0, 50, 1, 0, 0));
-        if (on) row.addView(Hud.iconButton(a, R.drawable.ic_power, "Turn off: " + name, v -> a.turnOff()), Hud.size(a, 44, 50, 0, 0, 4));
-        row.addView(Hud.iconButton(a, R.drawable.ic_menu, "More: " + name, v -> more(m, name, colour, share)), Hud.size(a, 44, 50, 0, 0, on ? 0 : 4));
-        card.addView(row, Hud.size(a, -1, -2, 0, desktop ? 8 : 16, 0));
-        box.addView(card, Hud.size(a, -1, -2, 0, 16, 0));
+        if (desktop) {
+            pc.setContentDescription("Open desktop: " + name);
+            hand.setContentDescription("Open phone layout: " + name);
+            LinearLayout row = new LinearLayout(a);
+            row.addView(phone ? pc : hand, Hud.size(a, 0, 48, 1, 0, 0));
+            row.addView(t, Hud.size(a, 0, 48, 1, 0, 8));
+            card.addView(phone ? hand : pc, Hud.size(a, -1, 50, 0, 16, 0));
+            card.addView(row, Hud.size(a, -1, -2, 0, 8, 0));
+        } else card.addView(t, Hud.size(a, -1, 50, 0, 16, 0));
+        box.addView(card, Hud.size(a, -1, -2, 0, 10, 0));
     }
 
     private void more(File m, String name, int colour, Machine share) {

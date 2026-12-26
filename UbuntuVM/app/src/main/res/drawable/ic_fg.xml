@@ -1,5 +1,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M36,34H78V66L70,74H30V40Z" android:strokeColor="#402CF6B3" android:strokeWidth="8" />
-    <path android:pathData="M36,34H78V66L70,74H30V40Z" android:strokeColor="#2CF6B3" android:strokeWidth="3" />
-    <path android:pathData="M39,46l9,8l-9,8M53,63h14" android:strokeColor="#FFFFFF" android:strokeWidth="4" />
+    <!-- A core held in a nest. -->
+    <path android:pathData="M34,43V62A12,12 0,0 0,46 74H62A12,12 0,0 0,74 62V43" android:strokeColor="#ECEFF1" android:strokeWidth="5" android:strokeLineCap="round" />
+    <path android:pathData="M45,34H63A3,3 0,0 1,66 37V60A3,3 0,0 1,63 63H45A3,3 0,0 1,42 60V37A3,3 0,0 1,45 34Z" android:fillColor="#4FD1A5" />
+    <path android:pathData="M49,44l5,4.5l-5,4.5M56.500,54h4" android:strokeColor="#0B0D0F" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

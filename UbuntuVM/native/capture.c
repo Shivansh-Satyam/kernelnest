@@ -98,6 +98,9 @@ static struct {
     // ---- shared, under the lock
     pthread_mutex_t lock;
     pthread_cond_t changed;
+    int open_port, open_v;     // the user's proxy, which the firewall lets through
+    uint8_t open_to[16];
+    int rules, stopped;        // the firewall: which of the rules below are on, and how much they have stopped. Read and written with atomics
     int running, stop, wake;   // running: 1, or 2 while it is ending
     struct listener *joining;
     // ---- only for the engine's thread
@@ -878,7 +881,48 @@ static void datagram_far(struct flow *f, uint32_t events) {
 
 // ---- From the programs ----
 
+/** The firewall's rules. HOME: nothing in the user's own network. WEB: only websites, names and the time. NOTHING: no network at all. */
+enum { HOME = 1, WEB = 2, NOTHING = 4 };
+
+/** Whether an address is in the network the phone is in, or in another private one, rather than on the internet. */
+static int at_home(int v, const uint8_t *a) {
+    static const uint8_t mapped[12] = {[10] = 0xff, [11] = 0xff}, nat64[12] = {0, 0x64, 0xff, 0x9b};
+    if (v == 6 && (!memcmp(a, mapped, 12) || !memcmp(a, nat64, 12))) { a += 12; v = 4; }   // an IPv4 address written as IPv6
+    if (v == 6) {
+        static const uint8_t zero[15];
+        if ((a[0] & 0xfe) == 0xfc || (a[0] == 0xfe && a[1] & 0x80) || a[0] == 0xff || !memcmp(a, zero, 15)) return 1;
+        return E.known[1] && !memcmp(a, E.real[1], 8);   // the other devices at home share the first half of the phone's own
+    }
+    return a[0] == 0 || a[0] == 10 || a[0] == 127 || (a[0] == 172 && (a[1] & 0xf0) == 16) || (a[0] == 192 && a[1] == 168) || (a[0] == 169 && a[1] == 254)
+        || (a[0] == 100 && (a[1] & 0xc0) == 64) || a[0] >= 224 || (E.known[0] && !memcmp(a, E.real[0], 3));
+}
+
+/** Whether the firewall stops this packet. Looks at every one, not only at the first of a connection, so a stricter rule also ends what is open. */
+static int forbidden(const struct packet *p) {
+    int r = __atomic_load_n(&E.rules, __ATOMIC_RELAXED);
+    if (!r || E.wide) return 0;   // other apps are none of its business
+    if (r & NOTHING) return 1;
+    int port = (p->proto == TCP || p->proto == UDP) && p->n >= 4 ? get16(p->l4 + 2) : -1, name = port == 53 || port == 853;
+    int proxy = __atomic_load_n(&E.open_port, __ATOMIC_ACQUIRE);
+    if (proxy && port == proxy && p->proto == TCP && p->v == E.open_v && !memcmp(p->dst, E.open_to, (size_t) size(p->v))) return 0;
+    if ((r & HOME) && !name && at_home(p->v, p->dst)) return 1;   // the name server is often the router
+    if ((r & WEB) && !name && port != 80 && port != 443 && !(port == 123 && p->proto == UDP)) return 1;
+    return 0;
+}
+
 static void sort_out(struct packet *p) {
+    if (forbidden(p)) {
+        __atomic_add_fetch(&E.stopped, 1, __ATOMIC_RELAXED);
+        // The program learns it at once instead of waiting for an answer.
+        if (p->proto == UDP && p->n >= 8 && !(p->v == 4 && p->dst[0] >= 224) && !(p->v == 6 && p->dst[0] == 0xff)) unreachable(p->v, p->dst, p->src, p->dst, p->v == 4 ? 3 : 1, p->v == 4 ? 3 : 4, 0, UDP, p->l4, p->n);
+        if (p->proto != TCP || p->n < 20) return;
+        int flags = p->l4[13] & 31;
+        uint32_t off = (uint32_t) (p->l4[12] >> 4) * 4;
+        struct flow *f = find(p->v, TCP, p->src, get16(p->l4), p->dst, get16(p->l4 + 2));
+        if (f) drop(f, 1);
+        if (!(flags & RST) && off >= 20 && off <= p->n) refuse(p, get32(p->l4 + 4), get32(p->l4 + 8), flags, p->n - off);
+        return;
+    }
     if (p->proto == TCP) tcp_in(p);
     else if (p->proto == UDP && p->n >= 8) { uint32_t n = get16(p->l4 + 4); if (n >= 8 && n <= p->n) datagram_in(p, get16(p->l4), get16(p->l4 + 2), p->l4 + 8, n - 8); }
     else if (p->n >= 8 && ((p->proto == PING && p->v == 4 && p->l4[0] == 8) || (p->proto == PING6 && p->v == 6 && p->l4[0] == 128))) datagram_in(p, get16(p->l4 + 4), 0, p->l4, p->n);
@@ -1107,6 +1151,22 @@ static void work(void) {
         hand_out();
         bury();
     }
+}
+
+/** Sets the firewall's rules, also while the engine runs. Returns how many packets they have stopped so far. */
+JNIEXPORT jint JNICALL Java_dev_pocketvm_app_Capture_limit(JNIEnv *env, jclass c, jint rules, jbyteArray open, jint port) {
+    (void) c;
+    if (rules >= 0) {
+        int n = open ? (*env)->GetArrayLength(env, open) : 0;
+        __atomic_store_n(&E.open_port, 0, __ATOMIC_RELEASE);   // not while the address changes
+        if (n == 4 || n == 16) {
+            (*env)->GetByteArrayRegion(env, open, 0, n, (jbyte *) E.open_to);
+            E.open_v = n == 4 ? 4 : 6;
+            __atomic_store_n(&E.open_port, port, __ATOMIC_RELEASE);
+        }
+        __atomic_store_n(&E.rules, rules, __ATOMIC_RELEASE);
+    }
+    return __atomic_load_n(&E.stopped, __ATOMIC_RELAXED);
 }
 
 /** Gets the engine ready for an interface with these addresses. The caller makes sure that there is only one. */

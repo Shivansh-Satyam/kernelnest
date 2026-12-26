@@ -96,10 +96,10 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         if (looking) { looking = false; page.post(this::showAppearance); }
         String wish = getIntent().getStringExtra("wish");
         getIntent().removeExtra("wish");
-        if (wish != null && b == null) page.post(() -> {
+        if (wish != null && b == null) page.post(() -> Firewall.after(() -> {
             if (wish.equals("desktop")) openDesktop();
             else for (File m : Ubuntu.machines(this)) if (m.getName().equals(wish)) switchTo(m);
-        });
+        }));
     }
 
     /** Whether a new machine still has to update itself and add what was chosen for it. */
@@ -114,6 +114,8 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     @Override protected void onResume() {
         super.onResume();
         VmService.front = this;
+        Firewall.wake(this);
+        if (home != null && NewMachine.used(this) > 0) Firewall.offer(this, () -> { });
         if (asking) { asking = false; showHardware(); }
         if (newMachine != null) newMachine.refresh();
         if (home != null) home.refresh();
@@ -123,6 +125,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
 
     @Override protected void onPause() {
         if (VmService.front == this) VmService.front = null;
+        Firewall.idle();
         if (care != null) care.pause();
         super.onPause();
     }
@@ -179,7 +182,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     /** Closes all that runs, then goes on. A machine with its own kernel takes a few seconds to shut down, and this shows it. */
     private void off(Runnable then) {
         Engine e = Engine.now;
-        if (e != null) showWait("Turning off", Ubuntu.title(e.root), Hud.colour(Ubuntu.release(e.root, "ID")))
+        if (e != null) showWait("Turning off", Ubuntu.title(e.root), Hud.ACCENT)
                 .addView(Hud.button(this, R.drawable.ic_power, "Do not wait", Hud.DIM, false, v -> e.cut()), Hud.size(this, -1, 50, 0, 28, 0));
         VmService.closeAll(this, then);
     }
@@ -222,13 +225,13 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
             page.addView(newMachine, new LinearLayout.LayoutParams(MATCH, 0, 1));
             return;
         }
-        int colour = making == null ? Hud.ACCENT : making.colour();
+        int colour = making == null ? Hud.ACCENT : Hud.ACCENT;
         LinearLayout box = showWait("Installing", making == null ? "New machine" : making.name(), colour);
         percent = Hud.text(this, "", 72, Hud.TEXT, 800);
         percent.setLetterSpacing(-0.06f);
         box.addView(percent, Hud.size(this, -2, -2, 0, 20, 0));
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setProgressDrawable(new Hud.Blocks(this, colour, 24, 14, true));
+        bar.setProgressDrawable(new Hud.Bar(this, colour, 6, true));
         box.addView(bar, Hud.size(this, -1, 14, 0, 6, 0));
         log = Hud.column(this);
         box.addView(log, Hud.size(this, -1, 150, 0, 24, 0));
@@ -398,7 +401,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         int[] v = {now.cores(), now.ramMb(), now.diskGb()};
         LinearLayout box = Hud.column(this);
         box.setPadding(dp(24), dp(8), dp(24), 0);
-        NewMachine.sliders(this, box, now, Engine.volt(machine), Hud.colour(Ubuntu.release(machine, "ID")), n -> v[0] = n, n -> v[1] = n, n -> v[2] = n);
+        NewMachine.sliders(this, box, now, Engine.volt(machine), Hud.ACCENT, n -> v[0] = n, n -> v[1] = n, n -> v[2] = n);
         new AlertDialog.Builder(this).setTitle("Resources of " + Ubuntu.title(machine)).setView(box).setNegativeButton("Cancel", null).setPositiveButton(on ? "Save and turn off" : "Save", (d, w) -> {
             new Machine(v[0], v[1], v[2], now.setup()).save(this, machine.getName());
             if (on) off(this::showHome); else showHome();
@@ -442,7 +445,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
 
     void showTerminal() {
         clear(this::showHome);
-        tint = Hud.colour(Ubuntu.release(Ubuntu.root(this), "ID"));
+        tint = Hud.ACCENT;
         TerminalColors.COLOR_SCHEME.mDefaultColors[TextStyle.COLOR_INDEX_CURSOR] = tint;
 
         LinearLayout top = new LinearLayout(this);
@@ -468,7 +471,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         term = new TerminalView(this, null);
         term.setTerminalViewClient(this);
         term.setTextSize(fontPx);
-        term.setTypeface(Hud.font(this, 400));
+        term.setTypeface(Hud.mono(this, 400));
         term.setFocusable(true);
         term.setFocusableInTouchMode(true);
         term.setKeepScreenOn(false);
@@ -536,7 +539,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         String name = Ubuntu.title(machine);
         boolean ready = Engine.hasKernel(machine);
         android.widget.Switch all = new android.widget.Switch(this);
-        Hud.style(all, Hud.colour(Ubuntu.release(machine, "ID")));
+        Hud.style(all, Hud.ACCENT);
         all.setText(NewMachine.twoLines("Start all services", "Runs systemd, as on a PC. It then takes about a minute more until everything is up."));
         all.setTextColor(Hud.TEXT);
         LinearLayout box = Hud.column(this);
@@ -566,10 +569,10 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     void startEngine(boolean full) {
         if (Engine.now != null) { VmService.hold = false; showTerminal(); return; }
         File machine = Ubuntu.root(this);
-        int colour = Hud.colour(Ubuntu.release(machine, "ID"));
+        int colour = Hud.ACCENT;
         LinearLayout box = showWait("Starting", Ubuntu.title(machine), colour);
         ProgressBar p = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        p.setProgressDrawable(new Hud.Blocks(this, colour, 24, 14, true));
+        p.setProgressDrawable(new Hud.Bar(this, colour, 6, true));
         p.setVisibility(View.INVISIBLE);
         TextView t = Hud.text(this, "", 14, Hud.DIM, 400);
         box.addView(p, Hud.size(this, -1, 14, 0, 20, 0));
@@ -802,18 +805,23 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
 
     void showSettings() {
         SharedPreferences p = Ubuntu.prefs(this);
-        new Sheet(this, "Settings", "All machines", Hud.ACCENT)
-                .toggle(R.drawable.ic_shield, "Protect the screen from burn-in", "Shifts the picture, dims it after a minute and turns it black after three.", p.getBoolean(ScreenCare.PREF, true), v -> save(ScreenCare.PREF, v))
+        new Sheet(this, "Settings", "", Hud.ACCENT)
+                .heading("Protection")
+                .item(R.drawable.ic_shield, "Firewall: " + Firewall.name(Firewall.mode(this)), () -> Firewall.choose(this, () -> { }))
+                .item(R.drawable.ic_lock, "Permissions", this::showHardware)
+                .heading("Look")
+                .item(R.drawable.ic_size, "Appearance", this::showAppearance)
+                .toggle(R.drawable.ic_light, "Protect the screen from burn-in", "Shifts the picture, dims it after a minute and turns it black after three.", p.getBoolean(ScreenCare.PREF, true), v -> save(ScreenCare.PREF, v))
+                .heading("Machines")
+                .item(R.drawable.ic_box, "Systems to keep: " + NewMachine.limit(this), this::showLimit)
+                .item(R.drawable.ic_network, "Internet proxy", this::editProxy)
+                .item(R.drawable.ic_bolt, "Run in the background", () -> NewMachine.background(this))
+                .heading("Advanced")
                 .toggle(R.drawable.ic_speed, "Slower, more compatible mode", "Only for programs that fail to start without it.", p.getBoolean(Ubuntu.COMPAT, false), v -> save(Ubuntu.COMPAT, v))
                 .toggle(R.drawable.ic_root, "Root mode", "Rooted phones only. Linux can then change or break any part of Android.", p.getBoolean(Ubuntu.ROOT, false), v -> {
                     if (v && Ubuntu.findSu() == null) { Toast.makeText(this, "This phone is not rooted, so root mode is not available.", Toast.LENGTH_LONG).show(); return false; }
                     return save(Ubuntu.ROOT, v);
                 })
-                .item(R.drawable.ic_shield, "Permissions", this::showHardware)
-                .item(R.drawable.ic_size, "Appearance", this::showAppearance)
-                .item(R.drawable.ic_box, "Systems to keep: " + NewMachine.limit(this), this::showLimit)
-                .item(R.drawable.ic_network, "Internet proxy", this::editProxy)
-                .item(R.drawable.ic_bolt, "Run in the background", () -> NewMachine.background(this))
                 .show();
     }
 
@@ -919,7 +927,7 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
         t.setGravity(Gravity.CENTER);
         t.setSingleLine();
         t.setContentDescription(description);
-        t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.PANEL, Hud.LINE, 5), 5));
+        t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.PANEL, Hud.LINE, 8), 8));
         t.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); l.onClick(v); });
         return t;
     }
@@ -948,8 +956,8 @@ public final class MainActivity extends Activity implements TerminalViewClient, 
     private void paintModifiers() { paint(ctrlKey, ctrl); paint(altKey, alt); }
 
     private void paint(TextView key, boolean on) {
-        key.setTextColor(on ? 0xFF000000 : Hud.TEXT);
-        key.setBackground(Hud.press(this, new Hud.Frame(this, on ? tint : Hud.PANEL, on ? tint : Hud.LINE, 5), 5));
+        key.setTextColor(on ? Hud.ON : Hud.TEXT);
+        key.setBackground(Hud.press(this, new Hud.Frame(this, on ? tint : Hud.PANEL, on ? tint : Hud.LINE, 8), 8));
     }
 
     // ---- TerminalViewClient ----

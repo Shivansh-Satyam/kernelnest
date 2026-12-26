@@ -8,6 +8,29 @@ BIN=/usr/local/bin APPS=/usr/local/share/applications MARK="# Made by vm-wrap"
 # Chromium reads its options from here.
 [ -d /etc/chromium.d ] && [ ! -e /etc/chromium.d/virtual-machine ] && echo 'export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --no-sandbox --test-type"' > /etc/chromium.d/virtual-machine
 
+# Android closes everything when an app has more than 32 programs. Firefox alone starts ten or more, one for each website and several for itself.
+# The user can still change all of this in about:config.
+for d in /usr/lib/firefox /usr/lib/firefox-esr; do
+  [ -d $d/defaults/pref ] || continue
+  printf '%s\n' '// Made by the KernelNest app.' 'pref("general.config.filename", "virtual-machine.cfg");' 'pref("general.config.obscure_value", 0);' > $d/defaults/pref/virtual-machine.js
+  cat > $d/virtual-machine.cfg <<'END'
+// Made by the KernelNest app: fewer processes. Firefox reads this after its own defaults, and what the user chose after this.
+defaultPref("toolkit.startup.max_resumed_crashes", -1);  // turning the machine off is not a crash
+defaultPref("dom.ipc.processCount", 2);
+defaultPref("dom.ipc.processCount.webIsolated", 1);
+defaultPref("dom.ipc.processPrelaunch.enabled", false);
+defaultPref("dom.ipc.forkserver.enable", false);
+defaultPref("fission.autostart", false);
+defaultPref("browser.tabs.remote.separatePrivilegedContentProcess", false);
+defaultPref("browser.tabs.remote.separatePrivilegedMozillaWebContentProcess", false);
+defaultPref("extensions.webextensions.remote", false);
+defaultPref("media.rdd-process.enabled", false);
+defaultPref("media.utility-process.enabled", false);
+defaultPref("network.process.enabled", false);
+defaultPref("layers.gpu-process.enabled", false);
+END
+done
+
 wrap() { # program, options
   n=${1##*/}
   [ -e "$BIN/$n" ] && ! grep -qF "$MARK" "$BIN/$n" && return

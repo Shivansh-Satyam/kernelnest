@@ -471,6 +471,8 @@ ssize_t vm_sendto(int fd, const void *b, size_t n, int flags, const struct socka
 
 SHOW ssize_t vm_send(int fd, const void *b, size_t n, int flags) __asm__("send");
 ssize_t vm_send(int fd, const void *b, size_t n, int flags) {
+    ssize_t r;
+    if (screen_send(fd, b, n, flags, &r)) return r;
     int k = kind(fd);
     if (k) return asked(fd, k, b, n);
     ssize_t (*f)(int, const void *, size_t, int) = NEXT("send");

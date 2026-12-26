@@ -83,7 +83,7 @@ sequenceDiagram
 - `vm-shim.so` is loaded into every program of a machine. It answers calls for devices that Android hides, such as cameras (V4L2), serial ports and the list of network cards.
 - `Bridge` checks who is calling by the user number the kernel reports. Other apps are refused.
 - Sound goes to `Pulse`, which speaks PulseAudio's protocol.
-- Traffic recording uses Android's VPN interface, because no app may look at the network card.
+- Traffic recording uses Android's VPN interface, because no app may look at the network card. The firewall is the same engine with rules.
 
 ## Security model
 ```mermaid
@@ -96,10 +96,10 @@ flowchart TB
   app --> o["Data of other apps: blocked by Android"]
   app --> sys["Android itself: blocked, read-only"]
   app --> own["Other machines and the settings of the app: reachable"]
-  app --> net["Internet: reachable"]
-  classDef good fill:#0b2a20,stroke:#2cf6b3,color:#f2f8f9
-  classDef open fill:#2d1117,stroke:#ff5d73,color:#f2f8f9
-  classDef ask fill:#2a1f0c,stroke:#ffb454,color:#f2f8f9
+  app --> net["Internet: reachable, unless the firewall stops it"]
+  classDef good fill:#0b2a20,stroke:#4fd1a5,color:#eceff1
+  classDef open fill:#2d1117,stroke:#ef7683,color:#eceff1
+  classDef ask fill:#2a1f0c,stroke:#e5b567,color:#eceff1
   class no1,o,sys good
   class bad,yes1,own,net open
   class p,f,app ask
@@ -115,9 +115,19 @@ Green: Android blocks it. Red: reachable.
 | Camera, microphone, Bluetooth, location, Wi-Fi scans | Android, and the Bridge. Switching off hands the permission back: from Android 13 on when the app closes, on older versions on Android's own page |
 | USB | Android asks for each device, and the Bridge |
 | Motion sensors, traffic recording | the Bridge only. Android has no permission for them |
-| Internet, new files in Downloads | cannot be switched off |
+| Internet and home network | the firewall, which is a part of this app |
+| New files in Downloads | cannot be switched off |
 
 The folder `/data` of Android is not shown to Linux, so ordinary programs do not find the app's settings. One that has escaped can reach them, which is why nothing important depends on them alone.
+
+### Firewall
+`Firewall` keeps the tunnel of `Capture` up while a machine runs, and `native/capture.c` looks at every packet, not only at the first one of a connection. A stricter setting therefore also ends connections that are open.
+
+- **Closed when broken:** `Ubuntu.launch` and `Engine` both pass `Firewall.gate`. It refuses to start anything while the firewall is switched on but not up.
+- **No way around for ordinary programs:** the tunnel is made without `allowBypass`, and connections from before it are not kept.
+- **Home network** means the private address ranges, link-local, multicast and broadcast addresses, the phone's own IPv4 network (/24) and IPv6 network (/64), and IPv4 addresses written as IPv6.
+- **Refused at once:** TCP gets a reset and UDP an ICMP message, so programs do not wait for a timeout.
+- **Limit:** an escaped program has the app's rights. It could change the setting, end the engine, or ask Android to keep its connections out of the tunnel, which the app itself has to be able to do.
 
 **Root mode** removes these walls and is meant for phones that are rooted already.
 
@@ -126,7 +136,7 @@ Android gives apps no quotas. `Guard` measures every two seconds:
 
 - Too much memory: the biggest program that the machine can do without is closed.
 - Too much storage: a warning.
-- Close to 32 programs: a warning, because Android closes programs of background apps beyond that number.
+- Firefox and the desktop are set up to use few programs. Close to 32: a warning, because Android closes programs of background apps beyond that number.
 
 Only one machine runs at a time. A foreground service with a notification tells Android that it is in use.
 

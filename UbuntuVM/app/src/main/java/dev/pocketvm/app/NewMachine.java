@@ -42,7 +42,7 @@ final class NewMachine extends ScrollView {
 
     /** A system that can be installed. The desktop and Kali's tools are only offered where they exist. */
     record Choice(String name, String detail, String folder, Installer.Source source, boolean desktop, boolean kali) {
-        int colour() { return Hud.colour(name.split(" ")[0].toLowerCase(Locale.ROOT)); }
+        int brand() { return Hud.brand(name.split(" ")[0].toLowerCase(Locale.ROOT)); }
     }
 
     private final MainActivity a;
@@ -68,7 +68,6 @@ final class NewMachine extends ScrollView {
         addView(box);
 
         TextView title = Hud.text(a, "New machine", 25, Hud.TEXT, 800);
-        title.setLetterSpacing(-0.03f);
         LinearLayout head = new LinearLayout(a);
         head.setGravity(android.view.Gravity.CENTER_VERTICAL);
         if (!Ubuntu.machines(a).isEmpty()) head.addView(Hud.iconButton(a, R.drawable.ic_back, "Back", v -> a.showHome()), Hud.size(a, 48, 48, 0, 0, 0));
@@ -83,11 +82,11 @@ final class NewMachine extends ScrollView {
         LinearLayout facts = Hud.column(a);
         facts.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 12));
         facts.setPadding(a.dp(14), a.dp(10), a.dp(14), a.dp(12));
-        fact(facts, "phone", Build.MANUFACTURER + " " + Build.MODEL);
-        fact(facts, "android", Build.VERSION.RELEASE);
-        fact(facts, "processor", (Ubuntu.arm(a) ? "ARM 64-bit" : "PC 64-bit") + ", " + Machine.deviceCores() + " cores");
-        fact(facts, "memory", String.format(Locale.US, "%.1f GB", Machine.deviceRamMb(a) / 1024f));
-        fact(facts, "storage", Machine.freeGb(a) + " GB free");
+        fact(facts, "Phone", Build.MANUFACTURER + " " + Build.MODEL);
+        fact(facts, "Android", Build.VERSION.RELEASE);
+        fact(facts, "Processor", (Ubuntu.arm(a) ? "ARM 64-bit" : "PC 64-bit") + ", " + Machine.deviceCores() + " cores");
+        fact(facts, "Memory", String.format(Locale.US, "%.1f GB", Machine.deviceRamMb(a) / 1024f));
+        fact(facts, "Storage", Machine.freeGb(a) + " GB free");
         box.addView(facts, Hud.size(a, -1, -2, 0, 14, 0));
 
         heading("System");
@@ -123,7 +122,7 @@ final class NewMachine extends ScrollView {
     private void fact(LinearLayout into, String name, String value) {
         LinearLayout r = new LinearLayout(a);
         r.addView(Hud.text(a, name, 13, Hud.DIM, 400), Hud.size(a, 96, -2, 0, 0, 0));
-        r.addView(Hud.text(a, value, 13, Hud.ACCENT, 400), Hud.size(a, 0, -2, 1, 0, 0));
+        r.addView(Hud.text(a, value, 13, Hud.TEXT, 400), Hud.size(a, 0, -2, 1, 0, 0));
         into.addView(r, Hud.size(a, -1, -2, 0, 2, 0));
     }
 
@@ -164,7 +163,7 @@ final class NewMachine extends ScrollView {
 
     private void option(Choice c) {
         if (picked != null && c != picked && c.folder().equals(picked.folder())) return;   // it is at the top already
-        RadioButton r = radio(c.name(), c.name(), c.detail(), c.colour());
+        RadioButton r = radio(c.name(), c.name(), c.detail(), c.brand());
         buttons.add(r);
         r.setOnClickListener(v -> {
             boolean volt = c.source() == Engine.VOLT;
@@ -175,7 +174,6 @@ final class NewMachine extends ScrollView {
             include.setVisibility(desktop.getVisibility());
             tools.setVisibility(c.kali() ? VISIBLE : GONE);
             phone.setChecked(c.kali());
-            Hud.paint(create, c.colour(), true);
             total();
         });
         systems.addView(r, Hud.size(a, -1, -2, 0, 8, 0));
@@ -183,11 +181,11 @@ final class NewMachine extends ScrollView {
 
     /** How many of Kali's tools to start with. Every other one can be added later. */
     private void listSets() {
-        tools.addView(Hud.label(a, "Kali's tools", Hud.ACCENT), Hud.size(a, -1, -2, 0, 26, 0));
+        tools.addView(Hud.label(a, "Kali's tools", Hud.DIM), Hud.size(a, -1, -2, 0, 26, 0));
         List<RadioButton> all = new ArrayList<>();
         for (int i = -1; i < Tools.SETS.size(); i++) {
             Tools.Set s = i < 0 ? null : Tools.SETS.get(i);
-            RadioButton r = radio(s == null ? "0" : s.name().replace("Kali's ", "").replace("Top 1", "1"), s == null ? "None yet" : s.name(), s == null ? "You can get each tool, or a whole group, whenever you need it." : s.detail() + " " + s.size(), Hud.ACCENT);
+            RadioButton r = radio(null, s == null ? "None yet" : s.name(), s == null ? "You can get each tool, or a whole group, whenever you need it." : s.detail() + " " + s.size(), Hud.ACCENT);
             all.add(r);
             r.setOnClickListener(v -> { set = s; for (RadioButton o : all) o.setChecked(o == r); total(); });
             tools.addView(r, Hud.size(a, -1, -2, 0, 8, 0));
@@ -201,8 +199,8 @@ final class NewMachine extends ScrollView {
         r.setButtonDrawable(null);
         r.setText(twoLines(name, detail));
         r.setTextColor(Hud.TEXT);
-        r.setBackground(Hud.choice(a, colour));
-        r.setCompoundDrawablesWithIntrinsicBounds(Hud.badge(a, letter, colour, 40), null, null, null);
+        r.setBackground(Hud.choice(a, Hud.ACCENT));
+        if (letter != null) r.setCompoundDrawablesWithIntrinsicBounds(Hud.badge(a, letter, colour, 40), null, null, null);
         r.setCompoundDrawablePadding(a.dp(14));
         r.setPadding(a.dp(14), a.dp(12), a.dp(14), a.dp(12));
         return r;
@@ -242,7 +240,7 @@ final class NewMachine extends ScrollView {
         phone.setVisibility(choice.desktop() && desktop.isChecked() ? VISIBLE : GONE);
         String s = setup();
         int mb = choice.source() == Installer.BUNDLED ? 40 : 100, gb = 1;
-        if (s.contains("desktop")) { mb += 170; gb += 1; }
+        if (s.contains("desktop")) { mb += 280; gb += 1; }
         if (choice.kali() && set != null) { mb += Math.round(set.load() * 1000); gb += set.room(); }
         needs.setText("Downloads up to " + (mb < 1000 ? mb + " MB" : String.format(java.util.Locale.US, "%.1f GB", mb / 1000f)) + " and uses about " + gb + " GB. All updates are installed too, so use Wi-Fi.");
         if (choice.source() == Engine.VOLT) needs.setText("Nothing to download. Its disk only takes the room that you fill.");
@@ -288,40 +286,42 @@ final class NewMachine extends ScrollView {
     /** Also used to change a machine's resources later. */
     static void sliders(MainActivity a, LinearLayout into, Machine now, boolean volt, int colour, IntConsumer cores, IntConsumer ram, IntConsumer disk) {
         int all = Machine.deviceCores(), ramSteps = Machine.deviceRamMb(a) / 256, free = Math.max(4, Machine.freeGb(a) - 1);
-        slider(a, into, "Processor", 1, all, now.cores(), all, colour, n -> n + " of " + all + " cores", cores);
-        slider(a, into, "Memory", 2, ramSteps, Math.round(now.ramMb() / 256f), Math.min(24, ramSteps), colour, n -> Machine.gb(n * 256) + (n * 256 > Machine.deviceRamMb(a) * 0.75 ? ", Android may run short" : ""), n -> ram.accept(n * 256));
-        slider(a, into, "Storage", 2, Math.max(free, now.diskGb()), now.diskGb() == 0 ? free : now.diskGb(), 24, colour, n -> (volt ? "up to " : "warns above ") + n + " GB", disk);
+        slider(a, into, "Processor", 1, all, now.cores(), colour, n -> n + " of " + all + " cores", cores);
+        slider(a, into, "Memory", 2, ramSteps, Math.round(now.ramMb() / 256f), colour, n -> Machine.gb(n * 256) + (n * 256 > Machine.deviceRamMb(a) * 0.75 ? ", Android may run short" : ""), n -> ram.accept(n * 256));
+        slider(a, into, "Storage", 2, Math.max(free, now.diskGb()), now.diskGb() == 0 ? free : now.diskGb(), colour, n -> (volt ? "up to " : "warns above ") + n + " GB", disk);
     }
 
-    private static void slider(MainActivity a, LinearLayout into, String name, int min, int max, int now, int count, int colour, IntFunction<String> label, IntConsumer set) {
+    private static void slider(MainActivity a, LinearLayout into, String name, int min, int max, int now, int colour, IntFunction<String> label, IntConsumer set) {
         LinearLayout top = new LinearLayout(a);
         top.addView(Hud.text(a, name, 14, Hud.DIM, 400), Hud.size(a, 0, -2, 1, 0, 0));
         TextView value = Hud.text(a, "", 14, Hud.TEXT, 700);
         top.addView(value);
         into.addView(top, Hud.size(a, -1, -2, 0, 12, 0));
         SeekBar s = new SeekBar(a);
-        Hud.Blocks blocks = new Hud.Blocks(a, colour, Math.max(1, count), 22, false);
-        s.setProgressDrawable(blocks);
-        s.setThumb(null);   // the last lit block shows where it is
+        s.setProgressDrawable(new Hud.Bar(a, colour, 4, true));
+        android.graphics.drawable.GradientDrawable knob = new android.graphics.drawable.GradientDrawable();
+        knob.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        knob.setColor(colour);
+        knob.setSize(a.dp(20), a.dp(20));
+        s.setThumb(knob);
         s.setSplitTrack(false);
         s.setMin(min);
         s.setMax(Math.max(min, max));
         s.setContentDescription(name);
-        s.setPadding(0, a.dp(9), 0, a.dp(9));
+        s.setPadding(a.dp(10), a.dp(9), a.dp(10), a.dp(9));
         s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar b, int n, boolean user) { show(n); if (user) set.accept(n); }
             @Override public void onStartTrackingTouch(SeekBar b) { }
             @Override public void onStopTrackingTouch(SeekBar b) { }
-            void show(int n) { value.setText(label.apply(n)); blocks.set(n / (float) Math.max(min, max)); }
+            void show(int n) { value.setText(label.apply(n)); }
         });
         s.setProgress(now);
         value.setText(label.apply(s.getProgress()));
-        blocks.set(s.getProgress() / (float) Math.max(min, max));
         into.addView(s, Hud.size(a, -1, 42, 0, 0, 0));
     }
 
     private TextView heading(String s) {
-        TextView t = Hud.label(a, s, Hud.ACCENT);
+        TextView t = Hud.label(a, s, Hud.DIM);
         box.addView(t, Hud.size(a, -1, -2, 0, 26, 0));
         return t;
     }

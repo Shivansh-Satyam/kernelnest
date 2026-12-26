@@ -107,9 +107,9 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String id = i.getStringExtra("id"); if (id != null) show(id); }
 
-    @Override protected void onResume() { super.onResume(); VmService.front = this; }
+    @Override protected void onResume() { super.onResume(); VmService.front = this; Firewall.wake(this); }
 
-    @Override protected void onPause() { if (VmService.front == this) VmService.front = null; super.onPause(); }
+    @Override protected void onPause() { if (VmService.front == this) VmService.front = null; Firewall.idle(); super.onPause(); }
 
     @Override protected void onDestroy() { LanguageJobs.listen(this, false); super.onDestroy(); }
 
@@ -166,7 +166,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         e.setHintTextColor(Hud.DIM);
         e.setTextColor(Hud.TEXT);
         e.setTextSize(17);
-        e.setTypeface(Hud.font(this, 400));
+        e.setTypeface(Hud.font(400));
         e.setSingleLine();
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         e.setPadding(dp(14), 0, dp(14), 0);
@@ -266,11 +266,10 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         head.removeAllViews();
         if (Ubuntu.installed(this)) {
             File m = Ubuntu.root(this);
-            int colour = Hud.colour(Ubuntu.release(m, "ID"));
+            int colour = Hud.ACCENT;
             LinearLayout for_ = new LinearLayout(this);
             for_.setGravity(Gravity.CENTER_VERTICAL);
             for_.setMinimumHeight(dp(44));
-            for_.addView(Hud.light(this, colour, !VmService.SESSIONS.isEmpty()), Hud.size(this, 9, 9, 0, 0, 2));
             for_.addView(Hud.text(this, "In " + Ubuntu.title(m), 14, colour, 700), Hud.size(this, -2, -2, 0, 0, 10));
             TextView more = Hud.text(this, LanguageJobs.reading() ? "looking" : "change", 13, Hud.DIM, 400);
             for_.addView(more, Hud.size(this, -2, -2, 0, 0, 12));
@@ -285,6 +284,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             boolean mine = i == 1;
             Button b = Hud.button(this, 0, names[i], mine == installed ? Hud.ACCENT : Hud.DIM, false, v -> { if (installed != mine) { installed = mine; fill(); } });
             b.setSelected(mine == installed);
+            if (mine == installed) { b.setTextColor(Hud.ACCENT); b.setBackground(Hud.press(this, new Hud.Frame(this, Hud.mix(Hud.ACCENT, 0.14f), Hud.ACCENT, 12), 12)); }
             tabs.addView(b, Hud.size(this, 0, 42, 1, 4, i * 8));
         }
         head.addView(tabs);
@@ -300,11 +300,11 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         LinearLayout box = Hud.column(this);
         box.setPadding(dp(14), dp(12), dp(14), dp(14));
         int colour = LanguageJobs.problem != null && !Installer.running ? Hud.WARN : Hud.ACCENT;
-        box.setBackground(new Hud.Frame(this, Hud.PANEL, Hud.fade(colour, 0x90), 12));
+        box.setBackground(new Hud.Frame(this, Hud.PANEL, Hud.LINE, 14));
         box.addView(Hud.text(this, text, 14, Hud.TEXT, 400));
         if (Installer.running) {
             ProgressBar p = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-            p.setProgressDrawable(new Hud.Blocks(this, Hud.ACCENT, 24, 10, true));
+            p.setProgressDrawable(new Hud.Bar(this, Hud.ACCENT, 6, true));
             p.setProgress(Math.max(0, Installer.percent));
             box.addView(p, Hud.size(this, -1, 10, 0, 12, 0));
         } else if (none) box.addView(Hud.button(this, R.drawable.ic_bolt, "Set up Ubuntu", Hud.ACCENT, true, v -> LanguageJobs.setUp(this, null)), Hud.size(this, -1, 48, 0, 12, 0));
@@ -320,20 +320,10 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         s.addView(row);
         for (String[] f : FEATURED) for (Languages.Language l : Languages.all(this)) if (l.id().equals(f[0])) {
             FrameLayout card = new FrameLayout(this);
-            card.setBackground(Hud.press(this, new Hud.Frame(this, Hud.mix(l.colour(), 0.13f), Hud.fade(l.colour(), 0xA0), 16), 16));
-            // A glimpse of the language behind everything else.
-            TextView code = Hud.text(this, l.sample().text(), 11, Hud.fade(l.colour(), 0x48), 400);
-            code.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            if (getResources().getConfiguration().fontScale > 1.3f) code.setVisibility(View.GONE);   // the texts need the room
-            code.setHorizontallyScrolling(true);
-            code.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(dp(150), dp(80), Gravity.END | Gravity.TOP);
-            at.topMargin = dp(14);
-            at.rightMargin = dp(8);
-            card.addView(code, at);
+            card.setBackground(Hud.press(this, new Hud.Frame(this, Hud.PANEL, Hud.LINE, 16), 16));
             LinearLayout box = Hud.column(this);
             box.setPadding(dp(16), dp(14), dp(16), dp(14));
-            box.addView(Hud.label(this, f[1], l.colour()));
+            box.addView(Hud.label(this, f[1], Hud.DIM));
             LinearLayout name = new LinearLayout(this);
             name.setGravity(Gravity.CENTER_VERTICAL);
             View badge = new View(this);
@@ -375,7 +365,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         View badge = new View(this);
         r.addView(badge, Hud.size(this, 48, 48, 0, 0, 0));
         LinearLayout texts = Hud.column(this);
-        TextView name = Hud.text(this, "", 16, Hud.TEXT, 700), info = Hud.text(this, "", 12, Hud.DIM, 400), size = Hud.text(this, "", 12, 0xFFB4C6CB, 400);
+        TextView name = Hud.text(this, "", 16, Hud.TEXT, 700), info = Hud.text(this, "", 12, Hud.DIM, 400), size = Hud.text(this, "", 12, Hud.DIM, 400);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
         info.setMaxLines(3);
@@ -403,7 +393,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         c.info.setMaxLines(failed ? 6 : 2);
         c.info.setTextColor(failed ? Hud.WARN : Hud.DIM);
         c.info.setText(failed ? s.text() : l.about());
-        c.size.setTextColor(busy ? l.colour() : 0xFFB4C6CB);
+        c.size.setTextColor(busy ? Hud.ACCENT : Hud.DIM);
         c.size.setVisibility(failed ? View.GONE : View.VISIBLE);
         c.size.setText(switch (s.kind()) {
             case BUSY -> s.text();
@@ -429,7 +419,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             if (o instanceof String s) {
                 TextView t = old != null ? (TextView) old : Hud.label(StoreActivity.this, "", Hud.DIM);
                 t.setPadding(dp(16), dp(22), dp(16), dp(6));
-                t.setText(s.toUpperCase(Locale.ROOT));
+                t.setText(s);
                 return t;
             }
             List<Languages.Language> l = (List<Languages.Language>) o;
@@ -541,7 +531,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         top.addView(badge, Hud.size(this, 84, 84, 0, 0, 0));
         LinearLayout name = Hud.column(this);
         name.addView(Hud.text(this, l.name(), 28, Hud.TEXT, 800));
-        name.addView(Hud.text(this, l.group(), 13, l.colour(), 700));
+        name.addView(Hud.text(this, l.group(), 13, Hud.DIM, 400));
         top.addView(name, Hud.size(this, 0, -2, 1, 0, 16));
         box.addView(top);
         box.addView(Hud.text(this, l.about(), 15, Hud.TEXT, 400), Hud.size(this, -1, -2, 0, 14, 0));
@@ -559,6 +549,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
 
         box.addView(Hud.label(this, "How it looks", Hud.DIM), Hud.size(this, -1, -2, 0, 24, 0));
         TextView code = Hud.text(this, colour(l, l.sample().text().trim()), 13, Hud.TEXT, 400);
+        code.setTypeface(Hud.mono(this, 400));
         code.setTextIsSelectable(true);
         HorizontalScrollView side = new HorizontalScrollView(this);
         side.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -566,7 +557,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         side.setHorizontalScrollBarEnabled(false);
         side.addView(code);
         box.addView(side, Hud.size(this, -1, -2, 0, 10, 0));
-        box.addView(Hud.button(this, R.drawable.ic_folder, "Open in editor", l.colour(), false, v -> edit(l.sample())), Hud.size(this, -1, 48, 0, 10, 0));
+        box.addView(Hud.button(this, R.drawable.ic_folder, "Open in editor", Hud.ACCENT, false, v -> edit(l.sample())), Hud.size(this, -1, 48, 0, 10, 0));
         if (!l.more().isEmpty()) box.addView(Hud.label(this, "More examples", Hud.DIM), Hud.size(this, -1, -2, 0, 24, 2));
         for (Languages.Sample e : l.more()) box.addView(Hud.button(this, 0, e.name(), Hud.TEXT, false, v -> edit(e)), Hud.size(this, -1, 48, 0, 8, 0));
         int at = scroll;
@@ -600,11 +591,11 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
                 line.setGravity(Gravity.BOTTOM);
                 stage = Hud.text(this, s.text(), 14, Hud.TEXT, 400);
                 line.addView(stage, Hud.size(this, 0, -2, 1, 0, 0));
-                percent = Hud.text(this, s.percent() < 0 ? "" : s.percent() + "%", 26, l.colour(), 800);
+                percent = Hud.text(this, s.percent() < 0 ? "" : s.percent() + "%", 26, Hud.ACCENT, 800);
                 line.addView(percent, Hud.size(this, -2, -2, 0, 0, 10));
                 status.addView(line, Hud.size(this, -1, -2, 0, 10, 0));
                 bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-                bar.setProgressDrawable(new Hud.Blocks(this, l.colour(), 24, 12, true));
+                bar.setProgressDrawable(new Hud.Bar(this, Hud.ACCENT, 6, true));
                 bar.setProgress(Math.max(0, s.percent()));
                 status.addView(bar, Hud.size(this, -1, 12, 0, 8, 0));
                 LinearLayout row = new LinearLayout(this);
@@ -614,11 +605,11 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             }
             case READY -> {
                 note(l, log);
-                status.addView(Hud.button(this, R.drawable.ic_folder, "Open", l.colour(), true, v -> edit(l.sample())), Hud.size(this, -1, 52, 0, 12, 0));
+                status.addView(Hud.button(this, R.drawable.ic_folder, "Open", Hud.ACCENT, true, v -> edit(l.sample())), Hud.size(this, -1, 52, 0, 12, 0));
                 if (l.preview()) return;
                 LinearLayout row = new LinearLayout(this);
-                if (l.repl() != null) row.addView(Hud.button(this, R.drawable.ic_terminal, "Prompt", l.colour(), false, v -> prompt(l)), Hud.size(this, 0, 50, 1, 0, 0));
-                if (l.libHint() != null) row.addView(Hud.button(this, R.drawable.ic_plus, "Library", l.colour(), false, v -> library(l)), Hud.size(this, 0, 50, 1, 0, row.getChildCount() == 0 ? 0 : 8));
+                if (l.repl() != null) row.addView(Hud.button(this, R.drawable.ic_terminal, "Prompt", Hud.ACCENT, false, v -> prompt(l)), Hud.size(this, 0, 50, 1, 0, 0));
+                if (l.libHint() != null) row.addView(Hud.button(this, R.drawable.ic_plus, "Library", Hud.ACCENT, false, v -> library(l)), Hud.size(this, 0, 50, 1, 0, row.getChildCount() == 0 ? 0 : 8));
                 if (row.getChildCount() > 0) status.addView(row, Hud.size(this, -1, -2, 0, 8, 0));
                 status.addView(Hud.button(this, R.drawable.ic_trash, "Remove", Hud.DIM, false, v -> remove(l, s)), Hud.size(this, -1, 48, 0, 8, 0));
             }
@@ -626,7 +617,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             default -> {
                 note(l, log);
                 boolean failed = s.kind() == LanguageJobs.Kind.FAILED;
-                status.addView(Hud.button(this, failed ? R.drawable.ic_update : R.drawable.ic_plus, failed ? "Try again" : "Get", l.colour(), true, v -> get(l)), Hud.size(this, -1, 52, 0, 12, 0));
+                status.addView(Hud.button(this, failed ? R.drawable.ic_update : R.drawable.ic_plus, failed ? "Try again" : "Get", Hud.ACCENT, true, v -> get(l)), Hud.size(this, -1, 52, 0, 12, 0));
             }
         }
     }
@@ -734,7 +725,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
 
         StateButton(Context c) {
             super(c);
-            text.setTypeface(Hud.font(c, 700));
+            text.setTypeface(Hud.font(700));
             text.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 15, getResources().getDisplayMetrics()));
             ring.setStyle(Paint.Style.STROKE);
             ring.setStrokeWidth(Hud.dp(c, 3.5f));
@@ -744,7 +735,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
         void show(Languages.Language l, LanguageJobs.State s, View.OnClickListener tap) {
             boolean wait = s.kind() == LanguageJobs.Kind.UNKNOWN && LanguageJobs.reading();
             String now = switch (s.kind()) { case READY -> "Open"; case BUSY -> s.percent() < 0 ? "" : s.percent() + "%"; case NONE -> "Why"; case FAILED -> "Try again"; default -> wait ? "\u2026" : "Get"; };
-            int c = switch (s.kind()) { case READY, NONE -> s.kind() == LanguageJobs.Kind.READY ? Hud.TEXT : Hud.DIM; case FAILED -> Hud.WARN; case BUSY -> l.colour(); default -> wait ? Hud.DIM : Hud.ACCENT; };
+            int c = switch (s.kind()) { case READY, NONE -> s.kind() == LanguageJobs.Kind.READY ? Hud.TEXT : Hud.DIM; case FAILED -> Hud.WARN; case BUSY -> Hud.ACCENT; default -> wait ? Hud.DIM : Hud.ACCENT; };
             setOnClickListener(wait ? null : v -> { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); tap.onClick(v); });
             String say = busy(s) ? "Stop installing " + l.name() : s.kind() == LanguageJobs.Kind.NONE ? "Why not " + l.name() : now + " " + l.name();
             if (!say.equals(said)) setContentDescription(said = say);
@@ -755,7 +746,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             busy = busy(s);
             shownPercent = s.percent();
             if (busy) setBackground(null);
-            else if (size) setBackground(new android.graphics.drawable.InsetDrawable(Hud.press(getContext(), new Hud.Frame(getContext(), Hud.PANEL, Hud.fade(colour, 0x80), 7), 7), 0, Hud.dp(getContext(), 6), 0, Hud.dp(getContext(), 6)));
+            else if (size) setBackground(new android.graphics.drawable.InsetDrawable(Hud.press(getContext(), new Hud.Frame(getContext(), Hud.RAISED, Hud.RAISED, 10), 10), 0, Hud.dp(getContext(), 6), 0, Hud.dp(getContext(), 6)));
             if (size) requestLayout();
             invalidate();
         }
@@ -776,7 +767,7 @@ public final class StoreActivity extends Activity implements LanguageJobs.Listen
             c.drawText(label, x - r - 7 * d, base, text);
             oval.set(x - r, mid - r, x + r, mid + r);
             int lit = shownPercent < 0 ? 0 : Math.max(1, Math.round(shownPercent * 20 / 100f));
-            for (int i = 0; i < 20; i++) { ring.setColor(i < lit ? colour : 0xFF2A3B41); c.drawArc(oval, i * 18 - 90 + 2, 14, false, ring); }
+            for (int i = 0; i < 20; i++) { ring.setColor(i < lit ? colour : Hud.LINE); c.drawArc(oval, i * 18 - 90 + 2, 14, false, ring); }
             c.drawRect(x - 4 * d, mid - 4 * d, x + 4 * d, mid + 4 * d, text);
         }
 

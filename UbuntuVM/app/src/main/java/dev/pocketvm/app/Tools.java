@@ -65,7 +65,9 @@ final class Tools {
      * Android's own sandbox still surrounds the whole machine. Java would otherwise plan with the memory of the whole phone.
      */
     static List<String> environment(Machine m) {
-        return List.of("ELECTRON_DISABLE_SANDBOX=1", "QTWEBENGINE_DISABLE_SANDBOX=1", "MOZ_FAKE_NO_SANDBOX=1", "JAVA_ARGS=-XX:MaxRAM=" + m.ramMb() + "m");
+        return List.of("ELECTRON_DISABLE_SANDBOX=1", "QTWEBENGINE_DISABLE_SANDBOX=1", "MOZ_FAKE_NO_SANDBOX=1",
+                "MOZ_CRASHREPORTER_DISABLE=1", "GVFS_REMOTE_VOLUME_MONITOR_IGNORE=1",   // two programs less, see vm-wrap.sh: Android counts them
+                "JAVA_ARGS=-XX:MaxRAM=" + m.ramMb() + "m");
     }
 
     /** The shell that root uses in this machine: the one chosen there, such as Kali's zsh, or else bash if it has that. */

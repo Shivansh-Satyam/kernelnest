@@ -24,11 +24,11 @@ final class CodeCard extends LinearLayout {
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
         android.widget.ImageView badge = Hud.icon(a, R.drawable.ic_code_brackets, Hud.ACCENT);
-        badge.setBackground(new Hud.Frame(a, Hud.mix(Hud.ACCENT, 0.16f), Hud.ACCENT, 6));
-        head.addView(badge, Hud.size(a, 46, 46, 0, 0, 0));
+        badge.setBackground(new Hud.Frame(a, Hud.mix(Hud.ACCENT, 0.18f), Hud.mix(Hud.ACCENT, 0.18f), 12));
+        head.addView(badge, Hud.size(a, 44, 44, 0, 0, 0));
         LinearLayout names = Hud.column(a);
-        names.addView(Hud.text(a, "Code", 19, Hud.TEXT, 800));
-        names.addView(Hud.text(a, "Write programs and run them here", 13, Hud.DIM, 400));
+        names.addView(Hud.text(a, "Code", 17, Hud.TEXT, 700));
+        names.addView(Hud.text(a, "Write and run programs", 13, Hud.DIM, 400));
         head.addView(names, Hud.size(a, 0, -2, 1, 0, 14));
         addView(head);
         List<File> last = Code.recent(a);
@@ -46,7 +46,7 @@ final class CodeCard extends LinearLayout {
                 t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
                 t.setGravity(Gravity.CENTER);
                 t.setPadding(Hud.dp(a, 12), 0, Hud.dp(a, 12), 0);
-                t.setBackground(Hud.press(a, new Hud.Frame(a, Hud.RAISED, Hud.fade(Code.colour(f), 0x80), 6), 6));
+                t.setBackground(Hud.press(a, new Hud.Frame(a, Hud.RAISED, Hud.RAISED, 8), 8));
                 t.setContentDescription("Open " + f.getName());
                 t.setOnClickListener(v -> Code.open(a, f));
                 chips.addView(t, Hud.size(a, -2, 42, 0, 0, chips.getChildCount() == 0 ? 0 : 8));
@@ -54,7 +54,7 @@ final class CodeCard extends LinearLayout {
             addView(s, Hud.size(a, -1, -2, 0, 14, 0));
         }
         LinearLayout row = new LinearLayout(a);
-        row.addView(Hud.button(a, 0, last.isEmpty() ? "Begin" : "Open", Hud.ACCENT, true, v -> Code.open(a, null)), Hud.size(a, 0, 50, 1, 0, 0));
+        row.addView(Hud.button(a, 0, last.isEmpty() ? "Begin" : "Open", Hud.ACCENT, false, v -> Code.open(a, null)), Hud.size(a, 0, 50, 1, 0, 0));
         row.addView(Hud.button(a, 0, "New file", Hud.ACCENT, false, v -> a.startActivity(new Intent(a, CodeActivity.class).putExtra("new", "file"))), Hud.size(a, 0, 50, 1, 0, 8));
         addView(row, Hud.size(a, -1, -2, 0, 14, 0));
         addView(Hud.button(a, R.drawable.ic_box, "Languages", Hud.ACCENT, false, v -> StoreActivity.open(a, null)), Hud.size(a, -1, 50, 0, 8, 0));

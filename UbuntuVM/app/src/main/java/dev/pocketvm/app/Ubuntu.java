@@ -199,6 +199,7 @@ final class Ubuntu {
         // Two kernels that change the same files without knowing of each other would damage them.
         if (Engine.runs(root)) throw new IOException("This machine is running with its own kernel. Turn it off first.");
         if (Engine.volt(root)) throw new IOException("Volt only runs in the real virtual machine.");
+        Firewall.gate(c);
         SharedPreferences prefs = prefs(c);
         File lib = new File(c.getApplicationInfo().nativeLibraryDir);
         String su = prefs.getBoolean(ROOT, false) ? findSu() : null;
@@ -208,7 +209,7 @@ final class Ubuntu {
         Hud.load(c);
         StringBuilder look = new StringBuilder();
         for (int x : new int[]{Hud.ACCENT, Hud.PANEL, Hud.LINE, Hud.TEXT, Hud.DIM}) look.append(String.format(java.util.Locale.US, "#%06x ", x & 0xFFFFFF));
-        write(root, "usr/local/share/virtual-machine/look", look.toString() + Math.round(Hud.scale * 100) + " " + Hud.theme.key() + "\n");
+        write(root, "usr/local/share/virtual-machine/look", look.toString() + Math.round(Hud.scale * 100) + " " + Hud.theme.key() + String.format(java.util.Locale.US, " #%06x #%06x\n", Hud.INK & 0xFFFFFF, Hud.RAISED & 0xFFFFFF));
         for (String name : new String[]{"vm-desktop", "vm-import", "vm-setup", "vm-home", "vm-kernel"}) script(c, root, name, name);
         script(c, root, "vm-bwrap", "bwrap");
         script(c, root, "vm-nmap", "nmap");
@@ -222,7 +223,9 @@ final class Ubuntu {
         Devices.programs(c, root);
         Sound.attach(c, root);
         script(c, root, "vm-sound", "vm-sound");
-        // The app's own typeface, for the phone layout.
+        // The typefaces of the phone layout: the phone's own, and the app's for commands.
+        File roboto = new File("/system/fonts/Roboto-Regular.ttf"), mine = new File(root, "usr/local/share/fonts/virtual-machine/Roboto.ttf");
+        if (roboto.canRead() && !mine.exists()) { mine.getParentFile().mkdirs(); Files.copy(roboto.toPath(), mine.toPath()); }
         for (int[] f : new int[][]{{R.font.mono_regular, 400}, {R.font.mono_bold, 700}, {R.font.mono_extrabold, 800}}) {
             File to = new File(root, "usr/local/share/fonts/virtual-machine/JetBrainsMono-" + f[1] + ".ttf");
             if (to.exists()) continue;

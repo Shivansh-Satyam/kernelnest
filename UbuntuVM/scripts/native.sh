@@ -20,7 +20,7 @@ one(){ # flavor target abi
   # What programs of the machine load has no C library of its own: it uses the program's. That rules out what only Android's library offers.
   X="-shared -fPIC -nostdlib -fvisibility=hidden -fno-stack-protector -fno-builtin -U_FORTIFY_SOURCE -D_GNU_SOURCE -Wl,-z,max-page-size=16384 -Wl,--hash-style=gnu -Wl,--build-id=none"
   [ $2 = aarch64 ] && X="$X -mno-outline-atomics"
-  "$CC" $F $X -Wl,-soname,vm-shim.so -o "$A/vm-shim.so" "$W/native/shim.c" "$W"/native/shim_{camera,serial,net,tty,usb}.c
+  "$CC" $F $X -Wl,-soname,vm-shim.so -o "$A/vm-shim.so" "$W/native/shim.c" "$W"/native/shim_{camera,serial,net,tty,usb,screen}.c
   # vm-alsa.so also needs ALSA's own library, which every program that loads it has. An empty one with that name stands in for it here.
   D="$(mktemp -d)"; T="$(cygpath -m "$D")"
   grep -oE 'snd_[a-z_]+\((io|ctl|const void|void) \*' "$W/native/alsa.c" | sed 's/(.*/(void) {}/; s/^/void /' | sort -u | grep -v 'vm_open' > "$D/asound.c"

@@ -36,6 +36,7 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
     private LinearLayout page, keys;
     private FrameLayout stage;
     private DesktopView view;
+    private boolean ended;
     private TextView message, ctrl, alt, sup;
     private ImageView mode, keysButton;
     private int tint;
@@ -54,7 +55,7 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         prefs = Ubuntu.prefs(this);
         phone = Ubuntu.phone(this);
-        tint = Hud.colour(Ubuntu.release(Ubuntu.root(this), "ID"));
+        tint = Hud.ACCENT;
         if (phone) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         VmService.desktopUi = this;
         getWindow().setDecorFitsSystemWindows(false);
@@ -62,12 +63,16 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
 
         page = new LinearLayout(this);
         page.setOrientation(phone ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        page.setBackgroundColor(0xFF000000);
+        page.setBackgroundColor(phone ? Hud.INK : 0xFF000000);
         stage = new FrameLayout(this);
         view = new DesktopView(this);
         view.touchpad = !phone && prefs.getBoolean("touchpad", false);
         view.phone = phone;
         view.modifiers = this::pressModifiers;
+        if (phone) view.scroller = new DesktopView.Scroller() {
+            @Override public boolean ready() { return new File(Ubuntu.root(DesktopActivity.this), "run/user/0/vm-home.front").exists(); }
+            @Override public void by(int tenths) { shell("scroll:" + tenths); }
+        };
         stage.addView(view);
         message = Hud.text(this, "Starting " + Ubuntu.title(Ubuntu.root(this)) + "\u2026", 16, tint, 700);
         message.setGravity(Gravity.CENTER);
@@ -88,7 +93,7 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
         side = new LinearLayout(this);
         side.setOrientation(phone ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         side.setGravity(Gravity.TOP);
-        side.setBackgroundColor(0xFF000000);
+        side.setBackgroundColor(phone ? Hud.INK : 0xFF000000);
         mode = icon(R.drawable.ic_touch, "Touch mode", v -> { view.touchpad = !view.touchpad; if (!phone) prefs.edit().putBoolean("touchpad", view.touchpad).apply(); paint(); });
         keysButton = icon(R.drawable.ic_keyboard, "Keyboard", v -> keyboard.toggle());
         keyboard = new Keyboard(this, view, this::paint);
@@ -139,9 +144,9 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
         view.requestFocus();
     }
 
-    @Override protected void onResume() { super.onResume(); VmService.front = this; care.resume(); }
+    @Override protected void onResume() { super.onResume(); VmService.front = this; Firewall.wake(this); care.resume(); }
 
-    @Override protected void onPause() { if (VmService.front == this) VmService.front = null; care.pause(); super.onPause(); }
+    @Override protected void onPause() { if (VmService.front == this) VmService.front = null; Firewall.idle(); care.pause(); super.onPause(); }
 
     @Override public void onRequestPermissionsResult(int request, String[] names, int[] results) { Bridge.answered(request); }
 
@@ -208,6 +213,7 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
         // Still turning, or only briefly smaller
         if (h == 0 || isFinishing() || (phone ? w > stage.getHeight() : w < h || keyboard.on)) return;
         if (rfb != null) { rfb.setSize(w, h); return; }
+        if (Firewall.starting()) { Firewall.after(this::sized); return; }
         boolean running = VmService.desktop != null && VmService.desktop.isRunning();
         try { VmService.openDesktop(this, w, h, dpi(), phone); } catch (Exception e) {
             Log.e("KernelNest", "desktop", e);
@@ -239,20 +245,27 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
     void onDesktopEnded(int code) {
         if (isFinishing()) return;
         if (code == 0) finish();
-        else { message.setVisibility(View.VISIBLE); message.setText("The desktop stopped unexpectedly. Go back and open it again."); }
+        else over("The desktop stopped unexpectedly. Go back and open it again.");
+    }
+
+    /** Says why there is nothing to see any more. The last picture goes, and one that is still on its way does not cover the words. */
+    private void over(String why) {
+        ended = true;
+        view.setVisibility(View.INVISIBLE);
+        message.setVisibility(View.VISIBLE);
+        message.setText(why);
     }
 
     // ---- Rfb.Listener, on the reader thread ----
 
-    @Override public void onScreen(Bitmap b) { runOnUiThread(() -> { message.setVisibility(View.GONE); view.setScreen(b); }); }
+    @Override public void onScreen(Bitmap b) { runOnUiThread(() -> { if (ended) return; message.setVisibility(View.GONE); view.setScreen(b); }); }
     @Override public void onDamage() { view.postInvalidate(); }
     @Override public void onPointer(Bitmap b, int x, int y) { runOnUiThread(() -> view.setPointer(b, x, y)); }
     @Override public void onCopied(String s) { runOnUiThread(() -> { if (hasWindowFocus() && !s.isEmpty()) getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Ubuntu", s)); }); }
     @Override public void onClosed() {
         runOnUiThread(() -> {
             if (isFinishing()) return;
-            message.setVisibility(View.VISIBLE);
-            message.setText("The desktop is not responding. Go back and open it again.");
+            if (!ended) over("The desktop is not responding. Go back and open it again.");
         });
     }
 
@@ -328,8 +341,8 @@ public final class DesktopActivity extends Activity implements Rfb.Listener {
     }
 
     private void key(TextView t, boolean on) {
-        t.setTextColor(on ? 0xFF000000 : Hud.TEXT);
-        t.setBackground(Hud.press(this, new Hud.Frame(this, on ? tint : Hud.PANEL, on ? tint : Hud.LINE, 5), 5));
+        t.setTextColor(on ? Hud.ON : Hud.TEXT);
+        t.setBackground(Hud.press(this, new Hud.Frame(this, on ? tint : Hud.PANEL, on ? tint : Hud.LINE, 8), 8));
     }
 
     private TextView tap(String label, int keysym) { return button(label, label, v -> view.tap(keysym)); }

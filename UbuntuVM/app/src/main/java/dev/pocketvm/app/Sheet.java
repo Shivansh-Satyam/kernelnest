@@ -22,6 +22,7 @@ final class Sheet {
     private final Dialog d;
     private final LinearLayout box;
     private final int colour, columns;
+    private final boolean list;
     private LinearLayout row;
 
     Sheet(Activity a, String title, String detail, int colour) {
@@ -29,15 +30,16 @@ final class Sheet {
         this.colour = colour;
         boolean wide = a.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         boolean large = a.getResources().getConfiguration().fontScale > 1.2f;   // two words beside each other would be broken in the middle
-        columns = large ? wide ? 2 : 1 : wide ? 4 : 2;
+        list = !wide && !(a instanceof DesktopActivity);   // over a desktop there is little room, so its menu uses tiles
+        columns = list ? 1 : large ? wide ? 2 : 1 : wide ? 4 : 2;
         d = new Dialog(a, R.style.Sheet);
         box = Hud.column(a);
         int p = Hud.dp(a, 14);
         box.setPadding(p, p, p, p);
-        box.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.fade(colour, 0x90), 14));
+        box.setBackground(new Hud.Frame(a, Hud.PANEL, Hud.LINE, 20));
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(Hud.text(a, title, 17, colour, 800), Hud.size(a, 0, -2, 1, 0, 6));
+        head.addView(Hud.text(a, title, 17, Hud.TEXT, 800), Hud.size(a, 0, -2, 1, 0, 6));
         TextView t = Hud.text(a, detail, 12, Hud.DIM, 400);
         head.addView(t);
         box.addView(head, Hud.size(a, -1, -2, 0, 0, 0));
@@ -52,19 +54,26 @@ final class Sheet {
 
     Sheet item(int icon, String label, Runnable r) { return item(icon, label, false, r); }
 
-    /** A tile; lit ones are switched on or chosen. */
+    /** A row or tile; lit ones are switched on or chosen. In a list, what follows a colon stands at the end of its row. */
     Sheet item(int icon, String label, boolean lit, Runnable r) {
         LinearLayout t = new LinearLayout(a);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(Hud.dp(a, 10), Hud.dp(a, 8), Hud.dp(a, 2), Hud.dp(a, 8));
         t.setMinimumHeight(Hud.dp(a, 54));
-        t.setBackground(Hud.press(a, new Hud.Frame(a, lit ? Hud.mix(colour, 0.2f) : Hud.RAISED, lit ? colour : Hud.LINE, 8), 8));
+        t.setBackground(Hud.press(a, new Hud.Frame(a, lit ? Hud.mix(colour, 0.14f) : list ? Hud.PANEL : Hud.RAISED, lit ? colour : list ? Hud.PANEL : Hud.RAISED, 12), 12));
         t.addView(Hud.icon(a, icon, lit ? colour : Hud.TEXT), Hud.size(a, 24, 24, 0, 0, 0));
-        t.addView(Hud.text(a, label, 13, Hud.TEXT, 400), Hud.size(a, 0, -2, 1, 0, 8));
+        int colon = list ? label.indexOf(": ") : -1;
+        t.addView(Hud.text(a, colon < 0 ? label : label.substring(0, colon), 13, Hud.TEXT, 400), Hud.size(a, colon < 0 ? 0 : -2, -2, colon < 0 ? 1 : 0, 0, list ? 16 : 8));
+        if (colon >= 0) {
+            TextView now = Hud.text(a, label.substring(colon + 2), 12, Hud.DIM, 400);
+            now.setGravity(Gravity.END);
+            t.addView(now, Hud.size(a, 0, -2, 1, 0, 12));
+            t.setPadding(t.getPaddingLeft(), t.getPaddingTop(), Hud.dp(a, 14), t.getPaddingBottom());
+        }
         t.setContentDescription(label);
         t.setSelected(lit);
         t.setOnClickListener(v -> { d.dismiss(); r.run(); });
-        if (row == null || row.getChildCount() == columns) { fill(); row = new LinearLayout(a); box.addView(row, Hud.size(a, -1, -2, 0, 8, 0)); }
+        if (row == null || row.getChildCount() == columns) { fill(); row = new LinearLayout(a); box.addView(row, Hud.size(a, -1, -2, 0, list ? 2 : 8, 0)); }
         row.addView(t, Hud.size(a, 0, -1, 1, 0, row.getChildCount() == 0 ? 0 : 8));
         return this;
     }
@@ -82,7 +91,7 @@ final class Sheet {
         fill();
         LinearLayout t = new LinearLayout(a);
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.addView(Hud.icon(a, icon, colour), Hud.size(a, 24, 24, 0, 0, 6));
+        t.addView(Hud.icon(a, icon, Hud.TEXT), Hud.size(a, 24, 24, 0, 0, 10));
         Switch s = new Switch(a);
         Hud.style(s, colour);
         s.setText(NewMachine.twoLines(label, detail));
@@ -91,7 +100,23 @@ final class Sheet {
         s.setMinHeight(Hud.dp(a, 56));
         boolean[] back = {false};
         s.setOnCheckedChangeListener((v, x) -> { if (back[0] || change.test(x)) return; back[0] = true; v.setChecked(!x); back[0] = false; });
-        t.addView(s, Hud.size(a, 0, -2, 1, 0, 14));
+        t.addView(s, Hud.size(a, 0, -2, 1, 0, 16));
+        box.addView(t, Hud.size(a, -1, -2, 0, 8, 0));
+        return this;
+    }
+
+    /** One of several, of which exactly one applies. */
+    Sheet option(String label, String detail, boolean lit, Runnable r) {
+        fill();
+        LinearLayout t = new LinearLayout(a);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding(Hud.dp(a, 14), Hud.dp(a, 11), Hud.dp(a, 14), Hud.dp(a, 12));
+        t.setBackground(Hud.press(a, new Hud.Frame(a, lit ? Hud.mix(colour, 0.14f) : Hud.RAISED, lit ? colour : Hud.RAISED, 12), 12));
+        t.addView(Hud.text(a, NewMachine.twoLines(label, detail), 13, Hud.TEXT, 400), Hud.size(a, 0, -2, 1, 0, 0));
+        if (lit) t.addView(Hud.icon(a, R.drawable.ic_check, colour), Hud.size(a, 24, 24, 0, 0, 12));
+        t.setContentDescription(label + ". " + detail);
+        t.setSelected(lit);
+        t.setOnClickListener(v -> { d.dismiss(); r.run(); });
         box.addView(t, Hud.size(a, -1, -2, 0, 8, 0));
         return this;
     }

@@ -149,6 +149,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         super.onResume();
         resumed = true;
         VmService.front = this;
+        Firewall.wake(this);
         care.resume();
         files.refresh();
         reload();
@@ -159,6 +160,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
     @Override protected void onPause() {
         resumed = false;
         if (VmService.front == this) VmService.front = null;
+        Firewall.idle();
         care.pause();
         saveAll();
         remember();
@@ -234,7 +236,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         page.addView(bar, Hud.size(this, -1, -2, 0, 0, 0));
 
         note = Hud.text(this, "", 13, Hud.TEXT, 400);
-        note.setBackground(new Hud.Frame(this, 0xFF0F191C, Hud.fade(Hud.ACCENT, 0x90), 8));
+        note.setBackground(new Hud.Frame(this, Hud.RAISED, Hud.fade(Hud.ACCENT, 0x90), 8));
         note.setPadding(dp(16), dp(14), dp(16), dp(14));
         note.setVisibility(View.GONE);
         note.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -406,7 +408,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         bar.addView(s, Hud.size(this, 0, 46, 1, 0, 0));
         if (typing) {
             TextView ctrl = key("CTRL", "Control", 54, () -> { panel.ctrl = !panel.ctrl; keys(); });
-            if (panel.ctrl) { ctrl.setTextColor(0xFF000000); ctrl.setBackground(new Hud.Frame(this, Hud.ACCENT, Hud.ACCENT, 5)); }
+            if (panel.ctrl) { ctrl.setTextColor(Hud.ON); ctrl.setBackground(new Hud.Frame(this, Hud.ACCENT, Hud.ACCENT, 5)); }
             key("TAB", "Tab", 48, () -> panel.key(KeyEvent.KEYCODE_TAB));
             for (int[] k : new int[][]{{'\u2191', KeyEvent.KEYCODE_DPAD_UP}, {'\u2193', KeyEvent.KEYCODE_DPAD_DOWN}, {'\u2190', KeyEvent.KEYCODE_DPAD_LEFT}, {'\u2192', KeyEvent.KEYCODE_DPAD_RIGHT}}) again(key(String.valueOf((char) k[0]), arrow(k[1]), 40, () -> panel.key(k[1])), () -> panel.key(k[1]));
             key("ESC", "Escape", 48, () -> panel.key(KeyEvent.KEYCODE_ESCAPE));
@@ -416,7 +418,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
             for (int[] k : new int[][]{{'\u2190', KeyEvent.KEYCODE_DPAD_LEFT}, {'\u2192', KeyEvent.KEYCODE_DPAD_RIGHT}, {'\u2191', KeyEvent.KEYCODE_DPAD_UP}, {'\u2193', KeyEvent.KEYCODE_DPAD_DOWN}}) again(key(String.valueOf((char) k[0]), arrow(k[1]), 40, () -> code.step(k[1], select, false)), () -> code.step(k[1], select, false));
             for (String c : Code.signs(now.file).split(" ")) key(c, c, 40, () -> code.change(() -> now.doc.type(c)));
             TextView t = key("Select", "Select with the arrows", 64, () -> { });
-            t.setOnClickListener(v -> { select = !select; t.setTextColor(select ? 0xFF000000 : Hud.TEXT); t.setBackground(new Hud.Frame(this, select ? Hud.ACCENT : Hud.RAISED, select ? Hud.ACCENT : Hud.LINE, 5)); });
+            t.setOnClickListener(v -> { select = !select; t.setTextColor(select ? Hud.ON : Hud.TEXT); t.setBackground(new Hud.Frame(this, select ? Hud.ACCENT : Hud.RAISED, select ? Hud.ACCENT : Hud.LINE, 5)); });
             key("Home", "Start of the line", 52, () -> code.step(KeyEvent.KEYCODE_MOVE_HOME, select, false));
             key("End", "End of the line", 48, () -> code.step(KeyEvent.KEYCODE_MOVE_END, select, false));
             key("Undo", "Undo", 52, () -> code.change(now.doc::undo));
@@ -425,8 +427,8 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         if (now == null) return;
         boolean stop = typing && CodeRun.program != null && CodeRun.program.running();
         play = Hud.iconButton(this, stop ? R.drawable.ic_code_stop : R.drawable.ic_code_play, stop ? "Stop" : preview(now.file) ? "Preview" : "Run", v -> { if (stop) CodeRun.program.stop(false); else run(null); });
-        play.setImageTintList(ColorStateList.valueOf(0xFF000000));
-        play.setBackground(Hud.press(this, new Hud.Frame(this, stop ? Hud.WARN : Hud.ACCENT, stop ? Hud.WARN : Hud.ACCENT, 6), 6));
+        play.setImageTintList(ColorStateList.valueOf(Hud.ON));
+        play.setBackground(Hud.press(this, new Hud.Frame(this, stop ? Hud.WARN : Hud.ACCENT, stop ? Hud.WARN : Hud.ACCENT, 8), 8));
         LinearLayout.LayoutParams p = Hud.size(this, 54, 40, 0, 0, 4);
         p.rightMargin = dp(4);
         bar.addView(play, p);
@@ -441,7 +443,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         TextView t = Hud.text(this, label, label.length() > 1 ? 12 : 16, Hud.TEXT, label.length() > 1 ? 700 : 400);
         t.setGravity(Gravity.CENTER);
         t.setContentDescription(description);
-        t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.RAISED, Hud.LINE, 5), 5));
+        t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.RAISED, Hud.LINE, 8), 8));
         t.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); r.run(); });
         LinearLayout.LayoutParams p = Hud.size(this, width, 40, 0, 3, signs.getChildCount() == 0 ? 4 : 3);
         signs.addView(t, p);
@@ -758,7 +760,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
             t.setSingleLine();
             t.setMaxWidth(dp(240));
             t.setPadding(dp(12), 0, dp(12), 0);
-            t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.RAISED, Hud.LINE, 5), 5));
+            t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.RAISED, Hud.LINE, 8), 8));
             t.setOnClickListener(v -> insert(w));
             words.addView(t, Hud.size(this, -2, 38, 0, 0, words.getChildCount() == 0 ? 0 : 5));
         }
@@ -849,7 +851,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         e.setHint(hint);
         e.setTextSize(14);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        e.setTypeface(Hud.font(this, 400));
+        e.setTypeface(Hud.font(400));
         e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         e.setOnFocusChangeListener((v, on) -> keys());
         return e;
@@ -1222,7 +1224,7 @@ public final class CodeActivity extends Activity implements CodeView.Host, CodeR
         LinearLayout t = new LinearLayout(this);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(dp(12), 0, dp(10), 0);
-        t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.PANEL, Hud.LINE, 8), 8));
+        t.setBackground(Hud.press(this, new Hud.Frame(this, Hud.PANEL, Hud.LINE, 10), 10));
         ImageView i = new ImageView(this);
         if (l != null) i.setImageDrawable(l.badge(this, 32)); else i.setImageResource(R.drawable.ic_code_file);
         t.addView(i, Hud.size(this, 32, 32, 0, 0, 0));

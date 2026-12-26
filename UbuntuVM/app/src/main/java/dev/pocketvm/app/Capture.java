@@ -41,7 +41,7 @@ public final class Capture extends VpnService {
     /** Bound for as long as there are users. phone: whether the VPN covers the whole phone. */
     private static volatile Capture me;
     private static int users;
-    private static boolean phone;
+    private static boolean phone, guarded;   // guarded: the firewall is one of the users
     private static volatile boolean revoked;
     private static CountDownLatch bound, answer;
 
@@ -56,6 +56,9 @@ public final class Capture extends VpnService {
     private static native int listen(int fd, boolean phone, int seconds, int snap, String[] filter, long[] counts, String[] unclear);
     private native int keep();
     private static native boolean six();
+    /** Sets the firewall's rules, unless they are -1, and one address that stays reachable. Returns how many packets they have stopped. */
+    private static native int limit(int rules, byte[] open, int port);
+    static int rules(int rules, byte[] open, int port) { System.loadLibrary("capture"); return limit(rules, open, port); }
 
     /**
      * packets [--phone] [--seconds N] [--snap N] [--stdin] [--verbose] [filter]: writes a recording in pcap format until the caller goes away, or with --stdin until its
@@ -106,10 +109,34 @@ public final class Capture extends VpnService {
                 String no = consent(c);
                 if (no == null) no = begin(c.app, whole);
                 if (no != null) return no;
-            } else if (whole && !phone) return "Only Linux programs are being recorded right now. End that recording first, then start the one of the whole phone.";   // a wider VPN would cut their connections
+            } else if (whole && !phone) return guarded ? "The firewall is on, and it covers only Linux programs. Turn it off in the app's settings to record the whole phone."
+                    : "Only Linux programs are being recorded right now. End that recording first, then start the one of the whole phone.";   // a wider VPN would cut their connections
             users++;
             return null;
         }
+    }
+
+    /** Keeps the tunnel up for the firewall. rules: hands them over before the first packet. Returns null, or why it does not work. */
+    static String hold(Context c, Activity ask, Runnable rules) throws InterruptedException {
+        System.loadLibrary("capture");
+        synchronized (LOCK) {
+            if (guarded) { rules.run(); return null; }
+            if (me != null && revoked) end(c);
+            if (me != null && phone) return "The whole phone is being recorded right now. End that recording first.";
+            String no = me == null ? Firewall.consent(c, ask) : null;
+            if (no != null) return no;
+            guarded = true;
+            rules.run();
+            no = me == null ? begin(c, false) : null;
+            if (no != null) { guarded = false; limit(0, null, 0); return no; }
+            users++;
+            return null;
+        }
+    }
+
+    static void release() {
+        synchronized (LOCK) { if (!guarded) return; guarded = false; limit(0, null, 0); }
+        leave();
     }
 
     private static void leave() { synchronized (LOCK) { if (--users == 0 && me != null) end(me.getApplicationContext()); } }
@@ -122,7 +149,7 @@ public final class Capture extends VpnService {
         Capture s = me;
         ParcelFileDescriptor tun = null;
         try {
-            int kept = s.keep();
+            int kept = guarded ? -1 : s.keep();   // the firewall lets nothing go around it, so open connections end
             tun = s.open(whole);
             if (tun != null && kept >= 0) s.keep();   // what began in between
         } catch (RuntimeException e) { Log.w("Capture", "start", e); }
@@ -140,11 +167,11 @@ public final class Capture extends VpnService {
 
     /** Creates the interface. null: Android refuses. */
     private ParcelFileDescriptor open(boolean whole) {
-        Builder b = new Builder().setSession(whole ? "Recording the whole phone" : "Recording Linux programs").setMtu(1500)
+        Builder b = new Builder().setSession(guarded ? "Firewall for Linux programs" : whole ? "Recording the whole phone" : "Recording Linux programs").setMtu(1500)
                 .setConfigureIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), PendingIntent.FLAG_IMMUTABLE))
-                .allowBypass()        // what is connected already stays on the real network
                 .setMetered(false)    // as the network below it
                 .setUnderlyingNetworks(null);
+        if (!guarded) b.allowBypass();   // what is connected already stays on the real network
         try {
             b.addAddress(InetAddress.getByAddress(MINE4), 32).addRoute(InetAddress.getByAddress(new byte[4]), 0);
             if (six()) b.addAddress(InetAddress.getByAddress(MINE6), 128).addRoute(InetAddress.getByAddress(new byte[16]), 0);
@@ -207,8 +234,18 @@ public final class Capture extends VpnService {
         } catch (RuntimeException e) { Log.w("Capture", "consent", e); return "Android does not allow a VPN here, and recording needs one."; }
     }
 
+    /** Shows Android's question on a screen and waits for the answer. */
+    static boolean question(Activity a, Intent ask) throws InterruptedException {
+        CountDownLatch mine = answer = new CountDownLatch(1);
+        ActivityNotFoundException[] missing = {null};
+        a.runOnUiThread(() -> { try { a.startActivityForResult(ask, REQUEST); } catch (ActivityNotFoundException e) { missing[0] = e; mine.countDown(); } });
+        mine.await(2, TimeUnit.MINUTES);
+        if (missing[0] != null) throw missing[0];
+        return prepare(a.getApplicationContext()) == null;
+    }
+
     /** Whether another app's VPN is on. Asking Android for ours would end it without a word. */
-    private static boolean other(Context c) {
+    static boolean other(Context c) {
         ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
         for (Network n : cm.getAllNetworks()) {
             NetworkCapabilities k = cm.getNetworkCapabilities(n);
@@ -238,5 +275,6 @@ public final class Capture extends VpnService {
     @Override public void onRevoke() {
         revoked = true;
         new Thread(Capture::stop, "capture-end").start();
+        Firewall.lost();
     }
 }

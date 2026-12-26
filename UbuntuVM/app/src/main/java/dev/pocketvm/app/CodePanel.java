@@ -203,7 +203,7 @@ final class CodePanel extends LinearLayout implements TerminalViewClient {
                 term = new TerminalView(a, null);
                 term.setTerminalViewClient(this);
                 term.setTextSize(fontPx);
-                term.setTypeface(Hud.font(a, 400));
+                term.setTypeface(Hud.mono(a, 400));
                 term.setFocusable(true);
                 term.setFocusableInTouchMode(true);
                 term.setDefaultFocusHighlightEnabled(false);
@@ -300,12 +300,12 @@ final class CodePanel extends LinearLayout implements TerminalViewClient {
     }
 
     private TextView chip(String s, int colour, boolean on, Runnable r) {
-        TextView t = Hud.text(a, s, 12, on ? 0xFF000000 : colour, on ? 700 : 400);
+        TextView t = Hud.text(a, s, 12, on ? Hud.ON : colour, on ? 700 : 400);
         t.setSingleLine();
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(Hud.dp(a, 12), 0, Hud.dp(a, 12), 0);
         t.setSelected(on);
-        t.setBackground(Hud.press(a, new Hud.Frame(a, on ? colour : Hud.PANEL, on ? colour : Hud.fade(colour, 0x80), 6), 6));
+        t.setBackground(Hud.press(a, new Hud.Frame(a, on ? colour : Hud.PANEL, on ? colour : Hud.fade(colour, 0x80), 8), 8));
         t.setOnClickListener(v -> r.run());
         chips.addView(t, Hud.size(a, -2, 40, 0, 0, chips.getChildCount() == 0 ? 0 : 6));
         return t;
@@ -420,7 +420,7 @@ final class CodePanel extends LinearLayout implements TerminalViewClient {
 
     private void progress(LinearLayout l, int percent, int colour) {
         ProgressBar p = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
-        p.setProgressDrawable(new Hud.Blocks(a, colour, 24, 12, true));
+        p.setProgressDrawable(new Hud.Bar(a, colour, 6, true));
         p.setProgress(Math.max(0, percent));
         p.setTag("bar");
         l.addView(p, Hud.size(a, -1, 12, 0, 14, 0));
@@ -445,7 +445,7 @@ final class CodePanel extends LinearLayout implements TerminalViewClient {
             case BUSY -> {
                 asked = true;
                 message("Getting " + l.name(), (s.percent() < 0 ? "Waiting for another installation" : (s.text() == null || s.text().isEmpty() ? "Installing" : s.text()) + ", " + s.percent() + "%") + ". " + waiting.getName() + " runs right after it. You can go on writing meanwhile.");
-                progress(notice, s.percent(), l.colour());
+                progress(notice, s.percent(), Hud.ACCENT);
                 notice.addView(Hud.button(a, 0, "Cancel", Hud.DIM, false, v -> { asked = false; LanguageJobs.cancel(l.id()); }), Hud.size(a, -1, 44, 0, 16, 0));
             }
             case NONE -> message(l.name() + " is not available here", s.text() == null || s.text().isEmpty() ? "It is not offered for " + Ubuntu.title(Ubuntu.root(a)) + ". Another machine may have it." : s.text());
@@ -453,8 +453,7 @@ final class CodePanel extends LinearLayout implements TerminalViewClient {
                 boolean failed = s.kind() == LanguageJobs.Kind.FAILED;
                 message(failed ? l.name() + " could not be installed" : l.name() + " is not installed yet", failed ? s.text() : l.about());
                 long mb = s.load() > 0 ? s.load() / 1_000_000 : l.size();
-                android.widget.Button get = Hud.button(a, 0, failed ? "Try again" : "Get it" + (mb > 0 ? " (" + mb + " MB)" : ""), l.colour(), true, v -> { asked = true; LanguageJobs.get(a, l.id()); fill(); });
-                if (android.graphics.Color.luminance(l.colour()) < 0.18f) get.setTextColor(0xFFFFFFFF);   // black cannot be read on a dark colour
+                android.widget.Button get = Hud.button(a, 0, failed ? "Try again" : "Get it" + (mb > 0 ? " (" + mb + " MB)" : ""), Hud.ACCENT, true, v -> { asked = true; LanguageJobs.get(a, l.id()); fill(); });
                 notice.addView(get, Hud.size(a, -1, 50, 0, 16, 0));
                 notice.addView(Hud.button(a, 0, "More about " + l.name(), Hud.DIM, false, v -> StoreActivity.open(a, l.id())), Hud.size(a, -1, 44, 0, 8, 0));
             }

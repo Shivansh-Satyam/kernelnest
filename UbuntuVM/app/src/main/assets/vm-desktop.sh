@@ -6,11 +6,35 @@ PKGS="tigervnc-standalone-server xauth xfce4-session xfwm4 xfce4-panel xfce4-set
  greybird-gtk-theme elementary-xfce-icon-theme librsvg2-common tzdata python3-gi gir1.2-gtk-3.0 gir1.2-wnck-3.0"
 SOUND="xfce4-pulseaudio-plugin pulseaudio-utils"   # the volume on the bar. The sound itself comes from the app
 PKGS="$PKGS $SOUND"
+# What a desktop is expected to have: a trash, small pictures of files, messages, screenshots, archives, a calculator and PDF files.
+EXTRAS="gvfs tumbler xfce4-notifyd xfce4-screenshooter xarchiver thunar-archive-plugin zip unzip galculator evince ca-certificates"
 
 # Kali and Ubuntu get their own official look. Others keep the plain one.
 ID=$(. /etc/os-release; echo "$ID") V=   # V: raised when a look changed so much that it has to be put in place again
 [ "$ID" = ubuntu ] && V=" 2"
 XF=$HOME/.config/xfce4 CH=$HOME/.config/xfce4/xfconf/xfce-perchannel-xml KX=/usr/share/kali-themes/etc/xdg/xfce4
+
+# Installs what is missing of the extras, and a browser. A failure is not worth stopping for: the next update tries again.
+extras() {
+  local want=() p
+  for p in $EXTRAS; do dpkg -s "$p" >/dev/null 2>&1 || { apt-cache show "$p" >/dev/null 2>&1 && want+=("$p"); }; done
+  [ ${#want[@]} = 0 ] || apt-get install -y --no-install-recommends -o Acquire::Retries=5 "${want[@]}"
+  browser
+}
+
+# Ubuntu's own firefox and chromium packages only fetch a snap, and snaps need a kernel of their own. Mozilla has a real package.
+browser() {
+  local b key=/etc/apt/keyrings/packages.mozilla.org.asc
+  for b in firefox-esr chromium google-chrome brave-browser epiphany falkon; do command -v $b >/dev/null 2>&1 && return; done
+  [ -x /usr/lib/firefox/firefox ] && return
+  if [ "$ID" != ubuntu ]; then apt-get install -y --no-install-recommends firefox-esr; return; fi
+  mkdir -p /etc/apt/keyrings
+  [ -s $key ] || { /usr/lib/apt/apt-helper download-file https://packages.mozilla.org/apt/repo-signing-key.gpg $key.new && mv $key.new $key && chmod 644 $key; } || return
+  echo "deb [signed-by=$key] https://packages.mozilla.org/apt mozilla main" > /etc/apt/sources.list.d/mozilla.list
+  printf 'Package: firefox*\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla   # or an update would bring the snap back
+  apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/mozilla.list -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0
+  apt-get install -y --no-install-recommends --allow-downgrades firefox
+}
 
 look_install() {
   local keep=() i
@@ -118,6 +142,25 @@ tree.write(sys.argv[1], encoding='UTF-8', xml_declaration=True)
 END
 }
 
+# Puts the browser first on Ubuntu's bar, once.
+web() {
+  local done_=$HOME/.config/vm-web
+  [ "$ID" = ubuntu ] && [ ! -e "$done_" ] && [ -e /usr/share/applications/firefox.desktop ] || return
+  mkdir -p "${done_%/*}"; touch "$done_"
+  grep -qs '^WebBrowser=' "$XF/helpers.rc" || echo 'WebBrowser=firefox' >> "$XF/helpers.rc"
+  [ -e "$CH/xfce4-panel.xml" ] && ! grep -q 'firefox' "$CH/xfce4-panel.xml" && python3 - "$CH/xfce4-panel.xml" <<'END'
+import sys, xml.etree.ElementTree as E
+tree = E.parse(sys.argv[1]); plugins = tree.getroot().find("property[@name='plugins']")
+bars = [b for b in tree.getroot().iter('property') if b.get('name') == 'plugin-ids' and len(b)]
+if bars and plugins is not None:
+    n = str(max(int(p.get('name')[7:]) for p in plugins if p.get('name', '')[7:].isdigit()) + 1)
+    p = E.SubElement(plugins, 'property', name='plugin-' + n, type='string', value='launcher')
+    E.SubElement(E.SubElement(p, 'property', name='items', type='array'), 'value', type='string', value='firefox.desktop')
+    bars[-1].insert(0, E.Element('value', type='int', value=n))
+    tree.write(sys.argv[1], encoding='UTF-8', xml_declaration=True)
+END
+}
+
 # Sizes that do not follow the DPI by themselves. Only runs when the DPI changed, so the user's own later changes stay.
 scale() {
   local d=$1 s=$HOME/.config/vm-scale t=Greybird top=26 dock=48 l=$(sed 's/ .*//' "$HOME/.config/vm-look" 2>/dev/null)
@@ -157,7 +200,15 @@ phone) # the phone interface: one program at a time, filling the screen, with vm
   for k in borderless_maximize titleless_maximize; do xfconf-query -c xfwm4 -p /general/$k -n -t bool -s true; done
   xsetroot -solid black 2>/dev/null
   xfsettingsd --replace & xfwm4 --compositor=off --replace &
-  while :; do s=$(date +%s); /usr/local/bin/vm-home; [ $(($(date +%s) - s)) -gt 5 ] || exit 1; done ;;
+  # It is started again when it ends. Only one that ends at once, several times, is given up.
+  n=0
+  while :; do
+    s=$(date +%s); PYTHONFAULTHANDLER=1 /usr/local/bin/vm-home 2> /var/log/vm-home.log; echo "The phone layout ended with $?." | tee -a /var/log/vm-home.log
+    tail -c 20000 /var/log/vm-home.log > /var/log/vm-home.last
+    [ $(($(date +%s) - s)) -gt 5 ] && n=0 || n=$((n + 1))
+    [ $n -lt 4 ] || { cat /var/log/vm-home.last; exit 1; }
+    sleep 0.3
+  done ;;
 session)
   echo "$DBUS_SESSION_BUS_ADDRESS" > /run/user/0/vm-bus
   xfconf-query -c xfwm4 -p /general/titleless_maximize -n -t bool -s false
@@ -167,7 +218,8 @@ session)
   exec xfce4-session ;;
 look)
   look_install
-  dpkg -s xfce4-pulseaudio-plugin >/dev/null 2>&1 || apt-get install -y --no-install-recommends $SOUND ;;
+  dpkg -s xfce4-pulseaudio-plugin >/dev/null 2>&1 || apt-get install -y --no-install-recommends $SOUND
+  extras ;;
 install)
   export DEBIAN_FRONTEND=noninteractive
   echo "Installing the desktop. Keep the app open; this can take several minutes."
@@ -181,26 +233,35 @@ install)
   done
   [ -n "$ok" ] || { echo; echo "The desktop could not be installed. Check the internet connection and try again."; exit 1; }
   echo "Adding the look of $ID..."; look_install || echo "The look could not be added. Choose Install all updates to try it again."
+  echo "Adding a browser and small helpers..."; extras || echo "Some of them could not be added. Choose Install all updates to try it again."
   apt-get clean
   touch $READY
   echo "The desktop is installed." ;;
 start)
   [ -e "/usr/share/zoneinfo/$TZ" ] && { ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime; echo "$TZ" > /etc/timezone; }
-  rm -f $SOCK /tmp/.X1-lock /tmp/.X11-unix/X1
+  rm -f $SOCK /tmp/.X1-lock /tmp/.X11-unix/X1 /run/user/0/vm-home.fifo /run/user/0/vm-home.front   # left over from last time
   mkdir -p /tmp/.X11-unix /run/user/0; chmod 1777 /tmp/.X11-unix; chmod 700 /run/user/0
   look "$3"
   volume
+  web
   conf xsettings "<property name=\"Net\" type=\"empty\"><property name=\"ThemeName\" type=\"string\" value=\"Greybird\"/><property name=\"IconThemeName\" type=\"string\" value=\"elementary-xfce\"/></property><property name=\"Xft\" type=\"empty\"><property name=\"DPI\" type=\"int\" value=\"$3\"/></property>"
   conf xfwm4 '<property name="general" type="empty"><property name="theme" type="string" value="Greybird"/><property name="use_compositing" type="bool" value="false"/><property name="workspace_count" type="int" value="1"/></property>'
   conf xfce4-session '<property name="general" type="empty"><property name="SaveOnExit" type="bool" value="false"/></property><property name="startup" type="empty"><property name="ssh-agent" type="empty"><property name="enabled" type="bool" value="false"/></property><property name="gpg-agent" type="empty"><property name="enabled" type="bool" value="false"/></property></property>'
   # Start all parts of the desktop together; one after another takes about 40 seconds here.
   sed -i -E '/name="Client[0-9]+_Priority"/s/value="[0-9]+"/value="15"/' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-session.xml
+  [ ! -x /usr/local/bin/vm-wrap ] || /usr/local/bin/vm-wrap &   # also for programs installed before this version of the app
+  # Android closes everything beyond 32 programs. So the parts of the bar live inside it, and files and messages have their program only while someone needs it.
+  sed -i 's/^X-XFCE-Internal=[Ff].*/X-XFCE-Internal=TRUE/' /usr/share/xfce4/panel/plugins/*.desktop
+  sed -i -E 's/value="[Tt]hunar"/value="true"/' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-session.xml
+  [ -e /usr/share/dbus-1/services/org.xfce.xfce4-notifyd.Notifications.service ] && [ -e /etc/xdg/autostart/xfce4-notifyd.desktop ] && ! grep -q '^Hidden=true' /etc/xdg/autostart/xfce4-notifyd.desktop &&
+    sed -i '/^\[Desktop Entry\]/a Hidden=true' /etc/xdg/autostart/xfce4-notifyd.desktop
   export DISPLAY=:1 XAUTHORITY=$HOME/.Xauthority XDG_RUNTIME_DIR=/run/user/0 XDG_CURRENT_DESKTOP=XFCE GTK_A11Y=none NO_AT_BRIDGE=1
   xauth -q add :1 . "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
   # 384 is 0600: the server reads this number as decimal.
   # A private socket file inside the app's own storage: no network port, so no other app can connect.
-  Xtigervnc :1 -geometry "$2" -depth 24 -dpi "$3" -auth "$XAUTHORITY" -SecurityTypes None -rfbport -1 -rfbunixpath $SOCK -rfbunixmode 384 \
-    -nolisten tcp -nolisten local -AlwaysShared -AcceptSetDesktopSize -desktop Ubuntu &
+  # Without MIT-SHM: PRoot imitates that kind of shared memory, and when the server comes too late for a piece of it, X ends the program that sent it.
+  Xtigervnc :1 -extension MIT-SHM -geometry "$2" -depth 24 -dpi "$3" -auth "$XAUTHORITY" -SecurityTypes None -rfbport -1 -rfbunixpath $SOCK -rfbunixmode 384 \
+    -nolisten tcp -nolisten local -AlwaysShared -CompareFB 0 -AcceptSetDesktopSize -desktop Ubuntu &
   x=$!
   for i in $(seq 100); do [ -S /tmp/.X11-unix/X1 ] && [ -S $SOCK ] && break; kill -0 $x 2>/dev/null || exit 1; sleep 0.1; done
   dbus-run-session -- "$0" "${4:-session}" "$3"

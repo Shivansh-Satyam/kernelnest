@@ -4,7 +4,7 @@
 
 **Linux computers on an Android phone or tablet, without root.** Kali, Ubuntu, Debian and others, with a desktop, a layout made for phones, a terminal, a code editor for 49 languages, and a small Linux of our own with its own kernel.
 
-> **Status: beta 1.5.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
+> **Status: beta 1.6.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
 
 | Home | Kali, phone layout | Code |
 |---|---|---|
@@ -47,13 +47,13 @@
 ### Home
 <img src="docs/images/home.png" width="260" align="right" alt="Home">
 
-Every machine has a card. It shows its share of processor and memory, how full it is, and three ways in:
+Every machine has a card. It shows its share of processor and memory, how full it is, and up to three ways in. What you used last is the bright button:
 
 - **Desktop**: windows and menus, in landscape.
-- **Phone UI**: upright, with big buttons.
+- **Phone layout**: upright, with big buttons.
 - **Terminal**: only text.
 
-The menu beside **Terminal** has the machine's limits, updates, a start with its own kernel, and erasing. One machine runs at a time.
+The three dots have the machine's limits, updates, a start with its own kernel, and erasing. One machine runs at a time.
 
 **Risks:** erasing a machine cannot be undone. Files that exist only in the machine are lost.
 
@@ -94,9 +94,9 @@ Reads the phone and suggests how much processor, memory and storage the machine 
 ### Desktop
 <img src="docs/images/desktop.png" width="620" alt="Kali's desktop">
 
-The system's own desktop, in its original look. The bar at the side opens the keyboard, switches between touching directly and using the screen as a touchpad, and has the menu for resolution, sound and going back. The keyboard opens only when you ask for it or touch a text field.
+The system's own desktop, in its original look, with a web browser, files with a trash, archives, PDF files, screenshots and a calculator. On Ubuntu the browser is Mozilla's own Firefox package, because Ubuntu's is a snap and snaps cannot run here. Desktops from before version 1.6 get these with **Install all updates**. Firefox is set to use few processes, see below. The bar at the side opens the keyboard, switches between touching directly and using the screen as a touchpad, and has the menu for resolution, sound and going back. The keyboard opens only when you ask for it or touch a text field.
 
-**Risks:** a desktop alone needs about 20 background programs, and Android closes programs beyond 32 when you leave the app. A picture that stands still for hours can burn into an OLED screen. **Protect the screen from burn-in** is on by default and dims it.
+**Risks:** Android closes programs beyond 32, sometimes even while you use the app. In the test Ubuntu's desktop needed about 15, and 21 with Firefox open. Many big programs at once can still end the desktop, so save your work. A picture that stands still for hours can burn into an OLED screen. **Protect the screen from burn-in** is on by default and dims it.
 
 ### Terminal
 <img src="docs/images/terminal.png" width="260" align="right" alt="Terminal">
@@ -148,6 +148,8 @@ A store with 49 programming languages. Each is downloaded once and then works wi
 ### Settings
 <img src="docs/images/settings.png" width="260" align="right" alt="Settings">
 
+- **Firewall**: what Linux programs may reach, see below.
+- **Permissions** and **Appearance**: see below.
 - **Protect the screen from burn-in**: leave it on for OLED screens.
 - **Slower, more compatible mode**: only for programs that do not start without it.
 - **Root mode**: only for phones that are already rooted.
@@ -157,6 +159,26 @@ A store with 49 programming languages. Each is downloaded once and then works wi
 **Risks:** **Root mode is the most dangerous switch in the app.** With it, Linux can change or break Android itself, and none of the protection described below holds. It was never tested on a rooted phone.
 
 <br clear="right">
+
+### Firewall
+The app offers it when you have a machine. It limits Linux programs only, not your other apps.
+
+| Setting | Internet | Your router, computers, cameras at home |
+|---|---|---|
+| **Protect my network** | yes | blocked |
+| **Websites only** | websites, downloads, time | blocked |
+| **No network** | blocked | blocked |
+| **Off** | yes | reachable |
+
+Android asks about a VPN connection and shows a key at the top. There is no VPN server: every packet is checked on the phone itself. While the firewall is switched on but does not work, no machine starts.
+
+**Risks and limits:**
+- It is **not a virus scanner**, and it does not know good websites from bad ones.
+- Name lookups are always allowed, except with **No network**. A clever program can hide a little data in them.
+- Services that other apps offer on the phone itself (127.0.0.1) stay reachable. Android sends those past every firewall of this kind.
+- It runs inside this app. A program that has escaped the sandbox and knows this app could switch it off.
+- Android allows one VPN at a time, so another VPN cannot run with it. If one takes over while a machine runs, that machine is not limited any more and the app tells you.
+- Tools that test devices in your own network need **Off**.
 
 ### Permissions
 <img src="docs/images/permissions.png" width="260" align="right" alt="Permissions">
@@ -200,7 +222,8 @@ A machine can also be started **with its own kernel**. It then has raw packets, 
 |---|---|---|
 | A bad program deletes or steals your photos | high, only with **All files on the phone** on | off by default; Android blocks it |
 | Root mode breaks the phone | very high, only on rooted phones | off by default; leave it off |
-| Malware in a machine uses the internet, for example to attack others or to send away what is in the machine | medium | nothing in the app. Install only what you trust |
+| Malware in a machine attacks your router or other devices at home | medium | the firewall, once you turn it on |
+| Malware in a machine uses the internet, for example to send away what is in the machine | medium | **No network** in the firewall. Otherwise nothing: install only what you trust |
 | A program escapes the sandbox and reaches the other machines and the app's settings | medium | see the design below. Keep secrets out of the machines |
 | Files in Downloads you did not make | low | none: Android lets every app create files there |
 | Lost machines after uninstalling or a full phone | medium | your own backups |
@@ -216,7 +239,7 @@ A machine can also be started **with its own kernel**. It then has raw packets, 
 | Off | blocked | blocked | blocked | blocked |
 | On | possible | possible | possible | blocked |
 
-**What the switches cannot do.** Android has no permission for motion sensors or for recording the machines' own network traffic. Those two switches stop ordinary programs, not one that has escaped the sandbox. The app has had no independent security review.
+**What the switches cannot do.** Android has no permission for motion sensors or for recording the machines' own network traffic. Those two switches, and the firewall, stop ordinary programs, not one that has escaped the sandbox. The app has had no independent security review.
 
 ## System design
 A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details and the reasons.
@@ -231,11 +254,13 @@ A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details 
 ## What was tested
 | Android | On | Result |
 |---|---|---|
-| 13 | a real phone (Realme 8) | desktop, phone layout, terminal, tools, camera, sound, code: work |
+| 13 | a real phone (Realme 8), with version 1.4 | desktop, phone layout, terminal, tools, camera, sound, code: work |
 | 14, 15, 17 | PC emulator | app, Ubuntu's terminal and Volt start |
-| 16 | PC emulator | nearly everything |
+| 16 | PC emulator, with version 1.6 | firewall, new look, Ubuntu's desktop with Firefox, Kali's phone layout, Volt, code: work |
 | Next version, beta 2, 16 KB memory pages | PC emulator | app and Volt start. Ubuntu's PC programs do not run there, because they are made for 4 KB pages. The phone version's are made for up to 64 KB, but no such phone was tried |
 | 11, 12 | | not tested |
+
+Version 1.6 with its firewall and faster phone layout has **not run on a real phone yet**. Also never tried: the firewall together with another VPN, rooted phones and tablets.
 
 **Not tested:** tablets, rooted phones, real USB Wi-Fi adapters, Ubuntu 18.04 and 20.04, openSUSE, Void and newer Fedora. New in this version and not tried yet: tools that arrived completely are installed although the network blocks others of the same group.
 

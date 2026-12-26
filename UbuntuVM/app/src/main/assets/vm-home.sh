@@ -1,75 +1,73 @@
 #!/usr/bin/python3
 # The phone interface: a touch home screen for the machine's tools and apps. Managed by the KernelNest app, which rewrites this file.
-import ctypes, datetime, os, re, shlex, shutil, signal, socket, subprocess, sys, threading
+import ctypes, datetime, os, re, shlex, shutil, signal, socket, subprocess, sys, threading, time
 import gi
 for name, version in (("Gdk", "3.0"), ("Gtk", "3.0"), ("Wnck", "3.0")): gi.require_version(name, version)   # some tools bring newer ones along
-from gi.repository import Gdk, Gio, GLib, Gtk, Pango, Wnck
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, Wnck
 
-FIFO = "/run/user/0/vm-home.fifo"
+FIFO, FRONT = "/run/user/0/vm-home.fifo", "/run/user/0/vm-home.front"
 RULE = "Use this only on systems you own or have permission to test."
-PANEL, LINE, TEXT, DIM = "#080d0f", "#2e4249", "#f2f8f9", "#b3c3c8"
-BLUE, GREEN, RED, PURPLE, TEAL, AMBER = "#4c8dff", "#2cf6b3", "#ff5d73", "#c792ea", "#35c6ff", "#ffb454"
+MAIN, PANEL, LINE, TEXT, DIM, INK, RAISED, WARN, BAD = "#4fd1a5", "#15181b", "#2b3036", "#eceff1", "#9da7b0", "#0b0d0f", "#1f2327", "#e5b567", "#ef7683"
 
 def system():
     with open("/etc/os-release") as f: return dict(l.rstrip().replace('"', "").split("=", 1) for l in f if "=" in l)
 OS = system()
 KALI = OS.get("ID") == "kali"
-MAIN = {"kali": BLUE, "ubuntu": "#ff7a45", "debian": "#ff4f8b"}.get(OS.get("ID"), GREEN)
 
 SCALE = 1.0
-try:   # the look chosen in the app: accent panel line text dim percent
+try:   # the look chosen in the app: accent panel line text dim percent name ink raised
     with open("/usr/local/share/virtual-machine/look") as f: look = f.read().split()
     SCALE = int(look[5]) / 100
-    if look[6] != "neon": MAIN, PANEL, LINE, TEXT, DIM = look[:5]
+    (MAIN, PANEL, LINE, TEXT, DIM), (INK, RAISED) = look[:5], look[7:9]
 except (OSError, ValueError, IndexError): pass
 
-def mix(colour, part): return "#" + "".join("%02x" % round(int(colour[i:i + 2], 16) * part) for i in (1, 3, 5))
+def mix(colour, part):
+    """A part of the colour over the surface of a panel."""
+    return "#" + "".join("%02x" % round(int(colour[i:i + 2], 16) * part + int(PANEL[i:i + 2], 16) * (1 - part)) for i in (1, 3, 5))
 
-def frame(where, fill, line, cut=9):
-    """A panel with two cut corners, like the app's own. Drawn as thin gradients because GTK has no such border."""
-    corner = "linear-gradient(%%ddeg, #000 %dpx, %s %dpx, %s %dpx, %s %dpx)" % (cut, line, cut, line, cut + 1, "transparent", cut + 1)
-    edge = "linear-gradient(%s, %s)" % (line, line)
-    return where + """ { border: 0; border-radius: 0; box-shadow: none; background-color: %s; background-image: %s, %s, %s, %s, %s, %s;
-      background-size: 100%% 100%%, 100%% 100%%, 100%% 1px, 100%% 1px, 1px 100%%, 1px 100%%; background-position: 0 0, 0 0, 0 0, 0 100%%, 0 0, 100%% 0; background-repeat: no-repeat; }
-""" % (fill, corner % 135, corner % 315, edge, edge, edge, edge)
+def frame(where, fill, line, radius=14): return where + " { border: 1px solid %s; border-radius: %dpx; box-shadow: none; background: %s; }\n" % (line, radius, fill)
 
 CSS = """
-* { font-family: "JetBrains Mono", monospace; }
-window.home, window.home box, window.home viewport, window.home stack, window.home flowbox { background: #000; color: TEXT; }
+* { font-family: Roboto, "Noto Sans", sans-serif; }
+window.home, window.home box, window.home viewport, window.home stack, window.home flowbox, window.home overlay, window.home scrolledwindow { background: INK; color: TEXT; }
 window.home label, window.home label:backdrop { font-size: 21px; color: TEXT; }
+window.home box.page { padding: 22px; }
+
 window.home undershoot, window.home overshoot { background: none; }
-window.home .clock, window.home .clock:backdrop { font-size: 64px; font-weight: 800; letter-spacing: -3px; }
-window.home .title, window.home .title:backdrop { font-size: 28px; font-weight: 800; }
-window.home .name, window.home .name:backdrop { font-size: 23px; font-weight: 700; }
-window.home .head, window.home .head:backdrop { font-size: 19px; font-weight: 700; color: MAIN; }
-window.home .dim, window.home .dim:backdrop { font-size: 19px; color: DIM; }
-window.home .warn, window.home .warn:backdrop { font-size: 19px; color: #ffb454; }
-window.home .value, window.home .value:backdrop { font-size: 23px; font-weight: 700; color: MAIN; }
+window.home .clock, window.home .clock:backdrop { font-size: 56px; font-weight: 500; }
+window.home .title, window.home .title:backdrop { font-size: 28px; font-weight: 600; }
+window.home .name, window.home .name:backdrop { font-size: 21px; font-weight: 600; }
+window.home .head, window.home .head:backdrop { font-size: 18px; font-weight: 600; color: DIM; }
+window.home .state, window.home .state:backdrop { font-size: 18px; font-weight: 600; color: MAIN; }
+window.home .dim, window.home .dim:backdrop { font-size: 18px; color: DIM; }
+window.home .warn, window.home .warn:backdrop { font-size: 19px; color: WARN; }
+window.home .value, window.home .value:backdrop { font-size: 22px; font-weight: 600; color: TEXT; }
 window.home button { color: TEXT; text-shadow: none; padding: 12px; min-height: 0; }
 window.home button box, window.home .strip box { background: transparent; }
 window.home button.app { background: transparent; padding: 10px 2px; border: 0; box-shadow: none; }
+window.home button.back label { font-size: 28px; }
 window.home button.app label { font-size: 16px; }
-window.home button.app:active { background: #14201f; }
+window.home button.app:active { background: RAISED; border-radius: 14px; }
 window.home button.tab { padding: 10px 14px; }
 window.home button.go { padding: 15px; }
-window.home button.go label { color: #000; font-weight: 700; }
+window.home button.go label { color: #0b0d0f; font-weight: 600; }
 window.home button.go:disabled label { color: DIM; }
 window.home button.tab:checked label { color: MAIN; font-weight: 700; }
-window.home entry, window.home combobox button { background: PANEL; color: TEXT; border: 1px solid LINE; border-radius: 0; font-size: 21px; min-height: 46px; padding: 0 14px; box-shadow: none; caret-color: MAIN; }
+window.home entry, window.home combobox button { background: PANEL; color: TEXT; border: 1px solid LINE; border-radius: 14px; font-size: 21px; min-height: 48px; padding: 0 14px; box-shadow: none; caret-color: MAIN; }
 window.home entry:focus { border-color: MAIN; }
-window.home entry.command { font-size: 19px; color: MAIN; }
-window.home progressbar trough { min-height: 6px; background: LINE; border: 0; border-radius: 0; } window.home progressbar progress { min-height: 6px; background: MAIN; border: 0; border-radius: 0; margin: 0; }
-window.home .bad, window.home .bad:backdrop { font-size: 19px; color: #ff5d73; }
+window.home entry.command { font-family: "JetBrains Mono", monospace; font-size: 18px; }
+window.home progressbar trough { min-height: 6px; background: LINE; border: 0; border-radius: 3px; } window.home progressbar progress { min-height: 6px; background: MAIN; border: 0; border-radius: 3px; margin: 0; }
+window.home .bad, window.home .bad:backdrop { font-size: 19px; color: BAD; }
 window.home .chips, window.home .chips flowboxchild { margin: 0; padding: 0; } window.home button.back { min-width: 60px; min-height: 40px; } window.home button.chip { padding: 12px 10px; } window.home button.chip label { font-size: 19px; }
 menu { background: PANEL; border: 1px solid LINE; } menuitem { padding: 12px; } menuitem label { font-size: 20px; } menuitem:hover { background: SEL; }
-""".replace("TEXT", TEXT).replace("DIM", DIM).replace("PANEL", PANEL).replace("LINE", LINE).replace("MAIN", MAIN).replace("SEL", mix(MAIN, .3))
-CSS += frame("window.home button:not(.app)", PANEL, LINE) + frame("window.home button:not(.app):active", "#122023", MAIN) + frame("window.home button.tab:checked", mix(MAIN, .16), MAIN)
-CSS += frame("window.home button.go", MAIN, MAIN) + frame("window.home button.go:active", mix(MAIN, .7), MAIN) + frame("window.home button.go:disabled", PANEL, LINE) + frame("window.home .strip", PANEL, LINE, 12)
-for n, c in enumerate((BLUE, GREEN, RED, PURPLE, TEAL, AMBER)):
-    CSS += frame("window.home .badge%d" % n, mix(c, .16), c, 5) + "window.home .badge%d, window.home .badge%d:backdrop { color: %s; font-size: 22px; font-weight: 800; min-width: 48px; min-height: 48px; }\n" % (n, n, c)
+""".replace("TEXT", TEXT).replace("DIM", DIM).replace("PANEL", PANEL).replace("LINE", LINE).replace("MAIN", MAIN).replace("SEL", mix(MAIN, .3)).replace("RAISED", RAISED).replace("INK", INK).replace("WARN", WARN).replace("BAD", BAD)
+CSS += frame("window.home button:not(.app)", PANEL, PANEL) + frame("window.home button:not(.app):active", RAISED, RAISED) + frame("window.home button.tab", RAISED, RAISED) + frame("window.home button.tab:active", LINE, LINE)
+CSS += frame("window.home button.tab:checked", mix(MAIN, .14), MAIN) + frame("window.home button.go", MAIN, MAIN) + frame("window.home button.go:active", mix(MAIN, .7), mix(MAIN, .7)) + frame("window.home button.go:disabled", PANEL, LINE)
+CSS += frame("window.home .strip", PANEL, PANEL, 16) + frame("window.home .badge", RAISED, RAISED, 12)
+CSS += "window.home .badge, window.home .badge:backdrop { color: %s; font-size: 21px; font-weight: 600; min-width: 46px; min-height: 46px; }\n" % MAIN
 
-def tool(name, program, package, detail, note="", fields=(), modes=(), window=False, colour=MAIN):
-    return dict(name=name, program=program, package=package, detail=detail, note=note, fields=fields, modes=modes, window=window, colour=colour)
+def tool(name, program, package, detail, note="", fields=(), modes=(), window=False):
+    return dict(name=name, program=program, package=package, detail=detail, note=note, fields=fields, modes=modes, window=window)
 URL, HOST, FILE = ("url", "Web address", "http://192.168.1.10"), ("host", "Name or address", "192.168.1.10"), ("file", "File", "/sdcard/Download/file")
 # modes: (label, command). {field} is replaced by what was typed, quoted.
 KALI_TOOLS = [
@@ -83,28 +81,28 @@ KALI_TOOLS = [
   tool("theHarvester", "theHarvester", "theharvester", "Public names and addresses of an organisation", "", [("host", "Domain", "example.com")], [("Search public sources", "theHarvester -d {host} -b crtsh,duckduckgo")]),
  ]),
  ("Websites", [
-  tool("Burp Suite", "burpsuite", "burpsuite", "Inspects and changes web traffic", "Big and slow to start on a phone; give the machine at least 2 GB RAM.", window=True, colour=AMBER, modes=[("Open", "burpsuite")]),
-  tool("sqlmap", "sqlmap", "sqlmap", "Tests a page for database injection", "", [("url", "Page with a parameter", "http://192.168.1.10/item?id=1")], [("Test the page", "sqlmap -u {url}"), ("Ask me step by step", "sqlmap --wizard")], colour=AMBER),
-  tool("Nikto", "nikto", "nikto", "Checks a web server for known problems", "", [URL], [("Check", "nikto -h {url}")], colour=AMBER),
-  tool("Gobuster", "gobuster", "gobuster dirb", "Looks for hidden pages", "", [URL, ("list", "Word list", "/usr/share/dirb/wordlists/common.txt")], [("Pages and folders", "gobuster dir -u {url} -w {list}")], colour=AMBER),
+  tool("Burp Suite", "burpsuite", "burpsuite", "Inspects and changes web traffic", "Big and slow to start on a phone; give the machine at least 2 GB RAM.", window=True, modes=[("Open", "burpsuite")]),
+  tool("sqlmap", "sqlmap", "sqlmap", "Tests a page for database injection", "", [("url", "Page with a parameter", "http://192.168.1.10/item?id=1")], [("Test the page", "sqlmap -u {url}"), ("Ask me step by step", "sqlmap --wizard")]),
+  tool("Nikto", "nikto", "nikto", "Checks a web server for known problems", "", [URL], [("Check", "nikto -h {url}")]),
+  tool("Gobuster", "gobuster", "gobuster dirb", "Looks for hidden pages", "", [URL, ("list", "Word list", "/usr/share/dirb/wordlists/common.txt")], [("Pages and folders", "gobuster dir -u {url} -w {list}")]),
  ]),
  ("Passwords", [
-  tool("John the Ripper", "john", "john", "Tests how strong saved passwords are", "", [("file", "File with password hashes", "/sdcard/Download/hashes.txt")], [("Automatic", "john {file}"), ("Show what was found", "john --show {file}")], colour=RED),
-  tool("Hydra", "hydra", "hydra", "Tests logins of network services", "", modes=[("Open a terminal with its help", "hydra -h")], colour=RED),
-  tool("hashID", "hashid", "hashid", "Tells what kind of hash something is", "", [("hash", "Hash", "5f4dcc3b5aa765d61d8327deb882cf99")], [("Identify", "hashid {hash}")], colour=RED),
+  tool("John the Ripper", "john", "john", "Tests how strong saved passwords are", "", [("file", "File with password hashes", "/sdcard/Download/hashes.txt")], [("Automatic", "john {file}"), ("Show what was found", "john --show {file}")]),
+  tool("Hydra", "hydra", "hydra", "Tests logins of network services", "", modes=[("Open a terminal with its help", "hydra -h")]),
+  tool("hashID", "hashid", "hashid", "Tells what kind of hash something is", "", [("hash", "Hash", "5f4dcc3b5aa765d61d8327deb882cf99")], [("Identify", "hashid {hash}")]),
  ]),
  ("Networks", [
-  tool("Wireshark", "wireshark", "wireshark", "Reads recorded network traffic", "Opens saved recordings. Live capture needs a rooted phone.", window=True, colour=TEAL, modes=[("Open", "wireshark")]),
-  tool("NetExec", "nxc", "netexec", "Checks Windows networks", "", modes=[("Open a terminal with its help", "nxc -h")], colour=TEAL),
-  tool("Aircrack-ng", "aircrack-ng", "aircrack-ng", "Tests Wi-Fi passwords from a recording", "Recording Wi-Fi needs a rooted phone and a special adapter.", [("file", "Recording (.cap)", "/sdcard/Download/wifi.cap"), ("list", "Word list", "/sdcard/Download/words.txt")], [("Test", "aircrack-ng -w {list} {file}")], colour=TEAL),
-  tool("Responder", "responder", "responder", "Answers network name requests", "Does not work without a rooted phone: it needs protected ports.", modes=[("Open a terminal with its help", "responder -h")], colour=TEAL),
-  tool("Netcat", "nc", "netcat-traditional", "Opens a plain connection", "", [HOST, ("port", "Port", "80")], [("Connect", "nc -v {host} {port}"), ("Wait for a connection", "nc -v -l -p {port}")], colour=TEAL),
+  tool("Wireshark", "wireshark", "wireshark", "Reads recorded network traffic", "Opens saved recordings. Live capture needs a rooted phone.", window=True, modes=[("Open", "wireshark")]),
+  tool("NetExec", "nxc", "netexec", "Checks Windows networks", "", modes=[("Open a terminal with its help", "nxc -h")]),
+  tool("Aircrack-ng", "aircrack-ng", "aircrack-ng", "Tests Wi-Fi passwords from a recording", "Recording Wi-Fi needs a rooted phone and a special adapter.", [("file", "Recording (.cap)", "/sdcard/Download/wifi.cap"), ("list", "Word list", "/sdcard/Download/words.txt")], [("Test", "aircrack-ng -w {list} {file}")]),
+  tool("Responder", "responder", "responder", "Answers network name requests", "Does not work without a rooted phone: it needs protected ports.", modes=[("Open a terminal with its help", "responder -h")]),
+  tool("Netcat", "nc", "netcat-traditional", "Opens a plain connection", "", [HOST, ("port", "Port", "80")], [("Connect", "nc -v {host} {port}"), ("Wait for a connection", "nc -v -l -p {port}")]),
  ]),
  ("Weaknesses and files", [
-  tool("Metasploit", "msfconsole", "metasploit-framework", "The best-known testing framework", "The first start takes a minute or more.", modes=[("Open", "msfconsole -q"), ("Set up its database", "msfdb init"), ("Is the database running?", "msfdb status")], colour=PURPLE),
-  tool("Exploit database", "searchsploit", "exploitdb", "Searches known weaknesses offline", "", [("word", "Program and version", "apache 2.4")], [("Search", "searchsploit {word}")], colour=PURPLE),
-  tool("ExifTool", "exiftool", "libimage-exiftool-perl", "Shows hidden details in photos and files", "", [FILE], [("Show details", "exiftool {file}"), ("Remove them, for example before sharing a photo", "exiftool -all= {file}")], colour=PURPLE),
-  tool("Binwalk", "binwalk", "binwalk", "Finds what is packed inside a file", "", [FILE], [("Look inside", "binwalk {file}")], colour=PURPLE),
+  tool("Metasploit", "msfconsole", "metasploit-framework", "The best-known testing framework", "The first start takes a minute or more.", modes=[("Open", "msfconsole -q"), ("Set up its database", "msfdb init"), ("Is the database running?", "msfdb status")]),
+  tool("Exploit database", "searchsploit", "exploitdb", "Searches known weaknesses offline", "", [("word", "Program and version", "apache 2.4")], [("Search", "searchsploit {word}")]),
+  tool("ExifTool", "exiftool", "libimage-exiftool-perl", "Shows hidden details in photos and files", "", [FILE], [("Show details", "exiftool {file}"), ("Remove them, for example before sharing a photo", "exiftool -all= {file}")]),
+  tool("Binwalk", "binwalk", "binwalk", "Finds what is packed inside a file", "", [FILE], [("Look inside", "binwalk {file}")]),
  ]),
 ]
 
@@ -144,17 +142,16 @@ MORE_TOOLS = [
 
 OTHER_TOOLS = [
  ("Build things", [
-  tool("Python", "python3", "python3", "Programs and quick calculations", modes=[("Open", "python3")], colour=BLUE),
-  tool("C and C++", "gcc", "build-essential gdb", "Compiler, make and a debugger", fields=[("file", "Program file (.c)", "/sdcard/Download/hello.c")], modes=[("Compile and run", "gcc -Wall -o /tmp/program {file} && /tmp/program")], colour=BLUE),
-  tool("Git", "git", "git", "Copies and tracks source code", fields=[("url", "Address of the project", "https://github.com/torvalds/linux")], modes=[("Copy it here", "git clone --depth 1 {url}")], colour=BLUE),
-  tool("Node.js", "node", "nodejs npm", "JavaScript outside the browser", modes=[("Open", "node")], colour=BLUE),
+  tool("Python", "python3", "python3", "Programs and quick calculations", modes=[("Open", "python3")]),
+  tool("C and C++", "gcc", "build-essential gdb", "Compiler, make and a debugger", fields=[("file", "Program file (.c)", "/sdcard/Download/hello.c")], modes=[("Compile and run", "gcc -Wall -o /tmp/program {file} && /tmp/program")]),
+  tool("Git", "git", "git", "Copies and tracks source code", fields=[("url", "Address of the project", "https://github.com/torvalds/linux")], modes=[("Copy it here", "git clone --depth 1 {url}")]),
+  tool("Node.js", "node", "nodejs npm", "JavaScript outside the browser", modes=[("Open", "node")]),
  ]),
  ("Network", [t for g, l in KALI_TOOLS for t in l if t["name"] in ("Nmap", "DNS lookup", "Whois", "Netcat")]),
  ("Files", [t for g, l in KALI_TOOLS for t in l if t["name"] in ("ExifTool", "Binwalk")]),
 ]
 TOOLS = KALI_TOOLS if KALI else OTHER_TOOLS
 PAGES = {t["package"].split()[0]: t for t in [t for _, l in KALI_TOOLS + OTHER_TOOLS for t in l] + MORE_TOOLS}
-BADGES = dict(info=0, vuln=3, web=5, db=5, **{"pass": 2}, wifi=4, bt=4, sniff=4, exploit=2, post=3, win=0, re=1, android=1, forensics=3, crypto=1, hw=5, sdr=4, rfid=4, voip=4, social=2, cloud=0, report=1, protect=1, ai=3, labs=5, base=0, more=1)
 SETS = (("top10", "Top 10", "The ten best-known ones", "kali-tools-top10"), ("default", "Kali's standard tools", "What a new Kali PC comes with", "kali-linux-default"),
         ("large", "Kali's large set", "Many more, for every kind of work", "kali-linux-large"), ("everything", "Everything", "This takes hours", "kali-linux-everything"))
 
@@ -204,15 +201,16 @@ def box(vertical=True, spacing=10, *children):
     return b
 
 class Page(Gtk.ScrolledWindow):
-    """A page that glides instead of jumping: the app sends finger movement as wheel steps."""
+    """A page that follows the finger (follow), and glides instead of jumping with a mouse wheel."""
     def __init__(self):
         super().__init__(hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.goal = None
         self.body = box(True, 12)
-        self.body.set_property("margin", 22)
+        self.body.get_style_context().add_class("page")
         self.add(self.body)
         self.get_child().set_focus_vadjustment(Gtk.Adjustment())   # otherwise it jumps to whatever has the focus
         self.connect("scroll-event", self.wheel)
+        for s in ("value-changed", "changed"): self.get_vadjustment().connect(s, lambda *_: hasattr(self.get_toplevel(), "remark") and self.get_toplevel().remark())
     def wheel(self, _, e):
         way = {Gdk.ScrollDirection.UP: -1, Gdk.ScrollDirection.DOWN: 1}.get(e.direction)
         if way is None: return False
@@ -221,7 +219,11 @@ class Page(Gtk.ScrolledWindow):
         self.goal = max(0, min(a.get_upper() - a.get_page_size(), (self.goal if moving else a.get_value()) + way * 45))
         if not moving: self.add_tick_callback(self.glide)
         return True
+    def follow(self, pixels):
+        """The finger moved: the page moves with it, by the same distance."""
+        self.goal = None; a = self.get_vadjustment(); a.set_value(max(0, min(a.get_upper() - a.get_page_size(), a.get_value() - pixels)))
     def glide(self, *_):
+        if self.goal is None: return False
         a = self.get_vadjustment(); left = self.goal - a.get_value()
         if abs(left) < 1: a.set_value(self.goal); self.goal = None; return False
         a.set_value(a.get_value() + left * 0.35)
@@ -334,7 +336,7 @@ def bytes_(n): return "%.1f GB" % (n / 1e9) if n >= 999.5e6 else "%d MB" % round
 class Rows(Gtk.Box):
     """A long list. Drawing hundreds of rows would take seconds, so each is made shortly before it scrolls into view."""
     def __init__(self, page, make):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.page, self.make, self.rest, self.busy = page, make, [], False
         for s in ("value-changed", "changed"): page.get_vadjustment().connect(s, self.more)
     def fill(self, items, none=""):
@@ -357,28 +359,65 @@ class Home(Gtk.Window):
         self.connect("delete-event", lambda *_: True)
         self.screen_ = Wnck.Screen.get_default()
         self.screen_.connect("window-opened", self.opened)
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.NONE)   # two pages through each other are hard to read, and slow to draw
+        self.asked = 0
+        self.moved, self.drawing, self.followed, self.marked = 0, False, 0, None; self.mark = Gtk.Image(halign=Gtk.Align.START, valign=Gtk.Align.END); self.stack.connect("notify::transition-running", self.remark)
         self.pages = []   # what lies on top of the start page; Back takes one away
         self.shop = Shop(self.changed)
         self.bar = button(self.bar_content(), self.downloads); self.bar.set_no_show_all(True); self.bar.set_property("margin", 8)
-        whole = box(True, 0); whole.pack_start(self.stack, True, True, 0); whole.pack_end(self.bar, False, False, 0); self.add(whole)
+        whole = box(True, 0); whole.pack_start(self.stack, True, True, 0); whole.pack_end(self.bar, False, False, 0); over = Gtk.Overlay(); over.add(whole); over.add_overlay(self.mark); over.set_overlay_pass_through(self.mark, True); self.add(over)
         self.front(); self.maximize(); self.show_all(); self.set_focus(None)
         self.showing("tools")
         os.path.exists(FIFO) and os.unlink(FIFO)
         os.mkfifo(FIFO, 0o600)
         self.pipe = os.open(FIFO, os.O_RDWR | os.O_NONBLOCK)
         GLib.io_add_watch(self.pipe, GLib.IO_IN, self.told)
+        self.screen_.connect("active-window-changed", self.in_front); self.in_front()
+        self.get_frame_clock().connect("after-paint", lambda _: self.drawing and self.drawn())
         GLib.timeout_add_seconds(5, self.tick)
         Gio.AppInfoMonitor.get().connect("changed", lambda _: self.fill_apps())
 
     # ---- What the app's own buttons ask for ----
     def told(self, *_):
-        for word in os.read(self.pipe, 4096).decode(errors="ignore").split():
+        moved = 0
+        for word in os.read(self.pipe, 65536).decode(errors="ignore").split():
+            if word.startswith("scroll:"):
+                try: moved += int(word[7:])
+                except ValueError: pass
             if word == "home": self.go_home()
             elif word == "windows": self.windows()
             elif word == "close": self.close_front()
             elif word == "back": self.step_back()
+        self.moved += moved
+        if self.moved and not self.drawing: self.move()
         return True
+    def move(self):
+        moved, self.moved, self.drawing = self.moved, 0, True
+        self.followed = (self.followed + moved) & 0xffffff
+        self.stack.get_visible_child().follow(moved / 10 / self.get_scale_factor()); self.remark()
+        GLib.timeout_add(100, self.drawn, self.followed)   # should nothing be drawn, because the window is covered
+    def drawn(self, *way):
+        """Goes on only when the screen has finished this picture. Otherwise more and more of them would wait there, and the page would lag behind the finger."""
+        if self.drawing and way in ((), (self.followed,)):
+            self.get_display().sync(); self.drawing = False
+            if self.moved: self.move()
+        return False
+    def remark(self, *_):
+        """The app moves the picture itself, at once, and needs to know how much of the finger's way each new picture already shows. Four squares
+        in the lower left corner say so: a sign that they are there, the way followed, the room above and below, and the page's height. The app hides them."""
+        page = self.stack.get_visible_child()
+        if not page: return False
+        k = self.get_scale_factor(); a = page.get_vadjustment(); room = lambda v: max(0, min(4095, int(v * k)))
+        now = (0x4b4e31, self.followed, room(a.get_value()) << 12 | room(a.get_upper() - a.get_page_size() - a.get_value()), 0 if self.stack.get_transition_running() else page.get_allocated_height() * k)
+        if now != self.marked:
+            self.marked = now; row = b"".join(v.to_bytes(3, "big") * 4 for v in now)
+            self.mark.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(row * 4), GdkPixbuf.Colorspace.RGB, False, 8, 16, 4, 48))
+        return False
+    def in_front(self, *_):
+        """Tells the app whether this window is in front: then it sends how far the finger moved instead of wheel steps."""
+        w = self.screen_.get_active_window()
+        if w is None or w.get_pid() == os.getpid(): open(FRONT, "w").close()
+        elif os.path.exists(FRONT): os.unlink(FRONT)
 
     def opened(self, _, w):
         if self.other(w): w.maximize()
@@ -415,7 +454,7 @@ class Home(Gtk.Window):
         page.show_all(); self.stack.add(page); self.pages.append(page); self.stack.set_visible_child(page); self.set_focus(None); self.changed()
     def drop(self):
         page = self.pages.pop(); page.live = []
-        GLib.timeout_add(200, lambda: page.destroy() and False)   # it is still fading out
+        GLib.idle_add(lambda: page.destroy() and False)   # once the one below shows
     def header(self, title):
         l = label(title, "title", wrap=False); l.set_ellipsize(Pango.EllipsizeMode.END); h = box(False, 14, button("\u2190", self.back, "back")); h.pack_start(l, True, True, 0); return h
 
@@ -443,16 +482,16 @@ class Home(Gtk.Window):
         strip = box(False, 0); strip.get_style_context().add_class("strip"); strip.set_homogeneous(True)
         for key in ("processor", "memory", "address"):
             v = self.facts[key] = label("", "value", wrap=False); v.set_ellipsize(Pango.EllipsizeMode.END)
-            c = box(True, 2, v, label(key, "dim", wrap=False)); c.set_property("margin", 12); strip.pack_start(c, True, True, 0)
+            c = box(True, 2, v, label(key.capitalize(), "dim", wrap=False)); c.set_property("margin", 12); strip.pack_start(c, True, True, 0)
         self.search = field(Gtk.Entry(placeholder_text="Search, or type a command")); self.search.connect("changed", lambda _: self.filter()); self.search.connect("activate", self.entered)
         self.tabs = {}
         for key, text in (("tools", "Tools"), ("apps", "Apps")):
             t = Gtk.ToggleButton(label=text); t.get_style_context().add_class("tab"); t.connect("clicked", lambda _, k=key: self.showing(k)); self.tabs[key] = t
         quick = box(False, 10, button("Terminal", lambda: terminal("", "Terminal"), "tab"), button("Files", lambda: start("thunar", "/sdcard" if os.path.isdir("/sdcard") else "/root"), "tab"),
-                    button("Update", lambda: terminal("vm-setup", "Update"), "tab"))
-        self.tools_, self.apps_ = box(True, 10), Gtk.FlowBox(max_children_per_line=4, min_children_per_line=4, homogeneous=True, selection_mode=Gtk.SelectionMode.NONE, row_spacing=6)
+                    button("Update", lambda: terminal("vm-setup", "Update"), "tab")); quick.set_homogeneous(True); both = box(False, 10, *self.tabs.values()); both.set_homogeneous(True); [b.set_child_packing(c, True, True, 0, Gtk.PackType.START) for b in (quick, both) for c in b.get_children()]
+        self.tools_, self.apps_ = box(True, 8), Gtk.FlowBox(max_children_per_line=4, min_children_per_line=4, homogeneous=True, selection_mode=Gtk.SelectionMode.NONE, row_spacing=6)
         self.found = Rows(p, lambda t: self.row(t, p)); self.found.set_no_show_all(True); self.wait = 0
-        for c in (self.clock, self.date, strip, self.search, quick, box(False, 10, *self.tabs.values()), self.tools_, self.found, self.apps_): p.body.pack_start(c, False, False, 0)
+        for c in (self.clock, self.date, strip, self.search, quick, both, self.tools_, self.found, self.apps_): p.body.pack_start(c, False, False, 0)
         self.fill_tools(); self.fill_apps(); self.tick()
         self.stack.add_named(p, "front")
 
@@ -469,33 +508,40 @@ class Home(Gtk.Window):
             used = m["MemTotal"] - m["MemAvailable"]; self.facts["memory"].set_text("%d MB" % used if used < 1000 else "%.1f GB" % (used / 1024))
         except (OSError, ValueError, IndexError, KeyError): pass
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:   # nothing is sent; it only shows which address would be used
-            try: s.connect(("192.0.2.1", 9)); self.facts["address"].set_text(s.getsockname()[0])
-            except OSError: self.facts["address"].set_text("offline")
+            try: s.connect(("192.0.2.1", 9)); a = s.getsockname()[0]
+            except OSError: a = "offline"
+            if a != "198.18.0.1": self.facts["address"].set_text(a); self.asked = 0
+            elif time.monotonic() - self.asked > 60: self.asked = time.monotonic(); threading.Thread(target=self.outside, daemon=True).start()   # a program takes long enough to be felt while scrolling
         return True
+    def outside(self):
+        """The phone's address in its network. Under the firewall, programs only see the address of the tunnel it uses."""
+        try: cards = subprocess.run(["ip", "-4", "-o", "addr"], capture_output=True, text=True, timeout=5).stdout
+        except (OSError, subprocess.SubprocessError): cards = ""
+        found = [m[1] for m in re.finditer(r"inet ([\d.]+)", cards) if not m[1].startswith(("127.", "198.18."))]
+        GLib.idle_add(self.facts["address"].set_text, found[0] if found else "firewall")
 
     def fill_tools(self):
         for c in self.tools_.get_children(): c.destroy()
         self.cards = []; self.front_.live = []
-        every = label("", "dim"); self.every = self.card("*", 1 if KALI else 0, "All tools", every, self.catalogue)
+        every = label("", "dim"); self.every = self.card("\u2630", "All tools", every, self.catalogue)
         self.front_.live.append(lambda: every.set_text(self.counts(self.shop.tools.values()) if self.shop.tools else "Making the list..."))
         self.tools_.pack_start(self.every, False, False, 4)
         for group, tools in TOOLS:
-            h = label(group.upper(), "head"); h.set_margin_top(14); self.tools_.pack_start(h, False, False, 2); cards = []
+            h = label(group, "head"); h.set_margin_top(14); self.tools_.pack_start(h, False, False, 2); cards = []
             for t in tools:
-                n = (BLUE, GREEN, RED, PURPLE, TEAL, AMBER).index(t["colour"] if t["colour"] in (BLUE, GREEN, RED, PURPLE, TEAL, AMBER) else AMBER)
-                b = self.card(t["name"][0].upper() + "_", n, t["name"], label(t["detail"], "dim"), lambda t=t: self.tool(t), self.state(t["package"], self.front_, "Get", t["program"]))
+                b = self.card(t["name"][0].upper(), t["name"], label(t["detail"], "dim"), lambda t=t: self.tool(t), self.state(t["package"], self.front_, "Get", t["program"]))
                 self.tools_.pack_start(b, False, False, 0); cards.append((b, (t["name"] + " " + t["detail"] + " " + t["program"]).lower()))
             self.cards.append((h, cards))
         self.tools_.show_all(); self.changed()
 
-    def card(self, letters, colour, name, detail, action, state=None):
-        badge = Gtk.Label(label=letters, valign=Gtk.Align.CENTER); badge.get_style_context().add_class("badge%d" % colour)
+    def card(self, letters, name, detail, action, state=None):
+        badge = Gtk.Label(label=letters, valign=Gtk.Align.CENTER); badge.get_style_context().add_class("badge")
         row = box(False, 14, badge); row.pack_start(box(True, 2, label(name, "name"), detail), True, True, 0)
         if state: row.pack_end(state, False, False, 4)
         return button(row, action)
     def state(self, packages, page, otherwise, program=None):
         """The word at the end of a row. It follows what is installed, and how far an installation is."""
-        l = Gtk.Label(valign=Gtk.Align.CENTER); l.get_style_context().add_class("head")
+        l = Gtk.Label(valign=Gtk.Align.CENTER); l.get_style_context().add_class("state")
         def show():
             j = self.shop.job("get", *packages.split()); has = self.shop.has(packages, program)
             l.set_text("%d%%" % j["percent"] if j and j["state"] == "runs" else "next" if j and j["state"] == "waits" else "" if has and otherwise == "Get" else "\u2713" if has else otherwise)
@@ -504,7 +550,7 @@ class Home(Gtk.Window):
         return l
     def row(self, t, page):
         guide = PAGES.get(t["name"]); name = (guide or t)["name"]
-        return self.card(name[0].upper() + "_", BADGES.get(t["groups"][0], 0), name, label((guide or t)["detail"], "dim"), lambda: self.tool(guide or self.page_of(t)), self.state(t["name"], page, bytes_(t["size"]) + "+" if t["here"] else "not here"))   # and what it needs
+        return self.card(name[0].upper(), name, label((guide or t)["detail"], "dim"), lambda: self.tool(guide or self.page_of(t)), self.state(t["name"], page, bytes_(t["size"]) + "+" if t["here"] else "not here"))   # and what it needs
     def counts(self, tools):
         n = len(tools); mine = sum(self.shop.has(t["name"]) for t in tools) if self.shop.mine is not None else 0
         return "%d %s" % (n, "tool" if n == 1 else "tools") + (", %d installed" % mine if mine else "")
@@ -562,8 +608,8 @@ class Home(Gtk.Window):
         add(self.header("All tools"), line, groups, rows)
         def group(key, title):
             n = label("", "dim"); p.live.append(lambda: n.set_text(self.counts(self.shop.in_group(key))))
-            return self.card(title[0] + "_", BADGES.get(key, 0), title, n, lambda: self.group(key))
-        if KALI: groups.pack_start(self.card("+", 1, "Many at once", label("Kali's own sets of tools", "dim"), self.sets), False, False, 0)
+            return self.card(title[0], title, n, lambda: self.group(key))
+        if KALI: groups.pack_start(self.card("+", "Many at once", label("Kali's own sets of tools", "dim"), self.sets), False, False, 0)
         for key, title in self.shop.groups.items():
             if self.shop.in_group(key): groups.pack_start(group(key, title), False, False, 0)
         self.put("catalogue", p); show()

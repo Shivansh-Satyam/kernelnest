@@ -104,7 +104,7 @@ public final class VmService extends Service {
         if (s == setup) setup = null;
         if (s == kernel) kernel = null;
         if (s == services) services = null;
-        if (SESSIONS.isEmpty()) { Guard.end(); Pulse.silence(); }
+        if (SESSIONS.isEmpty()) { Guard.end(); Pulse.silence(); Firewall.idle(); }
         if (!idle(c)) begin(c);
     }
 

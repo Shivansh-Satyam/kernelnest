@@ -114,7 +114,7 @@ final class CodeView extends View {
         this.wrap = wrap;
         keyboard = c.getSystemService(InputMethodManager.class);
         scroller = new OverScroller(c);
-        text.setTypeface(Hud.font(c, 400));
+        text.setTypeface(Hud.mono(c, 400));
         text.setFontFeatureSettings("'liga' 0, 'calt' 0");   // every sign as it was typed, and each one as wide as the others
         setFocusable(true);
         setFocusableInTouchMode(true);
@@ -352,7 +352,7 @@ final class CodeView extends View {
             float top = above(i) * row - scrollY;
             String mark = marks.get(i);
             if (mark != null) { fill.setColor(0xFF1C0A0E); c.drawRect(0, top, w, top + rows.length * row, fill); }
-            else if (i == cur.line() && !chosen) { fill.setColor(0xFF0A1214); c.drawRect(0, top, w, top + rows.length * row, fill); }
+            else if (i == cur.line() && !chosen) { fill.setColor(Hud.PANEL); c.drawRect(0, top, w, top + rows.length * row, fill); }
             for (int p = 0; p < rows.length; p++) {
                 float y = top + p * row;
                 if (y > h || y + row < 0) continue;
@@ -387,7 +387,7 @@ final class CodeView extends View {
             float y = above(i) * row - scrollY;
             boolean bad = marks.containsKey(i);
             if (bad) { fill.setColor(Hud.BAD); c.drawRect(0, y, Hud.dp(getContext(), 3), y + row, fill); }
-            text.setColor(bad ? Hud.BAD : i == cur.line() ? accent : 0xFF4A5D64);
+            text.setColor(bad ? Hud.BAD : i == cur.line() ? accent : Hud.fade(Hud.DIM, 0x90));
             c.drawText(String.valueOf(i + 1), gutter - letter * 1.1f, y + base, text);
         }
         text.setTextAlign(Paint.Align.LEFT);
@@ -413,7 +413,7 @@ final class CodeView extends View {
         int step = doc.indent.contains("\t") ? 1 : Math.max(2, doc.indent.length()), i = 0;
         char k = doc.indent.contains("\t") ? '\t' : ' ';
         while (i < l.s.length() && l.s.charAt(i) == k) i++;
-        fill.setColor(0xFF142025);
+        fill.setColor(Hud.RAISED);
         for (int g = step; g < i; g += step) { float x = left + x(l, g); if (x > gutter) c.drawRect(x, y, x + 1, y + row, fill); }
     }
 

@@ -103,8 +103,8 @@ need() {
     END { if (!ok) exit 1; printf "%.0f %.0f\n", get, room }'
 }
 
-why() { # the reason why it failed, for someone who cannot read what apt says
-  if grep -qE '403 +Forbidden|451 +|Redirection .* is forbidden|172\.31\.3\.1' $LOG; then echo "This network blocks security tools, as many colleges and offices do. Use another one, such as mobile data, and try again."
+why() { # the reason why it failed, for someone who cannot read what apt says. Kali's servers have no private address: whoever is sent to one meets the network's own page that says no
+  if grep -qE '403 +Forbidden|451 +|Redirection .* is forbidden|(Could not connect to |Failed to fetch https?://)(10|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.' $LOG; then echo "This network blocks security tools, as many colleges and offices do. Use another one, such as mobile data, and try again."
   elif grep -qiE 'enough free space|No space left on device' $LOG; then echo "There is not enough free storage. Delete something and try again."
   elif grep -qE 'Temporary failure|Could not resolve|Network is unreachable|[Cc]onnection timed out|Unable to connect|Could not connect' $LOG; then echo "The server could not be reached. Check the internet connection and try again."
   elif grep -qE 'unexpected size|Hash Sum mismatch|NOSPLIT|404 +Not Found' $LOG; then echo "The server answered with something else than the tool. Try again later or on another network."

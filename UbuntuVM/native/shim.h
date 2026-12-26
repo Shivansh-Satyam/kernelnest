@@ -41,6 +41,9 @@ int serial_ioctl(int fd, unsigned request, void *arg, int *result);
 int net_ioctl(int fd, unsigned request, void *arg, int *result);
 /** Opens the lists in /proc/net, and refuses to change the settings in /proc/sys/net. Returns -2 for any other path. */
 int net_open(const char *path, int writes);
+// ---- the desktop's pictures ----
+/** Sends for the screen's server without PRoot looking at it. Returns 0 for every other program, otherwise 1. */
+int screen_send(int fd, const void *b, size_t n, int flags, ssize_t *result);
 // ---- terminals ----
 /** Answers a request that Android has refused, as Linux would. */
 int tty_refused(int fd, unsigned request, void *arg);

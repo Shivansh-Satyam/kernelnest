@@ -243,7 +243,7 @@ final class CodeFiles extends LinearLayout {
             });
             chips.addView(t, Hud.size(a, -2, 40, 0, 0, chips.getChildCount() == 0 ? 0 : 6));
         }
-        paint[0] = () -> { for (int i = 0; i < chips.getChildCount(); i++) { TextView t = (TextView) chips.getChildAt(i); Languages.Language l = (Languages.Language) t.getTag(); boolean on = l == now[0]; t.setSelected(on); t.setTextColor(on ? l.colour() : Hud.TEXT); t.setBackground(Hud.press(a, new Hud.Frame(a, on ? Hud.mix(l.colour(), 0.16f) : Hud.PANEL, on ? l.colour() : Hud.LINE, 6), 6)); } };
+        paint[0] = () -> { for (int i = 0; i < chips.getChildCount(); i++) { TextView t = (TextView) chips.getChildAt(i); Languages.Language l = (Languages.Language) t.getTag(); boolean on = l == now[0]; t.setSelected(on); t.setTextColor(on ? l.colour() : Hud.TEXT); t.setBackground(Hud.press(a, new Hud.Frame(a, on ? Hud.mix(l.colour(), 0.16f) : Hud.PANEL, on ? l.colour() : Hud.LINE, 8), 8)); } };
         paint[0].run();
         Switch sample = new Switch(a);
         Hud.style(sample, Hud.ACCENT);

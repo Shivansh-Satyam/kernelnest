@@ -565,7 +565,17 @@ static int described(int fd, struct stat *st) {
 #define FXSTAT(name) SHOW int vm_##name(int v, int fd, struct stat *st) __asm__(#name); int vm_##name(int v, int fd, struct stat *st) { (void) v; return described(fd, st); }
 FSTAT(fstat) FSTAT(fstat64) FXSTAT(__fxstat) FXSTAT(__fxstat64)
 
-// libv4l2, which many programs use for cameras, makes its system calls this way.
+/**
+ * Whether Firefox asks for memory without a name. It wants to open that a second time, read-only, which Android refuses to every app. Its main process
+ * notices and uses files instead, but the processes for the pages do not try it, find something else than they expect and end. Without such memory, all of them use files.
+ */
+static int firefox(const char *name) {
+    const char *is = "mozilla-ipc";
+    while (*is && *name == *is) { name++; is++; }
+    return !*is;
+}
+
+// libv4l2, which many programs use for cameras, makes its system calls this way. So does Firefox for its memory.
 SHOW long vm_syscall(long n, long a, long b, long c, long d, long e, long f) __asm__("syscall");
 long vm_syscall(long n, long a, long b, long c, long d, long e, long f) {
     int r;
@@ -575,5 +585,6 @@ long vm_syscall(long n, long a, long b, long c, long d, long e, long f) {
 #ifdef SYS_open
     if (n == SYS_open && video((const char *) a) >= 0) return camera_open((const char *) a, (int) b);
 #endif
+    if (n == SYS_memfd_create && a && firefox((const char *) a)) return done(-ENOSYS);
     return done(raw(n, a, b, c, d, e, f));
 }
