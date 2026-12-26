@@ -1,0 +1,53 @@
+# What "volt packages" offers under "Good to have": PACKAGE What it is
+git keeps the history of your files and fetches projects
+openssh-client-default connects to other computers with ssh
+curl fetches from the web and talks to web services
+python3 the language Python
+py3-pip more libraries for Python
+nodejs runs JavaScript, with npm for more
+npm libraries for JavaScript
+build-base the C and C++ compilers with make
+cmake builds larger C and C++ projects
+rust the language Rust, with cargo
+go the language Go
+php85 the language PHP
+ruby the language Ruby
+lua5.4 the language Lua, small and quick
+sqlite a database in one file
+vim the editor for those who know it
+neovim a modern vim
+micro an editor with the keys you know from the PC
+emacs-nox the editor that can do everything
+tmux several shells on one screen, they go on when you leave
+htop shows all programs and lets you end them
+btop the same with graphs
+fastfetch shows what this machine is, in colour
+mc two folders side by side, for copying and moving
+ranger looks through folders with a preview
+ripgrep searches in many files, very fast
+fzf finds things while you type
+jq reads and changes JSON
+tree shows folders as a tree
+ncdu shows what takes up room
+rsync copies folders and only what has changed
+rclone copies to and from cloud storage
+aria2 downloads over several connections
+yt-dlp downloads videos and music
+ffmpeg converts sound and video
+imagemagick converts and changes pictures
+nginx a web server
+darkhttpd shows a folder on the web, very small
+dropbear a small server for ssh
+mariadb a large database
+redis a fast store for data in memory
+wireguard-tools your own VPN
+iperf3 measures the speed of a network
+mtr shows the way to another computer and where it is slow
+tcpdump shows what goes over the network
+man-pages the manual, read it with man
+mandoc the program man
+zsh another shell
+fish a shell that suggests what you may want
+starship a prompt with many facts
+cmatrix green letters rain down the screen
+nethack an adventure in letters

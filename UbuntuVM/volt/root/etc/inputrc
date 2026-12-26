@@ -1,0 +1,21 @@
+# Keys in the shell. Arrow up looks for what was typed so far.
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
+"\e[H": beginning-of-line
+"\e[F": end-of-line
+"\e[1~": beginning-of-line
+"\e[4~": end-of-line
+"\e[3~": delete-char
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set colored-stats on
+set colored-completion-prefix on
+set mark-symlinked-directories on
+set bell-style none
+set enable-bracketed-paste on
+set page-completions off
+set completion-query-items 200

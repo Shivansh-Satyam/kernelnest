@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Virtual Machine</string>
+    <string name="desktop_size">This downloads the desktop, about 170 MB. Use Wi-Fi, and keep the app open until it finishes.</string>
+    <color name="ink">#000000</color>
+    <color name="panel">#080D0F</color>
+    <color name="line">#2E4249</color>
+    <color name="text">#F2F8F9</color>
+    <color name="dim">#B3C3C8</color>
+    <color name="accent">#2CF6B3</color>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/panel</item>
+        <item name="android:fontFamily">@font/mono</item>
+        <item name="android:alertDialogTheme">@style/Dialog</item>
+    </style>
+    <style name="Dialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog</item>
+        <item name="android:colorBackgroundFloating">@color/panel</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/dim</item>
+        <item name="android:fontFamily">@font/mono</item>
+    </style>
+    <style name="Sheet" parent="android:Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowMinWidthMajor">0dp</item>
+        <item name="android:windowMinWidthMinor">0dp</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:fontFamily">@font/mono</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    </style>
+    <style name="Neon" parent="AppTheme">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:colorAccent">#2CF6B3</item>
+        <item name="android:alertDialogTheme">@style/NeonDialog</item>
+    </style>
+    <style name="NeonDialog" parent="Dialog">
+        <item name="android:colorBackgroundFloating">#080D0F</item>
+        <item name="android:colorAccent">#2CF6B3</item>
+        <item name="android:textColorPrimary">#F2F8F9</item>
+        <item name="android:textColorSecondary">#B3C3C8</item>
+    </style>
+    <style name="Ocean" parent="AppTheme">
+        <item name="android:windowBackground">#020812</item>
+        <item name="android:statusBarColor">#020812</item>
+        <item name="android:navigationBarColor">#020812</item>
+        <item name="android:colorAccent">#5CB4FF</item>
+        <item name="android:alertDialogTheme">@style/OceanDialog</item>
+    </style>
+    <style name="OceanDialog" parent="Dialog">
+        <item name="android:colorBackgroundFloating">#081424</item>
+        <item name="android:colorAccent">#5CB4FF</item>
+        <item name="android:textColorPrimary">#F0F6FF</item>
+        <item name="android:textColorSecondary">#B2C4DC</item>
+    </style>
+    <style name="Violet" parent="AppTheme">
+        <item name="android:windowBackground">#07040F</item>
+        <item name="android:statusBarColor">#07040F</item>
+        <item name="android:navigationBarColor">#07040F</item>
+        <item name="android:colorAccent">#C79BFF</item>
+        <item name="android:alertDialogTheme">@style/VioletDialog</item>
+    </style>
+    <style name="VioletDialog" parent="Dialog">
+        <item name="android:colorBackgroundFloating">#120C20</item>
+        <item name="android:colorAccent">#C79BFF</item>
+        <item name="android:textColorPrimary">#F7F2FF</item>
+        <item name="android:textColorSecondary">#C6B9DC</item>
+    </style>
+    <style name="Amber" parent="AppTheme">
+        <item name="android:windowBackground">#080500</item>
+        <item name="android:statusBarColor">#080500</item>
+        <item name="android:navigationBarColor">#080500</item>
+        <item name="android:colorAccent">#FFB938</item>
+        <item name="android:alertDialogTheme">@style/AmberDialog</item>
+    </style>
+    <style name="AmberDialog" parent="Dialog">
+        <item name="android:colorBackgroundFloating">#140E04</item>
+        <item name="android:colorAccent">#FFB938</item>
+        <item name="android:textColorPrimary">#FFF4DF</item>
+        <item name="android:textColorSecondary">#D6C29C</item>
+    </style>
+    <style name="Rose" parent="AppTheme">
+        <item name="android:windowBackground">#0B0306</item>
+        <item name="android:statusBarColor">#0B0306</item>
+        <item name="android:navigationBarColor">#0B0306</item>
+        <item name="android:colorAccent">#FF7FA6</item>
+        <item name="android:alertDialogTheme">@style/RoseDialog</item>
+    </style>
+    <style name="RoseDialog" parent="Dialog">
+        <item name="android:colorBackgroundFloating">#190A10</item>
+        <item name="android:colorAccent">#FF7FA6</item>
+        <item name="android:textColorPrimary">#FFF1F5</item>
+        <item name="android:textColorSecondary">#DDB7C4</item>
+    </style>
+    <style name="Slate" parent="AppTheme">
+        <item name="android:windowBackground">#15181C</item>
+        <item name="android:statusBarColor">#15181C</item>
+        <item name="android:navigationBarColor">#15181C</item>
+        <item name="android:colorAccent">#7FE3D4</item>
+        <item name="android:alertDialogTheme">@style/SlateDialog</item>
+    </style>
+    <style name="SlateDialog" parent="Dialog">
+        <item name="android:colorBackgroundFloating">#1E2227</item>
+        <item name="android:colorAccent">#7FE3D4</item>
+        <item name="android:textColorPrimary">#F4F6F8</item>
+        <item name="android:textColorSecondary">#BDC6CF</item>
+    </style>
+    <style name="Contrast" parent="AppTheme">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:colorAccent">#FFEB3B</item>
+        <item name="android:alertDialogTheme">@style/ContrastDialog</item>
+    </style>
+    <style name="ContrastDialog" parent="Dialog">
+        <item name="android:colorBackgroundFloating">#000000</item>
+        <item name="android:colorAccent">#FFEB3B</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#E6E6E6</item>
+    </style>
+</resources>

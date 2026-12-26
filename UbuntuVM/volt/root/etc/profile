@@ -1,0 +1,12 @@
+# Volt: settings for every login shell. Your own go to ~/.profile, or ~/.bashrc for bash.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PAGER=less LESS=-R EDITOR=nano VISUAL=nano LANG=${LANG:-C.UTF-8} CHARSET=UTF-8
+umask 022
+[ -r /run/volt/env ] && . /run/volt/env   # proxy, time zone, what the app shares
+for f in /etc/profile.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f
+if [ -n "$BASH_VERSION" ]; then
+    . /etc/bash/bashrc
+    [ -r ~/.bashrc ] && . ~/.bashrc
+else
+    PS1='volt \w > '
+fi

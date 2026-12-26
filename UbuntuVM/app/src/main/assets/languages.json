@@ -1,0 +1,3156 @@
+[
+ {
+  "id": "python",
+  "name": "Python",
+  "badge": "Py",
+  "colour": "#4C8DFF",
+  "exts": [
+   "py",
+   "pyw"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "Easy to read and good for almost everything. The best first language.",
+  "packages": {
+   "apt": [
+    "python3",
+    "python3-pip"
+   ],
+   "apk": [
+    "python3",
+    "py3-pip"
+   ],
+   "pacman": [
+    "python",
+    "python-pip"
+   ],
+   "dnf": [
+    "python3",
+    "python3-pip"
+   ],
+   "zypper": [
+    "python313",
+    "python313-pip"
+   ]
+  },
+  "check": "python3",
+  "load": 11,
+  "size": 42,
+  "sample": {
+   "name": "hello.py",
+   "text": "# Asks for your name and counts its letters.\nname = input(\"What is your name? \")\n\nprint(f\"Hello, {name}!\")\nprint(\"Your name has\", len(name), \"letters.\")\n\n# A loop repeats its lines. range(1, 4) gives 1, 2 and 3.\nfor number in range(1, 4):\n    print(number, \"squared is\", number * number)\n\n# A list keeps several values together.\ncolours = [\"red\", \"green\", \"blue\"]\nfor colour in sorted(colours):\n    print(\"-\", colour)\n"
+  },
+  "more": [
+   {
+    "name": "Guess the number",
+    "file": "guess.py",
+    "text": "# The computer picks a number, and you find it.\nimport random\n\nsecret = random.randint(1, 100)\ntries = 0\n\nprint(\"I picked a number from 1 to 100.\")\nwhile True:\n    text = input(\"Your guess: \")\n    if not text.isdigit():\n        print(\"Type a whole number.\")\n        continue\n    guess = int(text)\n    tries += 1\n    if guess < secret:\n        print(\"Higher.\")\n    elif guess > secret:\n        print(\"Lower.\")\n    else:\n        print(f\"Correct, after {tries} tries.\")\n        break\n"
+   },
+   {
+    "name": "Shopping list in a file",
+    "file": "shopping.py",
+    "text": "# Saves a list to a file and reads it again.\nfrom pathlib import Path\n\nfile = Path(\"shopping.txt\")\nfile.write_text(\"milk\\nbread\\napples\\n\")\n\nitems = file.read_text().splitlines()\nfor number, item in enumerate(items, start=1):\n    print(f\"{number}. {item}\")\n\nprint(len(items), \"things to buy\")\n"
+   },
+   {
+    "name": "Bank account with a class",
+    "file": "account.py",
+    "text": "# A class describes a thing: what it knows and what it can do.\nclass Account:\n    def __init__(self, owner):\n        self.owner = owner\n        self.balance = 0\n\n    def deposit(self, amount):\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"There is not enough money.\")\n        self.balance -= amount\n\n\naccount = Account(\"Maya\")\naccount.deposit(100)\naccount.withdraw(30)\nprint(account.owner, \"has\", account.balance)\n\ntry:\n    account.withdraw(500)\nexcept ValueError as problem:\n    print(\"That did not work:\", problem)\n"
+   }
+  ],
+  "repl": "python3 -q",
+  "libs": {
+   "hint": "Name of a package from PyPI, such as requests",
+   "get": "python3 -m pip install --root-user-action=ignore --break-system-packages %s",
+   "needs": {
+    "apt": [
+     "python3-pip"
+    ],
+    "apk": [
+     "py3-pip"
+    ],
+    "pacman": [
+     "python-pip"
+    ],
+    "dnf": [
+     "python3-pip"
+    ],
+    "zypper": [
+     "python313-pip"
+    ]
+   }
+  },
+  "error": "File \"([^\"]+)\", line (\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [
+    [
+     "\"\"\"",
+     "\"\"\""
+    ],
+    [
+     "'''",
+     "'''"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "and as assert async await break case class continue def del elif else except finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield",
+   "types": "int float str bool list dict set tuple bytes object print input len range open sum min max sorted enumerate zip map filter super type isinstance",
+   "constants": "True False None self"
+  }
+ },
+ {
+  "id": "javascript",
+  "name": "JavaScript",
+  "badge": "JS",
+  "colour": "#F2C230",
+  "exts": [
+   "js",
+   "mjs",
+   "cjs"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "The language of web pages. Node.js runs it without a browser.",
+  "packages": {
+   "apt": [
+    "nodejs"
+   ],
+   "apk": [
+    "nodejs"
+   ],
+   "pacman": [
+    "nodejs"
+   ],
+   "dnf": [
+    "nodejs"
+   ],
+   "zypper": [
+    "nodejs-default"
+   ]
+  },
+  "check": "node|nodejs",
+  "load": 23,
+  "size": 88,
+  "sample": {
+   "name": "hello.js",
+   "text": "// Asks for your name and greets you.\nconst readline = require(\"readline\");\nconst terminal = readline.createInterface({ input: process.stdin, output: process.stdout });\n\nterminal.question(\"What is your name? \", (name) => {\n  console.log(`Hello, ${name}!`);\n\n  // map makes a new list out of an old one.\n  const numbers = [1, 2, 3, 4];\n  const squares = numbers.map((n) => n * n);\n  console.log(\"Squares:\", squares.join(\", \"));\n\n  terminal.close();\n});\n"
+  },
+  "more": [
+   {
+    "name": "Small web server",
+    "file": "server.js",
+    "text": "// Open http://localhost:8080 in the phone's browser while this runs.\n// Stop it with Ctrl+C.\nconst http = require(\"http\");\nlet visits = 0;\n\nconst server = http.createServer((request, response) => {\n  visits += 1;\n  response.setHeader(\"Content-Type\", \"text/html; charset=utf-8\");\n  response.end(`<h1>Hello from your phone</h1><p>Visit number ${visits}</p>`);\n});\n\nserver.listen(8080, () => console.log(\"Ready at http://localhost:8080\"));\n"
+   },
+   {
+    "name": "Count words",
+    "file": "words.js",
+    "text": "// Counts how often each word appears.\nconst text = \"the cat and the dog and the bird\";\nconst count = {};\n\nfor (const word of text.split(\" \")) {\n  count[word] = (count[word] || 0) + 1;\n}\n\n// The most common word comes first.\nconst sorted = Object.entries(count).sort((a, b) => b[1] - a[1]);\nfor (const [word, times] of sorted) {\n  console.log(word.padEnd(6), \"#\".repeat(times), times);\n}\n"
+   }
+  ],
+  "repl": "node",
+  "libs": {
+   "hint": "Name of a package from npm, such as chalk",
+   "get": "npm install %s",
+   "needs": {
+    "apt": [
+     "npm"
+    ],
+    "apk": [
+     "npm"
+    ],
+    "pacman": [
+     "npm"
+    ],
+    "dnf": [
+     "nodejs-npm"
+    ],
+    "zypper": [
+     "npm-default"
+    ]
+   }
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.[cm]?js):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'",
+    "`"
+   ],
+   "case": true,
+   "keywords": "async await break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch this throw try typeof var void while with yield",
+   "types": "Array Boolean Date Error JSON Map Math Number Object Promise RegExp Set String Symbol console document window process require module",
+   "constants": "true false null undefined NaN Infinity"
+  }
+ },
+ {
+  "id": "html",
+  "name": "HTML, CSS and JS",
+  "badge": "</>",
+  "colour": "#F0653A",
+  "exts": [
+   "html",
+   "htm",
+   "css",
+   "svg"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "Web pages. They open right here in the app, with nothing to install.",
+  "preview": true,
+  "packages": {},
+  "check": "",
+  "load": 0,
+  "size": 0,
+  "sample": {
+   "name": "index.html",
+   "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>My first page</title>\n  <style>\n    body { font-family: sans-serif; text-align: center; padding: 2em; background: #eef3ff; }\n    button { font-size: 1.2em; padding: 0.6em 1.4em; border: 0; border-radius: 1em; background: #4c8dff; color: white; }\n  </style>\n</head>\n<body>\n  <h1>Hello</h1>\n  <p>You tapped <b id=\"count\">0</b> times.</p>\n  <button id=\"tap\">Tap me</button>\n\n  <script>\n    let count = 0;\n    document.getElementById(\"tap\").addEventListener(\"click\", () => {\n      count += 1;\n      document.getElementById(\"count\").textContent = count;\n    });\n  </script>\n</body>\n</html>\n"
+  },
+  "more": [
+   {
+    "name": "Drawing board",
+    "file": "draw.html",
+    "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Draw with your finger</title>\n  <style>\n    body { margin: 0; }\n    canvas { display: block; touch-action: none; background: #fffdf5; }\n  </style>\n</head>\n<body>\n  <canvas id=\"board\"></canvas>\n  <script>\n    const board = document.getElementById(\"board\");\n    board.width = window.innerWidth;\n    board.height = window.innerHeight;\n    const pen = board.getContext(\"2d\");\n    pen.lineWidth = 6;\n    pen.lineCap = \"round\";\n    pen.strokeStyle = \"#4c8dff\";\n\n    board.addEventListener(\"pointerdown\", (e) => {\n      pen.beginPath();\n      pen.moveTo(e.clientX, e.clientY);\n    });\n    board.addEventListener(\"pointermove\", (e) => {\n      if (e.buttons === 0) return;\n      pen.lineTo(e.clientX, e.clientY);\n      pen.stroke();\n    });\n  </script>\n</body>\n</html>\n"
+   }
+  ],
+  "indent": "  ",
+  "lex": {
+   "markup": true,
+   "line": [],
+   "block": [
+    [
+     "<!--",
+     "-->"
+    ],
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "keywords": "html head body title meta link style script div span p a img h1 h2 h3 h4 ul ol li table tr td th form input button label section header footer main nav article canvas video audio br hr",
+   "types": "class id href src rel type name value content charset lang alt width height onclick",
+   "constants": "",
+   "case": false
+  }
+ },
+ {
+  "id": "c",
+  "name": "C",
+  "badge": "C",
+  "colour": "#5C7CFA",
+  "exts": [
+   "c",
+   "h"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "Small and fast. Linux itself is written in it.",
+  "packages": {
+   "apt": [
+    "gcc",
+    "libc6-dev"
+   ],
+   "apk": [
+    "gcc",
+    "musl-dev"
+   ],
+   "pacman": [
+    "gcc"
+   ],
+   "dnf": [
+    "gcc",
+    "glibc-devel"
+   ],
+   "zypper": [
+    "gcc",
+    "glibc-devel"
+   ]
+  },
+  "check": "gcc",
+  "load": 53,
+  "size": 185,
+  "sample": {
+   "name": "hello.c",
+   "text": "// Asks for a name and a number.\n#include <stdio.h>\n\n// A function that adds up all numbers from 1 to n.\nint sum_to(int n) {\n    int sum = 0;\n    for (int i = 1; i <= n; i++) {\n        sum += i;\n    }\n    return sum;\n}\n\nint main(void) {\n    char name[50];\n    int number = 0;\n\n    printf(\"What is your name? \");\n    if (scanf(\"%49s\", name) != 1) return 1;\n    printf(\"Hello, %s! Give me a number: \", name);\n    if (scanf(\"%d\", &number) != 1) return 1;\n\n    printf(\"1 + 2 + ... + %d = %d\\n\", number, sum_to(number));\n    return 0;\n}\n"
+  },
+  "more": [
+   {
+    "name": "Prime numbers",
+    "file": "primes.c",
+    "text": "// Finds prime numbers with the sieve of Eratosthenes.\n#include <stdbool.h>\n#include <stdio.h>\n\n#define LIMIT 100\n\nint main(void) {\n    bool crossed_out[LIMIT + 1] = { false };\n\n    for (int n = 2; n <= LIMIT; n++) {\n        if (crossed_out[n]) continue;\n        printf(\"%d \", n);\n        // Every multiple of a prime is not a prime.\n        for (int m = n * n; m <= LIMIT; m += n) crossed_out[m] = true;\n    }\n    printf(\"\\n\");\n    return 0;\n}\n"
+   },
+   {
+    "name": "Memory and pointers",
+    "file": "pointers.c",
+    "text": "// Asks the system for memory, uses it and gives it back.\n#include <stdio.h>\n#include <stdlib.h>\n\n// A pointer lets a function change something that belongs to its caller.\nvoid swap(int *a, int *b) {\n    int old = *a;\n    *a = *b;\n    *b = old;\n}\n\nint main(void) {\n    int x = 1, y = 2;\n    swap(&x, &y);\n    printf(\"x is %d and y is %d\\n\", x, y);\n\n    int count = 5;\n    int *numbers = malloc(count * sizeof *numbers);\n    if (numbers == NULL) return 1;\n    for (int i = 0; i < count; i++) numbers[i] = i * 10;\n    for (int i = 0; i < count; i++) printf(\"numbers[%d] = %d\\n\", i, numbers[i]);\n    free(numbers);\n    return 0;\n}\n"
+   }
+  ],
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.[ch]):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "auto break case const continue default do else enum extern for goto if inline register restrict return sizeof static struct switch typedef union volatile while #include #define #ifdef #ifndef #endif #if #else #pragma",
+   "types": "char double float int long short signed unsigned void bool size_t FILE int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t",
+   "constants": "NULL true false stdin stdout stderr EOF"
+  }
+ },
+ {
+  "id": "cpp",
+  "name": "C++",
+  "badge": "C++",
+  "colour": "#3F6FD8",
+  "exts": [
+   "cpp",
+   "cc",
+   "cxx",
+   "c++",
+   "hpp",
+   "hh",
+   "hxx"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "C with much more. Used for games, browsers and big programs.",
+  "packages": {
+   "apt": [
+    "g++"
+   ],
+   "apk": [
+    "g++"
+   ],
+   "pacman": [
+    "gcc"
+   ],
+   "dnf": [
+    "gcc-c++"
+   ],
+   "zypper": [
+    "gcc-c++"
+   ]
+  },
+  "check": "g++",
+  "load": 67,
+  "size": 239,
+  "sample": {
+   "name": "hello.cpp",
+   "text": "// Asks for your name and works with a list of words.\n#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::string name;\n    std::cout << \"What is your name? \";\n    std::getline(std::cin, name);\n    std::cout << \"Hello, \" << name << \"!\\n\";\n\n    std::vector<std::string> fruits = {\"pear\", \"apple\", \"cherry\"};\n    fruits.push_back(\"banana\");\n    std::sort(fruits.begin(), fruits.end());\n\n    // This loop visits every element of the list.\n    for (const auto& fruit : fruits) {\n        std::cout << \"- \" << fruit << \" (\" << fruit.size() << \" letters)\\n\";\n    }\n}\n"
+  },
+  "more": [
+   {
+    "name": "Shapes with classes",
+    "file": "shapes.cpp",
+    "text": "// Different shapes that answer the same question in their own way.\n#include <iostream>\n#include <memory>\n#include <vector>\n\nclass Shape {\npublic:\n    virtual ~Shape() = default;\n    virtual double area() const = 0;\n};\n\nclass Circle : public Shape {\n    double radius;\npublic:\n    explicit Circle(double r) : radius(r) {}\n    double area() const override { return 3.14159 * radius * radius; }\n};\n\nclass Square : public Shape {\n    double side;\npublic:\n    explicit Square(double s) : side(s) {}\n    double area() const override { return side * side; }\n};\n\nint main() {\n    std::vector<std::unique_ptr<Shape>> shapes;\n    shapes.push_back(std::make_unique<Circle>(2));\n    shapes.push_back(std::make_unique<Square>(3));\n    for (const auto& shape : shapes) std::cout << \"Area: \" << shape->area() << \"\\n\";\n}\n"
+   }
+  ],
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.(?:cpp|cc|cxx|c\\+\\+|hpp|hh|hxx|h)):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "auto break case const continue default do else enum extern for goto if inline register restrict return sizeof static struct switch typedef union volatile while #include #define #ifdef #ifndef #endif #if #else #pragma alignas alignof catch class concept consteval constexpr co_await co_return co_yield decltype delete dynamic_cast explicit export final friend mutable namespace new noexcept operator override private protected public reinterpret_cast requires static_cast template this throw try typeid typename using virtual",
+   "types": "char double float int long short signed unsigned void bool size_t FILE int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t string vector map set array pair tuple optional unique_ptr shared_ptr cout cin cerr endl std",
+   "constants": "nullptr NULL true false"
+  }
+ },
+ {
+  "id": "java",
+  "name": "Java",
+  "badge": "Ja",
+  "colour": "#E76F51",
+  "exts": [
+   "java",
+   "jsh"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "Runs the same everywhere. Android apps and many companies use it.",
+  "packages": {
+   "apt": [
+    "default-jdk-headless"
+   ],
+   "apk": [
+    "openjdk21-jdk"
+   ],
+   "pacman": [
+    "jdk-openjdk"
+   ],
+   "dnf": [
+    "java-latest-openjdk-devel"
+   ],
+   "zypper": [
+    "java-21-openjdk-devel"
+   ]
+  },
+  "check": "javac",
+  "load": 131,
+  "size": 302,
+  "sample": {
+   "name": "Hello.java",
+   "text": "// Asks for your name and prints a small table.\nimport java.util.Scanner;\n\npublic class Hello {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        System.out.print(\"What is your name? \");\n        String name = input.nextLine();\n        System.out.println(\"Hello, \" + name + \"!\");\n\n        for (int i = 1; i <= 5; i++) {\n            System.out.println(i + \" x 7 = \" + timesSeven(i));\n        }\n    }\n\n    // A method does one job and gives back the result.\n    static int timesSeven(int number) {\n        return number * 7;\n    }\n}\n"
+  },
+  "more": [
+   {
+    "name": "Animals with interfaces",
+    "file": "Animals.java",
+    "text": "// Every animal can speak, each in its own way.\nimport java.util.List;\n\npublic class Animals {\n    interface Animal {\n        String name();\n        String speak();\n    }\n\n    static class Dog implements Animal {\n        public String name() { return \"Dog\"; }\n        public String speak() { return \"Woof\"; }\n    }\n\n    static class Cat implements Animal {\n        public String name() { return \"Cat\"; }\n        public String speak() { return \"Meow\"; }\n    }\n\n    public static void main(String[] args) {\n        for (Animal animal : List.of(new Dog(), new Cat())) {\n            System.out.println(animal.name() + \": \" + animal.speak());\n        }\n    }\n}\n"
+   },
+   {
+    "name": "Address book",
+    "file": "AddressBook.java",
+    "text": "// Looks up phone numbers by name.\nimport java.util.Map;\nimport java.util.Scanner;\nimport java.util.TreeMap;\n\npublic class AddressBook {\n    public static void main(String[] args) {\n        Map<String, String> numbers = new TreeMap<>();\n        numbers.put(\"ana\", \"555 0101\");\n        numbers.put(\"ben\", \"555 0102\");\n        numbers.put(\"chen\", \"555 0103\");\n\n        System.out.println(\"I know \" + String.join(\", \", numbers.keySet()) + \".\");\n        Scanner input = new Scanner(System.in);\n        System.out.print(\"Whose number do you want? \");\n        String name = input.nextLine().trim().toLowerCase();\n        System.out.println(numbers.getOrDefault(name, \"I do not know \" + name + \".\"));\n    }\n}\n"
+   }
+  ],
+  "repl": "jshell",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.java):(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "abstract assert break case catch class continue default do else enum extends final finally for if implements import instanceof interface native new package permits private protected public record return sealed static strictfp super switch synchronized this throw throws transient try var volatile while yield",
+   "types": "boolean byte char double float int long short void String Integer Double Long Boolean Object List Map Set ArrayList HashMap System Math Scanner Exception",
+   "constants": "true false null"
+  }
+ },
+ {
+  "id": "csharp",
+  "name": "C#",
+  "badge": "C#",
+  "colour": "#8E5BD6",
+  "exts": [
+   "cs"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "A modern language for apps and games, run by Mono.",
+  "packages": {
+   "apt": [
+    "mono-mcs",
+    "mono-runtime",
+    "libmono-system-core4.0-cil"
+   ],
+   "apt:kali": [
+    "mono-devel"
+   ],
+   "apk": [
+    "mono"
+   ],
+   "pacman": [
+    "mono"
+   ],
+   "dnf": [
+    "mono-core",
+    "mono-devel"
+   ],
+   "zypper": [
+    "mono-devel"
+   ]
+  },
+  "check": "mcs mono",
+  "load": 14,
+  "size": 52,
+  "sample": {
+   "name": "Hello.cs",
+   "text": "// Asks for your name and works with a list.\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass Hello\n{\n    static void Main()\n    {\n        Console.Write(\"What is your name? \");\n        string name = Console.ReadLine();\n        Console.WriteLine($\"Hello, {name}!\");\n\n        var numbers = new List<int> { 5, 12, 8, 21 };\n\n        // LINQ asks questions about a list.\n        var big = numbers.Where(n => n > 7).OrderBy(n => n);\n        Console.WriteLine(\"Bigger than 7: \" + string.Join(\", \", big));\n        Console.WriteLine(\"Sum: \" + numbers.Sum());\n    }\n}\n"
+  },
+  "more": [
+   {
+    "name": "Temperature table",
+    "file": "Temperature.cs",
+    "text": "// Prints Celsius and Fahrenheit side by side.\nusing System;\n\nclass Temperature\n{\n    static double ToFahrenheit(double celsius) => celsius * 9 / 5 + 32;\n\n    static void Main()\n    {\n        Console.WriteLine(\"Celsius  Fahrenheit\");\n        for (int c = -10; c <= 40; c += 10)\n        {\n            Console.WriteLine($\"{c,7}  {ToFahrenheit(c),10:F1}\");\n        }\n    }\n}\n"
+   }
+  ],
+  "error": "([^\\s:()\\\"']+\\.cs)[(:](\\d+)(?:,(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "abstract as async await base break case catch checked class const continue default delegate do else enum event explicit extern finally fixed for foreach get goto if implicit in interface internal is lock nameof namespace new operator out override params private protected public readonly record ref return sealed set sizeof stackalloc static struct switch this throw try typeof unchecked unsafe using value var virtual void volatile when where while yield",
+   "types": "bool byte char decimal double dynamic float int long object sbyte short string uint ulong ushort Console List Dictionary Math DateTime Exception",
+   "constants": "true false null"
+  }
+ },
+ {
+  "id": "typescript",
+  "name": "TypeScript",
+  "badge": "TS",
+  "colour": "#3178C6",
+  "exts": [
+   "ts",
+   "mts",
+   "cts"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "JavaScript that finds many mistakes before the program runs.",
+  "packages": {
+   "apt": [
+    "node-typescript",
+    "nodejs"
+   ],
+   "apk": [
+    "typescript",
+    "nodejs"
+   ],
+   "pacman": [
+    "typescript",
+    "nodejs"
+   ],
+   "dnf": [
+    "typescript",
+    "nodejs"
+   ],
+   "zypper": [
+    "typescript",
+    "nodejs-default"
+   ]
+  },
+  "check": "tsc node|nodejs",
+  "load": 31,
+  "size": 155,
+  "sample": {
+   "name": "hello.ts",
+   "text": "// An interface says what a thing looks like.\ninterface Pet {\n  name: string;\n  age: number;\n}\n\nfunction describe(pet: Pet): string {\n  return `${pet.name} is ${pet.age} years old`;\n}\n\nconst pets: Pet[] = [\n  { name: \"Luna\", age: 3 },\n  { name: \"Max\", age: 7 },\n];\n\n// Try to write age: \"three\" above. You will be told before anything runs.\nfor (const pet of pets) {\n  console.log(describe(pet));\n}\n\nconst oldest = pets.reduce((a, b) => (a.age > b.age ? a : b));\nconsole.log(`The oldest is ${oldest.name}.`);\n"
+  },
+  "more": [
+   {
+    "name": "To do list",
+    "file": "todo.ts",
+    "text": "// A small class with checked types.\ntype Task = { title: string; done: boolean };\n\nclass TodoList {\n  private tasks: Task[] = [];\n\n  add(title: string): void {\n    this.tasks.push({ title, done: false });\n  }\n\n  finish(title: string): boolean {\n    const task = this.tasks.find((t) => t.title === title);\n    if (!task) return false;\n    task.done = true;\n    return true;\n  }\n\n  print(): void {\n    for (const t of this.tasks) console.log(t.done ? \"[x]\" : \"[ ]\", t.title);\n  }\n}\n\nconst list = new TodoList();\nlist.add(\"Learn TypeScript\");\nlist.add(\"Go for a walk\");\nlist.finish(\"Go for a walk\");\nlist.print();\n"
+   }
+  ],
+  "libs": {
+   "hint": "Name of a package from npm",
+   "get": "npm install %s",
+   "needs": {
+    "apt": [
+     "npm"
+    ],
+    "apk": [
+     "npm"
+    ],
+    "pacman": [
+     "npm"
+    ],
+    "dnf": [
+     "nodejs-npm"
+    ],
+    "zypper": [
+     "npm-default"
+    ]
+   }
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.[cm]?[tj]s)[(:](\\d+)[,:](\\d+)",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'",
+    "`"
+   ],
+   "case": true,
+   "keywords": "abstract as async await break case catch class const continue declare default delete do else enum export extends finally for from function get if implements import in infer instanceof interface is keyof let namespace new of private protected public readonly return satisfies set static super switch this throw try type typeof var while yield",
+   "types": "any Array boolean Date Error Map Math never number object Partial Promise Record Set string unknown void console",
+   "constants": "true false null undefined"
+  }
+ },
+ {
+  "id": "go",
+  "name": "Go",
+  "badge": "Go",
+  "colour": "#25B5D9",
+  "exts": [
+   "go"
+  ],
+  "names": [
+   "go.mod"
+  ],
+  "group": "Popular",
+  "about": "Simple and quick. Good for servers and command line tools.",
+  "packages": {
+   "apt": [
+    "golang-go"
+   ],
+   "apk": [
+    "go"
+   ],
+   "pacman": [
+    "go"
+   ],
+   "dnf": [
+    "golang"
+   ],
+   "zypper": [
+    "go"
+   ]
+  },
+  "check": "go",
+  "load": 43,
+  "size": 220,
+  "sample": {
+   "name": "hello.go",
+   "text": "// Asks for your name, then lets three workers run at the same time.\npackage main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc work(id int, results chan<- string) {\n\tresults <- fmt.Sprintf(\"worker %d is done\", id)\n}\n\nfunc main() {\n\tfmt.Print(\"What is your name? \")\n\tname, _ := bufio.NewReader(os.Stdin).ReadString('\\n')\n\tfmt.Printf(\"Hello, %s!\\n\", strings.TrimSpace(name))\n\n\t// A channel carries values from one goroutine to another.\n\tresults := make(chan string)\n\tfor i := 1; i <= 3; i++ {\n\t\tgo work(i, results)\n\t}\n\tfor i := 1; i <= 3; i++ {\n\t\tfmt.Println(<-results)\n\t}\n}\n"
+  },
+  "more": [
+   {
+    "name": "Small web server",
+    "file": "server.go",
+    "text": "// Open http://localhost:8080 in the phone's browser while this runs.\n// Stop it with Ctrl+C.\npackage main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintf(w, \"Hello from your phone. You asked for %s\\n\", r.URL.Path)\n\t})\n\tfmt.Println(\"Ready at http://localhost:8080\")\n\tif err := http.ListenAndServe(\"localhost:8080\", nil); err != nil {\n\t\tfmt.Println(err)\n\t}\n}\n"
+   }
+  ],
+  "libs": {
+   "hint": "Address of a module, such as github.com/fatih/color",
+   "get": "{ [ -f go.mod ] || go mod init project; } && go get %s"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.go):(\\d+)(?::(\\d+))?",
+  "indent": "\t",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'",
+    "`"
+   ],
+   "case": true,
+   "keywords": "break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var",
+   "types": "any bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr append cap close copy len make new panic print println recover fmt",
+   "constants": "true false nil iota"
+  }
+ },
+ {
+  "id": "rust",
+  "name": "Rust",
+  "badge": "Rs",
+  "colour": "#D9713C",
+  "exts": [
+   "rs"
+  ],
+  "names": [
+   "Cargo.toml"
+  ],
+  "group": "Popular",
+  "about": "As fast as C, and it prevents whole kinds of mistakes.",
+  "packages": {
+   "apt": [
+    "rustc",
+    "cargo"
+   ],
+   "apk": [
+    "rust",
+    "cargo"
+   ],
+   "pacman": [
+    "rust"
+   ],
+   "dnf": [
+    "rust",
+    "cargo"
+   ],
+   "zypper": [
+    "rust",
+    "cargo"
+   ]
+  },
+  "check": "rustc cargo",
+  "load": 160,
+  "size": 626,
+  "sample": {
+   "name": "hello.rs",
+   "text": "// Asks for your name and a number.\nuse std::io::{self, Write};\n\nfn ask(question: &str) -> String {\n    print!(\"{question}\");\n    io::stdout().flush().unwrap(); // shows the question before waiting\n    let mut line = String::new();\n    io::stdin().read_line(&mut line).unwrap();\n    line.trim().to_string()\n}\n\nfn main() {\n    let name = ask(\"What is your name? \");\n    println!(\"Hello, {name}!\");\n\n    // Reading a number can fail, and Rust makes you think of that.\n    match ask(\"Give me a number: \").parse::<i64>() {\n        Ok(n) => println!(\"{n} squared is {}\", n * n),\n        Err(_) => println!(\"That was not a number.\"),\n    }\n}\n"
+  },
+  "more": [
+   {
+    "name": "Count letters",
+    "file": "letters.rs",
+    "text": "// Counts how often each letter appears.\nuse std::collections::BTreeMap;\n\nfn main() {\n    let text = \"hello from rust\";\n    let mut counts = BTreeMap::new();\n\n    for letter in text.chars().filter(|c| c.is_alphabetic()) {\n        *counts.entry(letter).or_insert(0) += 1;\n    }\n\n    for (letter, count) in &counts {\n        println!(\"{} {}\", letter, \"*\".repeat(*count));\n    }\n}\n"
+   }
+  ],
+  "libs": {
+   "hint": "Name of a crate from crates.io. Your project needs a Cargo.toml",
+   "get": "cargo add %s"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.rs):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "as async await break const continue crate dyn else enum extern fn for if impl in let loop match mod move mut pub ref return self static struct super trait type unsafe use where while",
+   "types": "bool char f32 f64 i8 i16 i32 i64 i128 isize str u8 u16 u32 u64 u128 usize String Vec Option Result Box HashMap Self println print format vec",
+   "constants": "true false Some None Ok Err"
+  }
+ },
+ {
+  "id": "kotlin",
+  "name": "Kotlin",
+  "badge": "Kt",
+  "colour": "#A56BFF",
+  "exts": [
+   "kt",
+   "kts"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "The main language of Android apps. Short and safe.",
+  "packages": {
+   "apt": [
+    "default-jdk-headless",
+    "unzip"
+   ],
+   "apk": [
+    "openjdk21-jdk",
+    "unzip"
+   ],
+   "pacman": [
+    "jdk-openjdk",
+    "unzip"
+   ],
+   "dnf": [
+    "java-latest-openjdk-devel",
+    "unzip"
+   ],
+   "zypper": [
+    "java-21-openjdk-devel",
+    "unzip"
+   ]
+  },
+  "archive": {
+   "version": "2.5.0",
+   "dir": "/opt/kotlin",
+   "strip": 1,
+   "all": {
+    "url": "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip",
+    "sha256": "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27",
+    "bytes": 91490731
+   },
+   "links": [
+    "bin/kotlinc",
+    "bin/kotlin"
+   ]
+  },
+  "check": "javac /opt/kotlin/lib/kotlin-compiler.jar",
+  "load": 226,
+  "size": 585,
+  "sample": {
+   "name": "hello.kt",
+   "text": "// Asks for your name and works with a list of people.\ndata class Person(val name: String, val age: Int)\n\nfun main() {\n    print(\"What is your name? \")\n    // readLine gives null when there is nothing more to read.\n    val name = readLine() ?: \"stranger\"\n    println(\"Hello, $(name)!\")\n\n    val people = listOf(Person(\"Ana\", 31), Person(\"Ben\", 12), Person(\"Chen\", 45))\n    val adults = people.filter { it.age >= 18 }.sortedBy { it.name }\n\n    for (person in adults) {\n        println(\"${person.name} is ${person.age}\")\n    }\n}\n"
+  },
+  "more": [
+   {
+    "name": "Rock, paper, scissors",
+    "file": "game.kt",
+    "text": "// Play against the computer.\nenum class Hand { ROCK, PAPER, SCISSORS }\n\nfun beats(a: Hand, b: Hand) = when (a) {\n    Hand.ROCK -> b == Hand.SCISSORS\n    Hand.PAPER -> b == Hand.ROCK\n    Hand.SCISSORS -> b == Hand.PAPER\n}\n\nfun main() {\n    print(\"Type rock, paper or scissors: \")\n    val text = readLine().orEmpty().trim().uppercase()\n    val mine = Hand.values().find { it.name == text }\n    if (mine == null) {\n        println(\"I do not know that one.\")\n        return\n    }\n    val yours = Hand.values().random()\n    println(\"I took ${yours.name.lowercase()}.\")\n    println(when {\n        mine == yours -> \"Nobody wins.\"\n        beats(mine, yours) -> \"You win.\"\n        else -> \"I win.\"\n    })\n}\n"
+   }
+  ],
+  "repl": "kotlinc",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.kts?):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "abstract annotation as break by catch class companion const constructor continue crossinline data do else enum external final finally for fun get if import in infix init inline inner interface internal is lateinit noinline object open operator out override package private protected public reified return sealed set super suspend tailrec this throw try typealias val var vararg when where while",
+   "types": "Any Array Boolean Byte Char Double Float Int List Long Map MutableList MutableMap Nothing Set Short String Unit println print readln listOf mapOf",
+   "constants": "true false null it"
+  }
+ },
+ {
+  "id": "php",
+  "name": "PHP",
+  "badge": "php",
+  "colour": "#7A86C9",
+  "exts": [
+   "php",
+   "phtml"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "Runs a large part of the web's servers.",
+  "packages": {
+   "apt": [
+    "php-cli"
+   ],
+   "apk": [
+    "php84"
+   ],
+   "pacman": [
+    "php"
+   ],
+   "dnf": [
+    "php-cli"
+   ],
+   "zypper": [
+    "php8-cli"
+   ]
+  },
+  "check": "php|php84",
+  "load": 16,
+  "size": 60,
+  "sample": {
+   "name": "hello.php",
+   "text": "<?php\n// Asks for your name and prints a price list.\necho \"What is your name? \";\n$name = trim(fgets(STDIN));\necho \"Hello, $name!\\n\\n\";\n\n$prices = [\"Tea\" => 2.5, \"Coffee\" => 3.2, \"Cake\" => 4.0];\n\n// The arrow separates a key from its value.\nforeach ($prices as $item => $price) {\n    printf(\"%-8s %5.2f\\n\", $item, $price);\n}\n\necho str_repeat(\"-\", 14), \"\\n\";\nprintf(\"%-8s %5.2f\\n\", \"Total\", array_sum($prices));\n"
+  },
+  "more": [
+   {
+    "name": "Which day is it",
+    "file": "days.php",
+    "text": "<?php\n// Works with dates.\n$today = new DateTime(\"today\");\necho \"Today is \", $today->format(\"l, j F Y\"), \".\\n\";\n\n$newYear = new DateTime(\"first day of january next year midnight\");\n$days = $today->diff($newYear)->days;\necho \"$days days until the new year.\\n\";\n\nfor ($i = 1; $i <= 3; $i++) {\n    $today->modify(\"+1 day\");\n    echo \"In $i days: \", $today->format(\"l\"), \"\\n\";\n}\n"
+   }
+  ],
+  "repl": "php -a",
+  "error": "([^\\s:()\\\"']+\\.php)(?: on line |:|\\()(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//",
+    "#"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "abstract and as break case catch class clone const continue declare default do echo else elseif empty enum extends final finally fn for foreach function global if implements include instanceof interface isset list match namespace new or print private protected public readonly require require_once return static switch throw trait try unset use var while xor yield",
+   "types": "array bool callable float int iterable mixed object string void self parent",
+   "constants": "true false null TRUE FALSE NULL"
+  }
+ },
+ {
+  "id": "ruby",
+  "name": "Ruby",
+  "badge": "Rb",
+  "colour": "#D64550",
+  "exts": [
+   "rb"
+  ],
+  "names": [
+   "Rakefile",
+   "Gemfile"
+  ],
+  "group": "Popular",
+  "about": "Pleasant to write and to read.",
+  "packages": {
+   "apt": [
+    "ruby"
+   ],
+   "apk": [
+    "ruby"
+   ],
+   "pacman": [
+    "ruby"
+   ],
+   "dnf": [
+    "ruby"
+   ],
+   "zypper": [
+    "ruby"
+   ]
+  },
+  "check": "ruby",
+  "load": 7,
+  "size": 35,
+  "sample": {
+   "name": "hello.rb",
+   "text": "# Asks for your name and turns it around.\nprint \"What is your name? \"\nname = gets.chomp\n\nputs \"Hello, #{name}!\"\nputs \"Backwards that is #{name.reverse.capitalize}.\"\n\n# A block is the part between do and end. It runs once for each item.\nanimals = { cat: \"meow\", dog: \"woof\", cow: \"moo\" }\nanimals.each do |animal, sound|\n  puts \"The #{animal} says #{sound}.\"\nend\n\nputs (1..5).map { |n| n * n }.join(\", \")\n"
+  },
+  "more": [
+   {
+    "name": "Dice",
+    "file": "dice.rb",
+    "text": "# Rolls a die many times and draws a chart.\nrolls = Array.new(60) { rand(1..6) }\n\n(1..6).each do |side|\n  count = rolls.count(side)\n  puts \"#{side} #{\"#\" * count} #{count}\"\nend\n\naverage = rolls.sum.to_f / rolls.size\nputs \"Average: #{average.round(2)}\"\n"
+   }
+  ],
+  "repl": "irb",
+  "libs": {
+   "hint": "Name of a gem, such as colorize",
+   "get": "gem install --no-document %s"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.rb):(\\d+)",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [
+    [
+     "=begin",
+     "=end"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "alias and begin break case class def defined? do else elsif end ensure for if in module next not or redo rescue retry return self super then undef unless until when while yield require require_relative attr_accessor attr_reader puts print gets",
+   "types": "Array Hash Integer Float String Symbol Object Range Struct Time File",
+   "constants": "true false nil"
+  }
+ },
+ {
+  "id": "sql",
+  "name": "SQL",
+  "badge": "SQL",
+  "colour": "#2F9E8F",
+  "exts": [
+   "sql"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "Asks questions of data in tables. Runs in SQLite.",
+  "packages": {
+   "apt": [
+    "sqlite3"
+   ],
+   "apk": [
+    "sqlite"
+   ],
+   "pacman": [
+    "sqlite"
+   ],
+   "dnf": [
+    "sqlite"
+   ],
+   "zypper": [
+    "sqlite3"
+   ]
+  },
+  "check": "sqlite3",
+  "load": 1,
+  "size": 2,
+  "sample": {
+   "name": "hello.sql",
+   "text": "-- Makes a table, fills it and asks questions.\nCREATE TABLE books (title TEXT, author TEXT, year INTEGER);\n\nINSERT INTO books VALUES\n  ('Emma', 'Jane Austen', 1815),\n  ('Persuasion', 'Jane Austen', 1817),\n  ('Dracula', 'Bram Stoker', 1897),\n  ('The Time Machine', 'H. G. Wells', 1895);\n\n-- All books after 1816, oldest first.\nSELECT title, year FROM books WHERE year > 1816 ORDER BY year;\n\n-- How many books did each author write?\nSELECT author, COUNT(*) AS books FROM books GROUP BY author ORDER BY books DESC;\n"
+  },
+  "more": [
+   {
+    "name": "Orders from two tables",
+    "file": "orders.sql",
+    "text": "-- JOIN puts rows of two tables together.\nCREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE orders (customer INTEGER REFERENCES customers(id), item TEXT, price REAL);\n\nINSERT INTO customers VALUES (1, 'Ana'), (2, 'Ben'), (3, 'Chen');\nINSERT INTO orders VALUES (1, 'Lamp', 25.5), (1, 'Chair', 60), (2, 'Desk', 140);\n\nSELECT name, item, price FROM customers JOIN orders ON customer = id ORDER BY name, item;\n\n-- LEFT JOIN also keeps customers without any order.\nSELECT name, COUNT(item) AS orders, COALESCE(SUM(price), 0) AS total\nFROM customers LEFT JOIN orders ON customer = id\nGROUP BY name;\n"
+   }
+  ],
+  "repl": "sqlite3",
+  "error": "([^\\s:()\\\"']+\\.sql):(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "--"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "'",
+    "\""
+   ],
+   "case": false,
+   "keywords": "add all alter and as asc begin between by case check commit create cross default delete desc distinct drop else end exists explain foreign from full group having if in index inner insert into is join key left like limit not null on or order outer primary recursive references replace right rollback select set table then transaction trigger union unique update using values view when where with",
+   "types": "blob boolean char date datetime decimal double float int integer numeric real text timestamp varchar avg count max min sum round upper lower length",
+   "constants": "true false null"
+  }
+ },
+ {
+  "id": "bash",
+  "name": "Bash",
+  "badge": "$_",
+  "colour": "#4EAA5A",
+  "exts": [
+   "sh",
+   "bash"
+  ],
+  "names": [],
+  "group": "Popular",
+  "about": "The language of the terminal. Puts other programs to work.",
+  "packages": {
+   "apt": [
+    "bash"
+   ],
+   "apk": [
+    "bash"
+   ],
+   "pacman": [
+    "bash"
+   ],
+   "dnf": [
+    "bash"
+   ],
+   "zypper": [
+    "bash"
+   ]
+  },
+  "check": "bash",
+  "load": 1,
+  "size": 1,
+  "sample": {
+   "name": "hello.sh",
+   "text": "#!/bin/bash\n# Asks for your name and looks around in this machine.\nread -r -p \"What is your name? \" name\necho \"Hello, $name!\"\n\necho \"Today is $(date +%A).\"\necho \"This folder has $(ls | wc -l) files.\"\n\n# A loop over a list of words.\nfor fruit in apple banana cherry; do\n    echo \"- $fruit\"\ndone\n\n# Numbers go into double brackets.\nif (( $(date +%H) < 12 )); then\n    echo \"Good morning.\"\nelse\n    echo \"Good day.\"\nfi\n"
+  },
+  "more": [
+   {
+    "name": "What fills the storage",
+    "file": "sizes.sh",
+    "text": "#!/bin/bash\n# Shows the largest things in a folder. Give it another folder as an argument.\nfolder=${1:-/usr}\n\necho \"The largest in $folder:\"\n# du measures, sort puts the largest first, head keeps five lines.\ndu -sm \"$folder\"/* 2>/dev/null | sort -rn | head -5 | while read -r size path; do\n    printf '%6d MB  %s\\n' \"$size\" \"$path\"\ndone\n"
+   }
+  ],
+  "repl": "bash",
+  "error": "([^\\s:]+): line (\\d+):",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "'",
+    "`"
+   ],
+   "case": true,
+   "keywords": "break case continue do done elif else esac exit export fi for function if in local readonly return select shift source then trap until unset while",
+   "types": "alias cat cd chmod cp cut echo find grep head kill ls mkdir mv printf ps pwd read rm sed sleep sort tail test touch tr uniq wc",
+   "constants": "true false"
+  }
+ },
+ {
+  "id": "swift",
+  "name": "Swift",
+  "badge": "Sw",
+  "colour": "#F26B4E",
+  "exts": [
+   "swift"
+  ],
+  "names": [
+   "Package.swift"
+  ],
+  "group": "Popular",
+  "about": "Apple's language for iPhone apps, here for the command line.",
+  "packages": {
+   "apt": [],
+   "apt:kali": [
+    "swiftlang"
+   ],
+   "apt:debian": [
+    "swiftlang"
+   ],
+   "apt:bookworm": [],
+   "dnf": [
+    "swift-lang"
+   ]
+  },
+  "check": "swiftc",
+  "load": 648,
+  "size": 3280,
+  "sample": {
+   "name": "hello.swift",
+   "text": "// Asks for your name and works with a small structure.\nstruct Planet {\n    let name: String\n    let moons: Int\n}\n\nprint(\"What is your name? \", terminator: \"\")\n// readLine gives nil when there is nothing more to read.\nlet name = readLine() ?? \"stranger\"\nprint(\"Hello, \\(name)!\")\n\nlet planets = [Planet(name: \"Earth\", moons: 1), Planet(name: \"Mars\", moons: 2), Planet(name: \"Venus\", moons: 0)]\n\nfor planet in planets where planet.moons > 0 {\n    print(\"\\(planet.name) has \\(planet.moons) moon(s).\")\n}\n"
+  },
+  "repl": "swift repl",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.swift):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "actor as associatedtype async await break case catch class continue default defer deinit do else enum extension fallthrough fileprivate for func guard if import in init inout internal is let mutating open operator override private protocol public repeat rethrows return some static struct subscript super switch throw throws try typealias var weak where while",
+   "types": "Any Array Bool Character Dictionary Double Float Int Optional Set String Void print readLine",
+   "constants": "true false nil self Self"
+  }
+ },
+ {
+  "id": "pydata",
+  "name": "Python for data",
+  "badge": "Np",
+  "colour": "#2FA8C6",
+  "exts": [],
+  "names": [],
+  "group": "Science",
+  "about": "Adds NumPy, pandas and Matplotlib to Python, for tables, statistics and charts.",
+  "addon": "python",
+  "packages": {
+   "apt": [
+    "python3",
+    "python3-numpy",
+    "python3-pandas",
+    "python3-matplotlib"
+   ],
+   "apk": [
+    "python3",
+    "py3-numpy",
+    "py3-pandas",
+    "py3-matplotlib"
+   ],
+   "pacman": [
+    "python",
+    "python-numpy",
+    "python-pandas",
+    "python-matplotlib"
+   ],
+   "dnf": [
+    "python3",
+    "python3-numpy",
+    "python3-pandas",
+    "python3-matplotlib"
+   ],
+   "zypper": [
+    "python313",
+    "python313-numpy",
+    "python313-pandas",
+    "python313-matplotlib"
+   ]
+  },
+  "check": "python3 /usr/lib*/python3*/*-packages/numpy/__init__.py /usr/lib*/python3*/*-packages/pandas/__init__.py /usr/lib*/python3*/*-packages/matplotlib/__init__.py",
+  "load": 85,
+  "size": 348,
+  "sample": {
+   "name": "chart.py",
+   "text": "# Makes a table of temperatures and draws it.\nimport matplotlib.pyplot as plt\nimport pandas as pd\n\ntable = pd.DataFrame({\n    \"month\": [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\"],\n    \"degrees\": [3, 5, 9, 14, 18, 22],\n})\nprint(table)\nprint(\"On average:\", round(table[\"degrees\"].mean(), 1))\n\nplt.bar(table[\"month\"], table[\"degrees\"], color=\"#4C8DFF\")\nplt.title(\"Temperature\")\nplt.ylabel(\"degrees\")\nplt.show()\n"
+  },
+  "more": [
+   {
+    "name": "Waves with NumPy",
+    "file": "waves.py",
+    "text": "# NumPy calculates with whole rows of numbers at once.\nimport matplotlib.pyplot as plt\nimport numpy as np\n\nx = np.linspace(0, 2 * np.pi, 200)\nplt.plot(x, np.sin(x), label=\"sine\")\nplt.plot(x, np.cos(x), label=\"cosine\")\nplt.plot(x, np.sin(x) + np.sin(3 * x) / 3, label=\"two waves added\")\nplt.legend()\nplt.grid(True)\nplt.show()\n"
+   }
+  ],
+  "indent": "    "
+ },
+ {
+  "id": "r",
+  "name": "R",
+  "badge": "R",
+  "colour": "#4A7FC1",
+  "exts": [
+   "r",
+   "R"
+  ],
+  "names": [],
+  "group": "Science",
+  "about": "Statistics and charts.",
+  "packages": {
+   "apt": [
+    "r-base-core"
+   ],
+   "apk": [
+    "R"
+   ],
+   "pacman": [
+    "r"
+   ],
+   "dnf": [
+    "R-core"
+   ],
+   "zypper": [
+    "R-base"
+   ]
+  },
+  "check": "Rscript",
+  "load": 55,
+  "size": 132,
+  "sample": {
+   "name": "hello.R",
+   "text": "# Looks at the marks of a class.\nmarks <- c(Ana = 82, Ben = 67, Chen = 91, Dina = 74)\n\ncat(\"Average:\", mean(marks), \"\\n\")\ncat(\"Best:\", names(which.max(marks)), \"\\n\")\n\n# A data frame is a table.\nclass <- data.frame(name = names(marks), mark = marks, passed = marks >= 70)\nprint(class, row.names = FALSE)\n\n# The chart is saved as a picture.\nbarplot(marks, col = \"steelblue\", main = \"Marks\", ylim = c(0, 100))\n"
+  },
+  "repl": "R --quiet --no-save",
+  "libs": {
+   "hint": "Name of a package from CRAN. Large ones take a while to build",
+   "get": "Rscript -e 'options(warn=2); install.packages(\"%s\", repos=\"https://cloud.r-project.org\")'",
+   "needs": {
+    "apt": [
+     "r-base-dev"
+    ],
+    "apk": [
+     "R-dev",
+     "build-base"
+    ],
+    "dnf": [
+     "R-core-devel"
+    ],
+    "zypper": [
+     "R-base-devel"
+    ]
+   }
+  },
+  "error": "([^\\s:()\\\"']+\\.[Rr])[#:](\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "break else for function if in next repeat return while library require",
+   "types": "c data.frame factor list matrix vector cat print paste mean median sum sd plot hist barplot lines points seq rep length names apply sapply lapply summary",
+   "constants": "TRUE FALSE NULL NA NaN Inf"
+  }
+ },
+ {
+  "id": "octave",
+  "name": "Octave",
+  "badge": "Oc",
+  "colour": "#E08A2C",
+  "exts": [
+   "m"
+  ],
+  "names": [],
+  "group": "Science",
+  "about": "Calculates with matrices. Runs most programs written for MATLAB.",
+  "packages": {
+   "apt": [
+    "octave",
+    "gnuplot-nox",
+    "fonts-freefont-otf"
+   ],
+   "apk": [
+    "octave",
+    "gnuplot"
+   ],
+   "pacman": [
+    "octave",
+    "gnuplot"
+   ],
+   "dnf": [
+    "octave",
+    "gnuplot-minimal"
+   ],
+   "zypper": [
+    "octave-cli",
+    "gnuplot"
+   ]
+  },
+  "check": "octave-cli",
+  "load": 144,
+  "size": 559,
+  "sample": {
+   "name": "hello.m",
+   "text": "% Solves two equations with two unknowns:\n%   2x +  y = 5\n%    x - 3y = -8\nA = [2 1; 1 -3];\nb = [5; -8];\n\nx = A \\ b;\nprintf(\"x = %.2f and y = %.2f\\n\", x(1), x(2));\n\n% Multiplying again shows that the answer is right.\ndisp(\"A * x gives\");\ndisp(A * x);\n\n% Dots work on each number by itself.\nn = 1:5;\ndisp(n .^ 2);\n"
+  },
+  "repl": "octave-cli --quiet",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.m):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "%",
+    "#"
+   ],
+   "block": [
+    [
+     "%{",
+     "%}"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "break case catch continue do else elseif end end_try_catch endfor endfunction endif endwhile for function global if otherwise persistent return switch try until while",
+   "types": "disp printf fprintf sprintf zeros ones eye rand linspace size length numel sum mean plot figure title xlabel ylabel sin cos exp sqrt inv det",
+   "constants": "true false pi inf nan ans"
+  }
+ },
+ {
+  "id": "julia",
+  "name": "Julia",
+  "badge": "Jl",
+  "colour": "#9558B2",
+  "exts": [
+   "jl"
+  ],
+  "names": [],
+  "group": "Science",
+  "about": "As easy as Python and close to C in speed. Made for science.",
+  "packages": {
+   "apt": [],
+   "apk": [],
+   "pacman": [],
+   "dnf": [],
+   "zypper": []
+  },
+  "archive": {
+   "version": "1.13.5",
+   "dir": "/opt/julia",
+   "strip": 1,
+   "links": [
+    "bin/julia"
+   ],
+   "arm64": {
+    "url": "https://julialang-s3.julialang.org/bin/linux/aarch64/1.13/julia-1.13.5-linux-aarch64.tar.gz",
+    "sha256": "eba63bd364782ad96fe27444ca9ae2b04f5d09d0fb81dd750404c5176929a21d",
+    "bytes": 322459679
+   },
+   "amd64": {
+    "url": "https://julialang-s3.julialang.org/bin/linux/x64/1.13/julia-1.13.5-linux-x86_64.tar.gz",
+    "sha256": "3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1",
+    "bytes": 302236117
+   }
+  },
+  "check": "julia",
+  "load": 326,
+  "size": 978,
+  "sample": {
+   "name": "hello.jl",
+   "text": "# Asks for your name and calculates a little.\nprint(\"What is your name? \")\nname = readline()\nprintln(\"Hello, $(name)!\")\n\n# Short functions fit on one line.\nsquare(x) = x^2\n\nnumbers = [1, 2, 3, 4, 5]\nprintln(\"Squares: \", square.(numbers))   # the dot means: for each one\nprintln(\"Sum of squares: \", sum(square, numbers))\n\n# A matrix times a vector.\nA = [2 0; 1 3]\nprintln(\"A * [1, 2] = \", A * [1, 2])\n"
+  },
+  "repl": "julia",
+  "libs": {
+   "hint": "Name of a Julia package, such as Plots",
+   "get": "julia -e 'using Pkg; Pkg.add(\"%s\")'"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.jl):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [
+    [
+     "#=",
+     "=#"
+    ],
+    [
+     "\"\"\"",
+     "\"\"\""
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "abstract baremodule begin break catch const continue do else elseif end export finally for function global if import in let local macro module mutable outer primitive quote return struct try type using where while",
+   "types": "Any Array Bool Char Dict Float32 Float64 Int Int64 Matrix Nothing Number Real Set String Symbol Tuple Vector println print",
+   "constants": "true false nothing missing pi Inf NaN"
+  }
+ },
+ {
+  "id": "dart",
+  "name": "Dart",
+  "badge": "Da",
+  "colour": "#13A8A0",
+  "exts": [
+   "dart"
+  ],
+  "names": [
+   "pubspec.yaml"
+  ],
+  "group": "Web and scripts",
+  "about": "The language behind Flutter apps, here for the command line.",
+  "packages": {
+   "apt": [
+    "unzip"
+   ],
+   "apk": [],
+   "pacman": [
+    "unzip"
+   ],
+   "dnf": [
+    "unzip"
+   ],
+   "zypper": [
+    "unzip"
+   ]
+  },
+  "archive": {
+   "version": "3.14.5",
+   "dir": "/opt/dart",
+   "strip": 1,
+   "links": [
+    "bin/dart"
+   ],
+   "arm64": {
+    "url": "https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.5/sdk/dartsdk-linux-arm64-release.zip",
+    "sha256": "7558b59d3e4c1155a18227a57cbeef7d03169037cb56c08a7e09dca0b80bf8f5",
+    "bytes": 263891445
+   },
+   "amd64": {
+    "url": "https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.5/sdk/dartsdk-linux-x64-release.zip",
+    "sha256": "a3adc63537fd9b84a3cc53bd3efff002f9360afb73ca9da6c43e1295e1b1051c",
+    "bytes": 267312916
+   }
+  },
+  "check": "dart",
+  "load": 268,
+  "size": 802,
+  "sample": {
+   "name": "hello.dart",
+   "text": "// Asks for your name and works with a class.\nimport 'dart:io';\n\nclass Counter {\n  int value = 0;\n  void add() => value++;\n}\n\nvoid main() {\n  stdout.write('What is your name? ');\n  // The two question marks give a value for when there is none.\n  final name = stdin.readLineSync() ?? 'stranger';\n  print('Hello, $name!');\n\n  final counter = Counter();\n  for (final letter in name.split('')) {\n    if ('aeiou'.contains(letter.toLowerCase())) counter.add();\n  }\n  print('Your name has ${counter.value} vowel(s).');\n}\n"
+  },
+  "libs": {
+   "hint": "Name of a package from pub.dev. Your project needs a pubspec.yaml",
+   "get": "dart pub add %s"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.dart):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "abstract as assert async await break case catch class const continue covariant default do dynamic else enum export extends extension external factory final finally for get if implements import in interface is late library mixin new on operator part required rethrow return sealed set show static super switch sync this throw try typedef var void when while with yield",
+   "types": "bool double Duration Future int Iterable List Map num Object Set Stream String print",
+   "constants": "true false null"
+  }
+ },
+ {
+  "id": "lua",
+  "name": "Lua",
+  "badge": "Lu",
+  "colour": "#4553C4",
+  "exts": [
+   "lua"
+  ],
+  "names": [],
+  "group": "Web and scripts",
+  "about": "Tiny and quick. Many games are extended with it.",
+  "packages": {
+   "apt": [
+    "lua5.4"
+   ],
+   "apt:focal": [
+    "lua5.3"
+   ],
+   "apk": [
+    "lua5.4"
+   ],
+   "pacman": [
+    "lua"
+   ],
+   "dnf": [
+    "lua"
+   ],
+   "zypper": [
+    "lua54"
+   ]
+  },
+  "check": "lua|lua5.4|lua5.3",
+  "load": 1,
+  "size": 1,
+  "sample": {
+   "name": "hello.lua",
+   "text": "-- Asks for your name and counts down.\nio.write(\"What is your name? \")\nlocal name = io.read()\nprint(\"Hello, \" .. name .. \"!\")\n\nfor i = 3, 1, -1 do\n    print(i .. \"...\")\nend\nprint(\"Go\")\n\n-- Tables are lists and dictionaries at once.\nlocal ages = { ana = 31, ben = 12 }\nfor person, age in pairs(ages) do\n    print(person, age)\nend\n"
+  },
+  "repl": "lua",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.lua):(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "--"
+   ],
+   "block": [
+    [
+     "--[[",
+     "]]"
+    ],
+    [
+     "[[",
+     "]]"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "and break do else elseif end for function goto if in local not or repeat return then until while",
+   "types": "coroutine io math os string table print pairs ipairs tonumber tostring type require pcall error",
+   "constants": "true false nil"
+  }
+ },
+ {
+  "id": "perl",
+  "name": "Perl",
+  "badge": "Pl",
+  "colour": "#6C7AA8",
+  "exts": [
+   "pl",
+   "pm",
+   "t"
+  ],
+  "names": [],
+  "group": "Web and scripts",
+  "about": "Strong at searching and changing text.",
+  "packages": {
+   "apt": [
+    "perl"
+   ],
+   "apk": [
+    "perl"
+   ],
+   "pacman": [
+    "perl"
+   ],
+   "dnf": [
+    "perl"
+   ],
+   "zypper": [
+    "perl"
+   ]
+  },
+  "check": "perl",
+  "load": 9,
+  "size": 53,
+  "sample": {
+   "name": "hello.pl",
+   "text": "#!/usr/bin/perl\n# Asks for your name and counts words.\nuse strict;\nuse warnings;\n\nprint \"What is your name? \";\nmy $name = <STDIN>;\nchomp $name;\nprint \"Hello, $name!\\n\";\n\nmy $text = \"one fish two fish red fish blue fish\";\nmy %count;\n\n# This pattern finds every word.\n$count{$1}++ while $text =~ /(\\w+)/g;\n\nforeach my $word (sort keys %count) {\n    print \"$word: $count{$word}\\n\";\n}\n"
+  },
+  "error": "at ([^\\s]+\\.(?:pl|pm|t)) line (\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [
+    [
+     "=pod",
+     "=cut"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "and cmp continue do else elsif eq for foreach ge gt if last le lt my ne next no not or our package qw redo return sub unless until use while",
+   "types": "chomp close die each exists grep join keys length map open print printf push reverse say scalar shift sort split sprintf substr values warn",
+   "constants": "undef STDIN STDOUT STDERR"
+  }
+ },
+ {
+  "id": "scala",
+  "name": "Scala",
+  "badge": "Sc",
+  "colour": "#DC4B4B",
+  "exts": [
+   "scala",
+   "sc"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "Functional and object oriented, on the Java machine.",
+  "packages": {
+   "apt": [
+    "default-jdk-headless"
+   ],
+   "apk": [
+    "openjdk21-jdk"
+   ],
+   "pacman": [
+    "jdk-openjdk"
+   ],
+   "dnf": [
+    "java-latest-openjdk-devel"
+   ],
+   "zypper": [
+    "java-21-openjdk-devel"
+   ]
+  },
+  "archive": {
+   "version": "3.10.1",
+   "dir": "/opt/scala",
+   "strip": 1,
+   "links": [],
+   "all": {
+    "url": "https://github.com/scala/scala3/releases/download/3.10.1/scala3-3.10.1.tar.gz",
+    "sha256": "02bffb7cb800138fc78f54a42fa802feac50918d2202f58d4cd781abf6e953c9",
+    "bytes": 178888418
+   }
+  },
+  "check": "javac /opt/scala/bin/scalac",
+  "load": 313,
+  "size": 847,
+  "sample": {
+   "name": "hello.scala",
+   "text": "// Asks for your name and works with shapes.\nimport scala.io.StdIn.readLine\n\nenum Shape:\n  case Circle(radius: Double)\n  case Rectangle(width: Double, height: Double)\n\ndef area(shape: Shape): Double = shape match\n  case Shape.Circle(r)       => math.Pi * r * r\n  case Shape.Rectangle(w, h) => w * h\n\n@main def hello(): Unit =\n  print(\"What is your name? \")\n  val name = readLine()\n  println(s\"Hello, $name!\")\n\n  val shapes = List(Shape.Circle(1), Shape.Rectangle(2, 3))\n  for shape <- shapes do println(f\"$shape has an area of ${area(shape)}%.2f\")\n"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.scala):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "abstract case catch class def do else enum export extends extension final finally for given if implicit import inline lazy match new object opaque open override package private protected return sealed super then this throw trait try type using val var while with yield",
+   "types": "Any Array Boolean Char Double Float Int List Long Map Nothing Option Seq Set Some String Unit Vector println print",
+   "constants": "true false null None Nil"
+  }
+ },
+ {
+  "id": "haskell",
+  "name": "Haskell",
+  "badge": "λ",
+  "colour": "#7A5FA8",
+  "exts": [
+   "hs",
+   "lhs"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "Purely functional. Good for learning to think in functions.",
+  "packages": {
+   "apt": [
+    "ghc"
+   ],
+   "apk": [
+    "ghc"
+   ],
+   "pacman": [
+    "ghc"
+   ],
+   "dnf": [
+    "ghc"
+   ],
+   "zypper": [
+    "ghc"
+   ]
+  },
+  "check": "ghc",
+  "load": 142,
+  "size": 980,
+  "sample": {
+   "name": "hello.hs",
+   "text": "-- Asks for your name and lists prime numbers.\nimport System.IO\n\n-- A list that never ends. Haskell only works out what is needed.\nprimes :: [Int]\nprimes = sieve [2 ..]\n  where\n    sieve (p : rest) = p : sieve [n | n <- rest, n `mod` p /= 0]\n    sieve [] = []\n\nmain :: IO ()\nmain = do\n  putStr \"What is your name? \"\n  hFlush stdout\n  name <- getLine\n  putStrLn (\"Hello, \" ++ name ++ \"!\")\n  putStrLn (\"Ten primes: \" ++ show (take 10 primes))\n"
+  },
+  "repl": "ghci",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.l?hs):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "--"
+   ],
+   "block": [
+    [
+     "{-",
+     "-}"
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "case class data default deriving do else family forall foreign if import in infix infixl infixr instance let module newtype of qualified then type where",
+   "types": "Bool Char Double Either Float Int Integer IO Maybe Ordering String Eq Ord Show Read Functor Monad map filter foldr putStrLn print getLine",
+   "constants": "True False Nothing Just Left Right"
+  }
+ },
+ {
+  "id": "zig",
+  "name": "Zig",
+  "badge": "Zg",
+  "colour": "#F2A03D",
+  "exts": [
+   "zig"
+  ],
+  "names": [],
+  "group": "Systems",
+  "about": "A small, modern language close to the machine.",
+  "packages": {
+   "apt": [],
+   "apk": [],
+   "pacman": [],
+   "dnf": [],
+   "zypper": []
+  },
+  "archive": {
+   "version": "0.17.1",
+   "dir": "/opt/zig",
+   "strip": 1,
+   "links": [
+    "zig"
+   ],
+   "static": true,
+   "arm64": {
+    "url": "https://ziglang.org/download/0.17.1/zig-aarch64-linux-0.17.1.tar.xz",
+    "sha256": "a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795",
+    "bytes": 52977364
+   },
+   "amd64": {
+    "url": "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz",
+    "sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a",
+    "bytes": 57411036
+   }
+  },
+  "check": "zig",
+  "load": 57,
+  "size": 170,
+  "sample": {
+   "name": "hello.zig",
+   "text": "// Adds up numbers and handles a mistake.\nconst std = @import(\"std\");\n\n// This function gives back a number or an error.\nfn divide(a: i32, b: i32) !i32 {\n    if (b == 0) return error.DivisionByZero;\n    return @divTrunc(a, b);\n}\n\npub fn main() void {\n    const numbers = [_]i32{ 4, 8, 15, 16, 23, 42 };\n    var sum: i32 = 0;\n    for (numbers) |n| sum += n;\n    std.debug.print(\"The sum is {d}\\n\", .{sum});\n\n    for ([_]i32{ 2, 0 }) |b| {\n        const result = divide(sum, b) catch {\n            std.debug.print(\"Nothing can be divided by {d}\\n\", .{b});\n            continue;\n        };\n        std.debug.print(\"{d} / {d} = {d}\\n\", .{ sum, b, result });\n    }\n}\n"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.zig):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "align and anyframe anytype asm break catch comptime const continue defer else enum errdefer error export extern fn for if inline noalias or orelse packed pub return struct switch test threadlocal try union unreachable usingnamespace var volatile while",
+   "types": "bool f16 f32 f64 i8 i16 i32 i64 isize u8 u16 u32 u64 usize void type anyerror noreturn",
+   "constants": "true false null undefined"
+  }
+ },
+ {
+  "id": "nim",
+  "name": "Nim",
+  "badge": "Nm",
+  "colour": "#E3C22F",
+  "exts": [
+   "nim"
+  ],
+  "names": [],
+  "group": "Systems",
+  "about": "Reads like Python and runs like C.",
+  "packages": {
+   "apt": [
+    "nim",
+    "gcc",
+    "libc6-dev"
+   ],
+   "apt:trixie": [],
+   "apt:jammy": [],
+   "apk": [
+    "nim",
+    "gcc",
+    "musl-dev"
+   ],
+   "pacman": [
+    "nim",
+    "gcc"
+   ],
+   "zypper": [
+    "nim",
+    "gcc"
+   ]
+  },
+  "check": "nim gcc",
+  "load": 57,
+  "size": 200,
+  "sample": {
+   "name": "hello.nim",
+   "text": "# Asks for your name and works with a sequence.\nimport std/[strutils, sequtils]\n\nstdout.write \"What is your name? \"\nlet name = stdin.readLine()\necho \"Hello, \", name.capitalizeAscii(), \"!\"\n\nvar numbers = @[3, 1, 4, 1, 5]\nnumbers.add(9)\n\n# it stands for each element in turn.\necho \"Doubled: \", numbers.mapIt(it * 2)\necho \"Even: \", numbers.filterIt(it mod 2 == 0)\n"
+  },
+  "error": "([^\\s:()\\\"']+\\.nim)\\((\\d+),? ?(\\d+)?\\)",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [
+    [
+     "#[",
+     "]#"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "addr and as asm bind block break case cast const continue converter defer discard distinct div do elif else end enum except export finally for from func if import in include interface is isnot iterator let macro method mixin mod nil not notin object of or out proc ptr raise ref return shl shr static template try tuple type using var when while xor yield",
+   "types": "array bool char float int seq set string echo len stdin stdout",
+   "constants": "true false nil"
+  }
+ },
+ {
+  "id": "assembly",
+  "name": "Assembly",
+  "badge": "asm",
+  "colour": "#8D99AE",
+  "exts": [
+   "s",
+   "S",
+   "asm"
+  ],
+  "names": [],
+  "group": "Systems",
+  "about": "The language of the processor itself.",
+  "packages": {
+   "apt": [
+    "gcc",
+    "libc6-dev"
+   ],
+   "apk": [
+    "gcc",
+    "musl-dev"
+   ],
+   "pacman": [
+    "gcc"
+   ],
+   "dnf": [
+    "gcc",
+    "glibc-devel"
+   ],
+   "zypper": [
+    "gcc",
+    "glibc-devel"
+   ]
+  },
+  "check": "gcc",
+  "load": 53,
+  "size": 185,
+  "sample": {
+   "name": "hello.S",
+   "text": "// Prints a line, using nothing but the Linux kernel.\n// Phones have an ARM processor and PCs another one, so there are two versions.\n        .section .rodata\ntext:   .ascii \"Hello from the processor\\n\"\n        .equ length, . - text\n\n        .text\n        .global main\nmain:\n#ifdef __aarch64__\n        mov     x0, #1          // 1 is the screen\n        adr     x1, text        // what to print\n        mov     x2, #length     // how many letters\n        mov     x8, #64         // 64 means write\n        svc     #0              // ask the kernel\n        mov     w0, #0          // everything went well\n        ret\n#else\n        mov     $1, %edi        // 1 is the screen\n        lea     text(%rip), %rsi // what to print\n        mov     $length, %edx   // how many letters\n        mov     $1, %eax        // 1 means write\n        syscall                 // ask the kernel\n        xor     %eax, %eax      // everything went well\n        ret\n#endif\n        .section .note.GNU-stack,\"\",%progbits\n"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.(?:s|S|asm)):(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//",
+    "#",
+    ";"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "mov movz movk add sub mul div udiv sdiv cmp b bl br ret beq bne blt bgt cbz cbnz ldr str ldp stp adr adrp svc push pop call jmp je jne jl jg jz jnz lea xor and or inc dec syscall nop int",
+   "types": "x0 x1 x2 x3 x4 x5 x6 x7 x8 x16 x29 x30 w0 w1 w2 sp lr rax rbx rcx rdx rsi rdi rsp rbp r8 r9 r10 eax ebx ecx edx al",
+   "constants": ".text .data .bss .section .global .globl .ascii .asciz .byte .word .quad .align .equ"
+  }
+ },
+ {
+  "id": "fortran",
+  "name": "Fortran",
+  "badge": "Fo",
+  "colour": "#8157B0",
+  "exts": [
+   "f90",
+   "f95",
+   "f03",
+   "f08",
+   "f",
+   "for"
+  ],
+  "names": [],
+  "group": "Science",
+  "about": "The oldest language still used for heavy calculations.",
+  "packages": {
+   "apt": [
+    "gfortran"
+   ],
+   "apk": [
+    "gfortran",
+    "musl-dev"
+   ],
+   "pacman": [
+    "gcc-fortran"
+   ],
+   "dnf": [
+    "gcc-gfortran"
+   ],
+   "zypper": [
+    "gcc-fortran"
+   ]
+  },
+  "check": "gfortran",
+  "load": 64,
+  "size": 222,
+  "sample": {
+   "name": "hello.f90",
+   "text": "! Asks for a number and prints its square root and factorial.\nprogram hello\n    implicit none\n    integer :: n, i\n    integer(8) :: product\n\n    write (*, '(a)', advance='no') \"Give me a number from 1 to 20: \"\n    read (*, *) n\n\n    product = 1\n    do i = 2, n\n        product = product * i\n    end do\n\n    print '(a, f8.4)', \"Its square root is\", sqrt(real(n))\n    print *, \"Its factorial is\", product\nend program hello\n"
+  },
+  "input": "7\n",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.[fF](?:90|95|03|08|or)?):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "!"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": false,
+   "keywords": "allocatable allocate call case contains cycle deallocate dimension do else elseif end enddo endif exit function if implicit in inout intent interface module none only out parameter print procedure program read recursive result return save select stop subroutine then type use where while write",
+   "types": "character complex double integer logical precision real sum size sqrt mod abs",
+   "constants": ".true. .false."
+  }
+ },
+ {
+  "id": "pascal",
+  "name": "Pascal",
+  "badge": "Pa",
+  "colour": "#3C8DAD",
+  "exts": [
+   "pas",
+   "pp",
+   "lpr"
+  ],
+  "names": [],
+  "group": "Classics",
+  "about": "Made for learning. Clear and strict.",
+  "packages": {
+   "apt": [
+    "fp-compiler"
+   ],
+   "pacman": [
+    "fpc"
+   ],
+   "dnf": [
+    "fpc"
+   ],
+   "zypper": [
+    "fpc"
+   ]
+  },
+  "check": "fpc",
+  "load": 15,
+  "size": 87,
+  "sample": {
+   "name": "hello.pas",
+   "text": "{ Asks for your name and prints a triangle. }\nprogram Hello;\n\nvar\n  name: string;\n  row: integer;\n\n{ Gives back the same letter several times. }\nfunction Line(count: integer): string;\nbegin\n  Line := StringOfChar('*', count);\nend;\n\nbegin\n  write('What is your name? ');\n  readln(name);\n  writeln('Hello, ', name, '!');\n\n  for row := 1 to 5 do\n    writeln(Line(row));\nend.\n"
+  },
+  "error": "([^\\s:()\\\"']+\\.(?:pas|pp|lpr))\\((\\d+)(?:,(\\d+))?\\)",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "{",
+     "}"
+    ],
+    [
+     "(*",
+     "*)"
+    ]
+   ],
+   "strings": [
+    "'"
+   ],
+   "case": false,
+   "keywords": "and array as begin case class const constructor destructor div do downto else end except finally for function goto if implementation in inherited interface mod nil not object of or packed private procedure program property protected public record repeat set shl shr then to try type unit until uses var while with xor",
+   "types": "boolean byte char double integer longint real string text ansistring writeln write readln read length",
+   "constants": "true false nil"
+  }
+ },
+ {
+  "id": "d",
+  "name": "D",
+  "badge": "D",
+  "colour": "#B8434E",
+  "exts": [
+   "d",
+   "di"
+  ],
+  "names": [],
+  "group": "Systems",
+  "about": "Like C++, but tidier.",
+  "packages": {
+   "apt": [
+    "ldc",
+    "gcc",
+    "libc6-dev"
+   ],
+   "apk": [
+    "ldc",
+    "ldc-runtime",
+    "gcc",
+    "musl-dev",
+    "zlib-dev"
+   ],
+   "pacman": [
+    "ldc",
+    "gcc"
+   ],
+   "dnf": [
+    "ldc",
+    "gcc"
+   ],
+   "zypper": [
+    "ldc",
+    "gcc"
+   ]
+  },
+  "check": "ldc2 gcc",
+  "load": 102,
+  "size": 423,
+  "sample": {
+   "name": "hello.d",
+   "text": "// Asks for your name and passes a list through several steps.\nimport std.algorithm, std.range, std.stdio, std.string;\n\nvoid main()\n{\n    write(\"What is your name? \");\n    stdout.flush();\n    string name = readln().strip();\n    writeln(\"Hello, \", name, \"!\");\n\n    // Each step takes what the one before it gives.\n    auto result = iota(1, 20)\n        .filter!(n => n % 3 == 0)\n        .map!(n => n * n);\n    writeln(\"Squares of multiples of 3: \", result);\n}\n"
+  },
+  "error": "([^\\s:()\\\"']+\\.di?)[(:](\\d+)(?:,(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ],
+    [
+     "/+",
+     "+/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'",
+    "`"
+   ],
+   "case": true,
+   "keywords": "abstract alias align asm assert auto body break case cast catch class const continue debug default delegate delete deprecated do else enum export extern final finally for foreach foreach_reverse function goto if immutable import in inout interface invariant is lazy mixin module new nothrow out override package pragma private protected public pure ref return scope shared static struct super switch synchronized template this throw try typeof union unittest version while with",
+   "types": "bool byte char dchar double float int long real short string ubyte uint ulong ushort void wchar size_t writeln write readln",
+   "constants": "true false null"
+  }
+ },
+ {
+  "id": "ada",
+  "name": "Ada",
+  "badge": "Ad",
+  "colour": "#4F8A5B",
+  "exts": [
+   "adb",
+   "ads"
+  ],
+  "names": [],
+  "group": "Systems",
+  "about": "Built for planes and trains, where mistakes are not allowed.",
+  "packages": {
+   "apt": [
+    "gnat"
+   ],
+   "apk": [
+    "gcc-gnat",
+    "musl-dev"
+   ],
+   "pacman": [
+    "gcc-ada"
+   ],
+   "dnf": [
+    "gcc-gnat"
+   ],
+   "zypper": [
+    "gcc-ada"
+   ]
+  },
+  "check": "gnatmake",
+  "load": 72,
+  "size": 284,
+  "sample": {
+   "name": "hello.adb",
+   "text": "--  Asks for your name and counts, with numbers that cannot leave their range.\nwith Ada.Text_IO; use Ada.Text_IO;\n\nprocedure Hello is\n   type Floor is range 0 .. 5;\n   Current : Floor := 0;\nbegin\n   Put (\"What is your name? \");\n   declare\n      Name : constant String := Get_Line;\n   begin\n      Put_Line (\"Hello, \" & Name & \"!\");\n   end;\n\n   while Current < Floor'Last loop\n      Current := Current + 1;\n      Put_Line (\"Floor\" & Floor'Image (Current));\n   end loop;\n\n   --  One more would raise Constraint_Error instead of going on wrongly.\n   Put_Line (\"Top floor\");\nend Hello;\n"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.ad[bs]):(\\d+)(?::(\\d+))?",
+  "indent": "   ",
+  "lex": {
+   "line": [
+    "--"
+   ],
+   "block": [],
+   "strings": [
+    "\""
+   ],
+   "case": false,
+   "keywords": "abort abs abstract accept access aliased all and array at begin body case constant declare delay delta digits do else elsif end entry exception exit for function generic goto if in interface is limited loop mod new not null of or others out overriding package pragma private procedure protected raise range record rem renames requeue return reverse select separate some subtype synchronized tagged task terminate then type until use when while with xor",
+   "types": "Boolean Character Float Integer Natural Positive String Put Put_Line Get_Line New_Line",
+   "constants": "True False null"
+  }
+ },
+ {
+  "id": "cobol",
+  "name": "COBOL",
+  "badge": "CB",
+  "colour": "#2D6CB5",
+  "exts": [
+   "cob",
+   "cbl",
+   "cpy"
+  ],
+  "names": [],
+  "group": "Classics",
+  "about": "Banks have used it since 1959.",
+  "packages": {
+   "apt": [
+    "gnucobol3"
+   ],
+   "apt:focal": [
+    "gnucobol"
+   ],
+   "dnf": [
+    "gnucobol"
+   ],
+   "zypper": [
+    "gnucobol"
+   ]
+  },
+  "check": "cobc",
+  "load": 67,
+  "size": 234,
+  "sample": {
+   "name": "hello.cob",
+   "text": "*> Asks for your name and adds up a bill.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. HELLO.\n\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CUSTOMER  PIC X(20).\n01 PRICE     PIC 9(3)V99 VALUE 12.50.\n01 AMOUNT    PIC 9(2)    VALUE 3.\n01 TOTAL     PIC 9(5)V99.\n01 SHOWN     PIC ZZZZ9.99.\n\nPROCEDURE DIVISION.\n    DISPLAY \"What is your name? \" WITH NO ADVANCING.\n    ACCEPT CUSTOMER.\n    DISPLAY \"Hello, \" FUNCTION TRIM(CUSTOMER) \"!\".\n    MULTIPLY PRICE BY AMOUNT GIVING TOTAL.\n    MOVE TOTAL TO SHOWN.\n    DISPLAY \"Your bill: \" FUNCTION TRIM(SHOWN).\n    STOP RUN.\n"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.(?:cob|cbl|cpy)):(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "*>"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": false,
+   "keywords": "accept add call close compute data delete display divide division else end end-if end-perform end-read environment evaluate exit fd file from giving go identification if in initialize input into is linkage move multiply not occurs of open output perform pic picture procedure program program-id read redefines remainder rewrite run section select set stop string subtract than then thru times to until using value varying when with working-storage write advancing no",
+   "types": "integer packed-decimal comp comp-3 binary",
+   "constants": "zero zeros space spaces high-value low-value"
+  }
+ },
+ {
+  "id": "ocaml",
+  "name": "OCaml",
+  "badge": "ML",
+  "colour": "#E8842A",
+  "exts": [
+   "ml",
+   "mli"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "Functional, strict about types, and quick.",
+  "packages": {
+   "apt": [
+    "ocaml-nox"
+   ],
+   "apt:kali": [
+    "ocaml"
+   ],
+   "apk": [
+    "ocaml",
+    "gcc",
+    "musl-dev"
+   ],
+   "pacman": [
+    "ocaml",
+    "gcc"
+   ],
+   "dnf": [
+    "ocaml"
+   ],
+   "zypper": [
+    "ocaml"
+   ]
+  },
+  "check": "ocamlc|ocamlopt",
+  "load": 195,
+  "size": 656,
+  "sample": {
+   "name": "hello.ml",
+   "text": "(* Asks for your name and measures a tree. *)\ntype tree =\n  | Leaf\n  | Node of tree * int * tree\n\nlet rec insert x = function\n  | Leaf -> Node (Leaf, x, Leaf)\n  | Node (l, v, r) when x < v -> Node (insert x l, v, r)\n  | Node (l, v, r) -> Node (l, v, insert x r)\n\nlet rec depth = function\n  | Leaf -> 0\n  | Node (l, _, r) -> 1 + max (depth l) (depth r)\n\nlet () =\n  print_string \"What is your name? \";\n  let name = read_line () in\n  Printf.printf \"Hello, %s!\\n\" name;\n  let tree = List.fold_left (fun t x -> insert x t) Leaf [5; 2; 8; 1; 9; 3] in\n  Printf.printf \"The tree is %d levels deep.\\n\" (depth tree)\n"
+  },
+  "repl": "ocaml",
+  "error": "File \"([^\"]+)\", line (\\d+)(?:, characters (\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [],
+   "block": [
+    [
+     "(*",
+     "*)"
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "and as assert begin class constraint do done downto else end exception external for fun function functor if in include inherit initializer lazy let match method module mutable new nonrec object of open or private rec sig struct then to try type val virtual when while with",
+   "types": "bool char float int list option string unit array ref List String Printf print_endline print_string read_line",
+   "constants": "true false None Some"
+  }
+ },
+ {
+  "id": "elixir",
+  "name": "Elixir",
+  "badge": "Ex",
+  "colour": "#7D5BA6",
+  "exts": [
+   "ex",
+   "exs"
+  ],
+  "names": [
+   "mix.exs"
+  ],
+  "group": "Functional",
+  "about": "Runs many small tasks side by side.",
+  "packages": {
+   "apt": [
+    "elixir"
+   ],
+   "apk": [
+    "elixir"
+   ],
+   "pacman": [
+    "elixir"
+   ],
+   "dnf": [
+    "elixir"
+   ],
+   "zypper": [
+    "elixir"
+   ]
+  },
+  "check": "elixir",
+  "load": 21,
+  "size": 33,
+  "sample": {
+   "name": "hello.exs",
+   "text": "# Asks for your name and passes values along.\ndefmodule Text do\n  # The first version whose pattern fits is used.\n  def describe(0), do: \"nothing\"\n  def describe(n) when n < 5, do: \"a short name\"\n  def describe(_), do: \"a long name\"\nend\n\nname = IO.gets(\"What is your name? \") |> String.trim()\nIO.puts(\"Hello, #{name}! That is #{Text.describe(String.length(name))}.\")\n\n# The arrow hands the result to the next function.\n1..10\n|> Enum.filter(fn n -> rem(n, 2) == 0 end)\n|> Enum.map(fn n -> n * n end)\n|> Enum.join(\", \")\n|> IO.puts()\n"
+  },
+  "repl": "iex",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.exs?):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [
+    [
+     "\"\"\"",
+     "\"\"\""
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "after alias and case catch cond def defimpl defmacro defmodule defp defprotocol defstruct do else end fn for if import in not or quote raise receive require rescue super throw try unless unquote use when with",
+   "types": "Enum IO List Map String Integer Float Kernel Process Task Agent GenServer",
+   "constants": "true false nil"
+  }
+ },
+ {
+  "id": "erlang",
+  "name": "Erlang",
+  "badge": "Er",
+  "colour": "#B83998",
+  "exts": [
+   "erl",
+   "escript"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "Made for telephone networks that never stop.",
+  "packages": {
+   "apt": [
+    "erlang-base"
+   ],
+   "apk": [
+    "erlang28"
+   ],
+   "pacman": [
+    "erlang-core"
+   ],
+   "dnf": [
+    "erlang-erts",
+    "erlang-compiler"
+   ],
+   "zypper": [
+    "erlang"
+   ]
+  },
+  "check": "erlc erl",
+  "load": 10,
+  "size": 17,
+  "sample": {
+   "name": "hello.erl",
+   "text": "% Asks for your name and lets two processes talk.\n-module(hello).\n-export([main/0]).\n\nmain() ->\n    Name = string:trim(io:get_line(\"What is your name? \")),\n    io:format(\"Hello, ~ts!~n\", [Name]),\n\n    % spawn starts a process. It costs next to nothing.\n    Me = self(),\n    spawn(fun() -> Me ! {answer, lists:sum(lists:seq(1, 100))} end),\n    receive\n        {answer, Sum} -> io:format(\"The other process found ~p.~n\", [Sum])\n    end.\n"
+  },
+  "repl": "erl",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.erl):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "%"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "after and andalso begin bnot bor bsl bsr bxor case catch cond div end fun if let not of or orelse receive rem try when xor -module -export -import -define -record -include",
+   "types": "io lists maps string erlang",
+   "constants": "true false ok error undefined"
+  }
+ },
+ {
+  "id": "clojure",
+  "name": "Clojure",
+  "badge": "Cj",
+  "colour": "#5881D8",
+  "exts": [
+   "clj",
+   "cljc"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "A modern Lisp on the Java machine.",
+  "packages": {
+   "apt": [
+    "clojure",
+    "default-jdk-headless"
+   ],
+   "apk": [
+    "clojure",
+    "openjdk21-jre-headless"
+   ],
+   "pacman": [
+    "clojure"
+   ],
+   "dnf": [
+    "clojure"
+   ],
+   "zypper": [
+    "clojure"
+   ]
+  },
+  "check": "java clojure|clj|/usr/share/java/clojure.jar",
+  "load": 136,
+  "size": 308,
+  "sample": {
+   "name": "hello.clj",
+   "text": "; Asks for your name and works with a list.\n(print \"What is your name? \")\n(flush)\n(def person (read-line))\n(println (str \"Hello, \" person \"!\"))\n\n; A map holds names and values.\n(def prices {\"tea\" 2.5, \"coffee\" 3.2, \"cake\" 4.0})\n\n(doseq [[item price] (sort prices)]\n  (println item \"costs\" price))\n\n; ->> passes the result through each step.\n(println \"Together:\" (->> (vals prices) (reduce +)))\n"
+  },
+  "repl": "clojure",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.cljc?):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    ";"
+   ],
+   "block": [],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "case catch comp cond def defmacro defmulti defmethod defn defn- defonce defprotocol defrecord do doseq dotimes finally fn for if if-let if-not let loop ns new or and not partial quote recur reduce reify require throw try var when when-let when-not while",
+   "types": "atom assoc conj count filter first get inc into keys map max min nth print println range read-line rest sort str swap! vals vec",
+   "constants": "true false nil"
+  }
+ },
+ {
+  "id": "lisp",
+  "name": "Common Lisp",
+  "badge": "()",
+  "colour": "#A05A7C",
+  "exts": [
+   "lisp",
+   "lsp",
+   "cl"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "One of the oldest languages, still full of ideas.",
+  "packages": {
+   "apt": [
+    "sbcl"
+   ],
+   "apk": [
+    "sbcl"
+   ],
+   "pacman": [
+    "sbcl"
+   ],
+   "dnf": [
+    "sbcl"
+   ],
+   "zypper": [
+    "sbcl"
+   ]
+  },
+  "check": "sbcl",
+  "load": 10,
+  "size": 46,
+  "sample": {
+   "name": "hello.lisp",
+   "text": "; Asks for your name and builds a list.\n(format t \"What is your name? \")\n(finish-output)\n(let ((name (read-line)))\n  (format t \"Hello, ~a!~%\" name))\n\n(defun factorial (n)\n  (if (<= n 1)\n      1\n      (* n (factorial (- n 1)))))\n\n; Numbers can be as large as they like.\n(dolist (n '(5 10 25))\n  (format t \"~a! = ~a~%\" n (factorial n)))\n"
+  },
+  "repl": "sbcl",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.(?:lisp|lsp|cl)):(\\d+)",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    ";"
+   ],
+   "block": [
+    [
+     "#|",
+     "|#"
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": false,
+   "keywords": "and case cond defclass defconstant defgeneric defmacro defmethod defpackage defparameter defstruct defun defvar do dolist dotimes flet function handler-case if in-package lambda let let* loop not or progn quote return setf setq unless when",
+   "types": "append apply car cdr cons first format funcall length list mapcar max min nth print princ read-line reduce rest reverse second terpri",
+   "constants": "t nil"
+  }
+ },
+ {
+  "id": "scheme",
+  "name": "Scheme",
+  "badge": "Sm",
+  "colour": "#C0504D",
+  "exts": [
+   "scm",
+   "ss"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "A small and clean Lisp, used in many courses.",
+  "packages": {
+   "apt": [
+    "guile-3.0"
+   ],
+   "apk": [
+    "guile"
+   ],
+   "pacman": [
+    "guile"
+   ],
+   "dnf": [
+    "guile30"
+   ],
+   "zypper": [
+    "guile"
+   ]
+  },
+  "check": "guile|guile3.0|guile-3.0",
+  "load": 8,
+  "size": 54,
+  "sample": {
+   "name": "hello.scm",
+   "text": "; Asks for your name and makes functions out of functions.\n(use-modules (ice-9 rdelim))\n\n(display \"What is your name? \")\n(define name (read-line))\n(display (string-append \"Hello, \" name \"!\"))\n(newline)\n\n; This function gives back a new function.\n(define (adder amount)\n  (lambda (x) (+ x amount)))\n\n(define add-ten (adder 10))\n(display (map add-ten '(1 2 3)))\n(newline)\n"
+  },
+  "repl": "guile",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.(?:scm|ss)):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    ";"
+   ],
+   "block": [
+    [
+     "#|",
+     "|#"
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "and begin call/cc case cond define define-record-type define-syntax delay do else if lambda let let* letrec named-lambda not or quasiquote quote set! syntax-rules unless when",
+   "types": "append apply car cdr cons cadr display eq? equal? filter for-each length list map modulo newline null? number->string read reverse string-append vector zero?",
+   "constants": "#t #f"
+  }
+ },
+ {
+  "id": "racket",
+  "name": "Racket",
+  "badge": "Rk",
+  "colour": "#C9434F",
+  "exts": [
+   "rkt"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "A Lisp with a large library, made for teaching and for new languages.",
+  "packages": {
+   "apt": [
+    "racket"
+   ],
+   "apk": [
+    "racket"
+   ],
+   "dnf": [
+    "racket"
+   ],
+   "zypper": [
+    "racket"
+   ]
+  },
+  "check": "racket",
+  "load": 100,
+  "size": 414,
+  "sample": {
+   "name": "hello.rkt",
+   "text": "#lang racket/base\n; Asks for your name and works with a structure.\n(require racket/list)\n\n(struct pet (name age))\n\n(display \"What is your name? \")\n(flush-output)\n(printf \"Hello, ~a!\\n\" (read-line))\n\n(define pets (list (pet \"Luna\" 3) (pet \"Max\" 7) (pet \"Kiki\" 1)))\n\n; Sorts by age and shows each one.\n(for ([p (sort pets < #:key pet-age)])\n  (printf \"~a is ~a\\n\" (pet-name p) (pet-age p)))\n(printf \"The oldest is ~a.\\n\" (pet-name (argmax pet-age pets)))\n"
+  },
+  "repl": "racket",
+  "libs": {
+   "hint": "Name of a Racket package",
+   "get": "raco pkg install --auto %s"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.rkt):(\\d+)(?::(\\d+))?",
+  "indent": "  ",
+  "lex": {
+   "line": [
+    ";"
+   ],
+   "block": [
+    [
+     "#|",
+     "|#"
+    ]
+   ],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "and begin case cond define define-syntax do else for for/fold for/list if lambda let let* letrec match module not or provide quote require set! struct unless when with-handlers",
+   "types": "append apply car cdr cons display displayln empty filter first foldl hash hash-ref length list map newline printf range read-line rest reverse string-append vector",
+   "constants": "#t #f true false null"
+  }
+ },
+ {
+  "id": "prolog",
+  "name": "Prolog",
+  "badge": "?-",
+  "colour": "#C46A3A",
+  "exts": [
+   "pro",
+   "prolog",
+   "plg"
+  ],
+  "names": [],
+  "group": "Functional",
+  "about": "You state facts and rules, and it finds the answers.",
+  "packages": {
+   "apt": [
+    "swi-prolog-nox"
+   ],
+   "pacman": [
+    "swi-prolog"
+   ],
+   "dnf": [
+    "swi-prolog-core"
+   ],
+   "zypper": [
+    "swipl"
+   ]
+  },
+  "check": "swipl",
+  "load": 15,
+  "size": 57,
+  "sample": {
+   "name": "family.pro",
+   "text": "% Facts about a family.\nparent(anna, ben).\nparent(anna, clara).\nparent(ben, david).\nparent(clara, emma).\n\n% A rule: X is a grandparent of Z if there is somebody in between.\ngrandparent(X, Z) :- parent(X, Y), parent(Y, Z).\nsibling(X, Y) :- parent(P, X), parent(P, Y), X \\= Y.\n\n:- initialization(main, main).\n\nmain :-\n    writeln('Grandchildren of Anna:'),\n    forall(grandparent(anna, Who), (write('- '), writeln(Who))),\n    ( sibling(ben, clara) -> writeln('Ben and Clara are siblings.') ; true ).\n"
+  },
+  "repl": "swipl",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.(?:pro|prolog|plg|pl)):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "%"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "is mod rem not dynamic discontiguous initialization module use_module consult halt fail findall forall bagof setof assertz retract member append length write writeln format nl read_term",
+   "types": "",
+   "constants": "true false"
+  }
+ },
+ {
+  "id": "tcl",
+  "name": "Tcl",
+  "badge": "Tc",
+  "colour": "#B5793A",
+  "exts": [
+   "tcl"
+  ],
+  "names": [],
+  "group": "Web and scripts",
+  "about": "A simple language for gluing programs together.",
+  "packages": {
+   "apt": [
+    "tcl"
+   ],
+   "apk": [
+    "tcl"
+   ],
+   "pacman": [
+    "tcl"
+   ],
+   "dnf": [
+    "tcl"
+   ],
+   "zypper": [
+    "tcl"
+   ]
+  },
+  "check": "tclsh|tclsh8.6",
+  "load": 1,
+  "size": 6,
+  "sample": {
+   "name": "hello.tcl",
+   "text": "# Asks for your name and counts letters.\nputs -nonewline \"What is your name? \"\nflush stdout\ngets stdin name\nputs \"Hello, $name!\"\n\nproc countLetters {text} {\n    foreach letter [split $text \"\"] {\n        dict incr count $letter\n    }\n    return $count\n}\n\n# Square brackets run a command and use its result.\ndict for {letter times} [countLetters \"banana\"] {\n    puts \"$letter appears $times time(s)\"\n}\n"
+  },
+  "repl": "tclsh",
+  "error": "file \"([^\"]+)\" line (\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [],
+   "strings": [
+    "\""
+   ],
+   "case": true,
+   "keywords": "after append array break catch close continue dict else elseif eval expr exec for foreach format gets global if incr info join lappend lindex list llength lrange lsort namespace open package proc puts read regexp regsub return set split source string switch unset uplevel upvar while",
+   "types": "",
+   "constants": "true false stdin stdout stderr"
+  }
+ },
+ {
+  "id": "groovy",
+  "name": "Groovy",
+  "badge": "Gv",
+  "colour": "#5A9AB5",
+  "exts": [
+   "groovy",
+   "gvy",
+   "gradle"
+  ],
+  "names": [],
+  "group": "Web and scripts",
+  "about": "Java with less to type.",
+  "packages": {
+   "apt": [
+    "default-jdk-headless",
+    "unzip"
+   ],
+   "apk": [
+    "openjdk21-jdk",
+    "unzip"
+   ],
+   "pacman": [
+    "jdk-openjdk",
+    "unzip"
+   ],
+   "dnf": [
+    "java-latest-openjdk-devel",
+    "unzip"
+   ],
+   "zypper": [
+    "java-21-openjdk-devel",
+    "unzip"
+   ]
+  },
+  "archive": {
+   "version": "4.0.34",
+   "dir": "/opt/groovy",
+   "strip": 1,
+   "links": [],
+   "all": {
+    "url": "https://archive.apache.org/dist/groovy/4.0.34/distribution/apache-groovy-binary-4.0.34.zip",
+    "sha256": "38c7fd08165b8e9fd756ce6301813de1a99b06dff32086fb55a56eb72c7472fa",
+    "bytes": 30409341
+   }
+  },
+  "check": "java /opt/groovy/lib/groovy-4*.jar",
+  "load": 165,
+  "size": 402,
+  "sample": {
+   "name": "hello.groovy",
+   "text": "// Asks for your name and works with a list.\nprint \"What is your name? \"\ndef name = System.in.newReader().readLine()\nprintln \"Hello, $name!\"\n\ndef fruits = [\"pear\", \"apple\", \"cherry\"]\n\n// A closure is a piece of code in curly brackets. it is the current item.\nfruits.sort().each { println \"- ${it.capitalize()}\" }\n\ndef lengths = fruits.collectEntries { [it, it.size()] }\nprintln \"Longest: ${lengths.max { it.value }.key}\"\n"
+  },
+  "error": "([^\\s:()\\\"']+\\.(?:groovy|gvy)): ?(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "abstract as assert break case catch class const continue def default do else enum extends final finally for goto if implements import in instanceof interface native new package private protected public return static super switch synchronized this throw throws trait transient try var void volatile while",
+   "types": "boolean byte char double float int long short String Integer List Map BigDecimal println print",
+   "constants": "true false null it"
+  }
+ },
+ {
+  "id": "forth",
+  "name": "Forth",
+  "badge": "4th",
+  "colour": "#7F8FA6",
+  "exts": [
+   "fth",
+   "4th",
+   "fs"
+  ],
+  "names": [],
+  "group": "Classics",
+  "about": "You put numbers on a pile, and words work on them.",
+  "packages": {
+   "apt": [
+    "gforth"
+   ],
+   "apt:trixie": [],
+   "dnf": [
+    "gforth"
+   ]
+  },
+  "check": "gforth",
+  "load": 1,
+  "size": 3,
+  "sample": {
+   "name": "hello.fth",
+   "text": "\\ Numbers go on a pile. Words take them from there.\n: square ( n -- n*n )  dup * ;\n: stars ( n -- )  0 ?do [char] * emit loop ;\n\n.\" Hello from Forth\" cr\n\n\\ Prints 1 to 5 with their squares.\n: squares ( -- )\n  6 1 do\n    i . .\" squared is \" i square . cr\n  loop ;\nsquares\n\n: triangle ( n -- )  1+ 1 do i stars cr loop ;\n4 triangle\n"
+  },
+  "repl": "gforth",
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.(?:fth|4th|fs)):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "\\"
+   ],
+   "block": [
+    [
+     "(",
+     ")"
+    ]
+   ],
+   "strings": [],
+   "case": false,
+   "keywords": ": ; if else then do loop +loop begin until while repeat again exit recurse variable constant create does> allot here",
+   "types": "dup drop swap over rot nip tuck emit cr space spaces type . u. .s @ ! + - * / mod abs min max i j",
+   "constants": "true false"
+  }
+ },
+ {
+  "id": "awk",
+  "name": "Awk",
+  "badge": "Aw",
+  "colour": "#6B8E4E",
+  "exts": [
+   "awk"
+  ],
+  "names": [],
+  "group": "Web and scripts",
+  "about": "Reads text line by line and pulls out what you need.",
+  "packages": {
+   "apt": [
+    "gawk"
+   ],
+   "apk": [
+    "gawk"
+   ],
+   "pacman": [
+    "gawk"
+   ],
+   "dnf": [
+    "gawk"
+   ],
+   "zypper": [
+    "gawk"
+   ]
+  },
+  "check": "gawk",
+  "load": 1,
+  "size": 1,
+  "sample": {
+   "name": "hello.awk",
+   "text": "# Asks for your name and adds up a table.\nBEGIN {\n    printf \"What is your name? \"\n    getline name < \"-\"\n    print \"Hello, \" name \"!\"\n\n    table = \"tea 2.50 3\\ncoffee 3.20 2\\ncake 4.00 1\"\n\n    # Splits the table into lines, and each line into its words.\n    lines = split(table, line, \"\\n\")\n    for (i = 1; i <= lines; i++) {\n        split(line[i], word, \" \")\n        sum = word[2] * word[3]\n        total += sum\n        printf \"%-8s %6.2f\\n\", word[1], sum\n    }\n    printf \"%-8s %6.2f\\n\", \"total\", total\n}\n"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.awk):(\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "/"
+   ],
+   "case": true,
+   "keywords": "BEGIN BEGINFILE END ENDFILE break case continue default delete do else exit for func function getline if in next nextfile return switch while print printf",
+   "types": "close gsub gensub index int length match rand sin cos split sprintf srand strftime sub substr system systime tolower toupper",
+   "constants": "NF NR FNR FS OFS ORS RS FILENAME ENVIRON"
+  }
+ },
+ {
+  "id": "objectivec",
+  "name": "Objective-C",
+  "badge": "OC",
+  "colour": "#6E8CC8",
+  "exts": [
+   "mm"
+  ],
+  "names": [],
+  "group": "Systems",
+  "about": "What iPhone apps were written in before Swift. Uses GNUstep here.",
+  "packages": {
+   "apt": [
+    "gobjc",
+    "libgnustep-base-dev"
+   ],
+   "dnf": [
+    "gcc-objc",
+    "gnustep-base-devel"
+   ]
+  },
+  "check": "gcc gnustep-config",
+  "load": 90,
+  "size": 341,
+  "sample": {
+   "name": "hello.m",
+   "text": "// A class with one value of its own and one method.\n#import <Foundation/Foundation.h>\n\n@interface Dog : NSObject\n{\n    NSString *name;\n}\n- (id)initWithName:(NSString *)text;\n- (void)barkTimes:(int)times;\n@end\n\n@implementation Dog\n- (id)initWithName:(NSString *)text {\n    self = [super init];\n    if (self) name = [text copy];\n    return self;\n}\n\n- (void)barkTimes:(int)times {\n    for (int i = 0; i < times; i++) {\n        printf(\"%s says woof\\n\", [name UTF8String]);\n    }\n}\n@end\n\nint main(void) {\n    // The pool gives memory back at the end.\n    NSAutoreleasePool *pool = [NSAutoreleasePool new];\n\n    // Square brackets send a message to an object.\n    Dog *dog = [[[Dog alloc] initWithName:@\"Rex\"] autorelease];\n    [dog barkTimes:2];\n\n    NSArray *words = [NSArray arrayWithObjects:@\"one\", @\"two\", @\"three\", nil];\n    printf(\"%s\\n\", [[words componentsJoinedByString:@\", \"] UTF8String]);\n\n    [pool drain];\n    return 0;\n}\n"
+  },
+  "error": "([^\\s:()\\\"'\\[\\]]+\\.mm?):(\\d+)(?::(\\d+))?",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//"
+   ],
+   "block": [
+    [
+     "/*",
+     "*/"
+    ]
+   ],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "auto break case const continue default do else enum extern for goto if inline register restrict return sizeof static struct switch typedef union volatile while #include #define #ifdef #ifndef #endif #if #else #pragma @interface @implementation @end @property @protocol @class @selector @autoreleasepool @synthesize @import #import self super id nonatomic strong weak copy",
+   "types": "char double float int long short signed unsigned void bool size_t FILE int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t BOOL NSArray NSDictionary NSInteger NSLog NSMutableArray NSNumber NSObject NSString",
+   "constants": "YES NO nil NULL"
+  }
+ },
+ {
+  "id": "basic",
+  "name": "BASIC",
+  "badge": "BA",
+  "colour": "#C98B2B",
+  "exts": [
+   "bas"
+  ],
+  "names": [],
+  "group": "Classics",
+  "about": "The language of the first home computers.",
+  "packages": {
+   "apt": [
+    "yabasic"
+   ],
+   "apk": [
+    "yabasic"
+   ]
+  },
+  "check": "yabasic",
+  "load": 1,
+  "size": 5,
+  "sample": {
+   "name": "hello.bas",
+   "text": "rem Asks for your name and prints a times table.\ninput \"What is your name? \" name$\nprint \"Hello, \", name$, \"!\"\n\nfor i = 1 to 5\n  print i, \" x 6 = \", i * 6\nnext i\n\nrem Names that end with a dollar sign hold text.\nsub backwards$(text$)\n  local i, result$\n  for i = len(text$) to 1 step -1\n    result$ = result$ + mid$(text$, i, 1)\n  next i\n  return result$\nend sub\n\nprint \"Backwards: \", backwards$(name$)\n"
+  },
+  "repl": "yabasic",
+  "error": "in ([^\\s,]+\\.bas), line (\\d+)",
+  "indent": "    ",
+  "lex": {
+   "line": [
+    "//",
+    "rem ",
+    "'"
+   ],
+   "block": [],
+   "strings": [
+    "\""
+   ],
+   "case": false,
+   "keywords": "and break case continue data default dim do else elsif elseif end endif end if exit export fi for gosub goto if input let local loop next not on open or print read rem repeat restore return step sub switch then to until using wend while",
+   "types": "abs asc chr$ cos int left$ len lower$ max mid$ min mod ran right$ sin sqrt str$ upper$ val",
+   "constants": ""
+  }
+ },
+ {
+  "id": "brainfuck",
+  "name": "Brainfuck",
+  "badge": "+-",
+  "colour": "#9AA0A6",
+  "exts": [
+   "bf",
+   "b"
+  ],
+  "names": [],
+  "group": "Classics",
+  "about": "Only eight commands. A puzzle more than a tool.",
+  "packages": {
+   "apt": [
+    "beef"
+   ]
+  },
+  "check": "beef",
+  "load": 1,
+  "size": 5,
+  "sample": {
+   "name": "hello.bf",
+   "text": "Prints a word: everything except the eight commands is a comment\n\n++++++++          put 8 into cell 0\n[                 repeat until cell 0 is empty\n  > +++++++++     add 9 to cell 1\n  > ++++++++++++  add 12 to cell 2 (and so on)\n  > +++++++++++++\n  > ++++\n  <<<< -          one less in cell 0\n]\n> .               H is letter 72\n> +++++ .         e is letter 101\n> ++++ . .        l is letter 108 (twice)\n+++ .             o is letter 111\n> + .             and an exclamation mark\n> ++++++++++ .     10 starts a new line\n"
+  },
+  "error": "",
+  "indent": "    ",
+  "lex": {
+   "line": [],
+   "block": [],
+   "strings": [],
+   "case": true,
+   "keywords": "+ - < > [ ] . ,",
+   "types": "",
+   "constants": ""
+  }
+ },
+ {
+  "id": "make",
+  "name": "Make and CMake",
+  "badge": "Mk",
+  "colour": "#7B8794",
+  "exts": [
+   "mk",
+   "cmake"
+  ],
+  "names": [
+   "Makefile",
+   "makefile",
+   "GNUmakefile",
+   "CMakeLists.txt"
+  ],
+  "group": "Systems",
+  "about": "Builds bigger projects from many files.",
+  "packages": {
+   "apt": [
+    "make",
+    "cmake",
+    "g++"
+   ],
+   "apk": [
+    "make",
+    "cmake",
+    "g++"
+   ],
+   "pacman": [
+    "make",
+    "cmake",
+    "gcc"
+   ],
+   "dnf": [
+    "make",
+    "cmake",
+    "gcc-c++"
+   ],
+   "zypper": [
+    "make",
+    "cmake",
+    "gcc-c++"
+   ]
+  },
+  "check": "make cmake g++",
+  "load": 94,
+  "size": 331,
+  "sample": {
+   "name": "Makefile",
+   "text": "# Run starts the first target. A line below a target begins with a tab.\nname = world\n\nhello: message.txt\n\t@cat message.txt\n\n# This file is only made again when the Makefile changed.\nmessage.txt: Makefile\n\t@echo \"Hello, $(name)!\" > message.txt\n\n.PHONY: hello\n"
+  },
+  "error": "([^\\s:()\\\"']+):(\\d+)(?::(\\d+))?: ",
+  "indent": "\t",
+  "lex": {
+   "line": [
+    "#"
+   ],
+   "block": [],
+   "strings": [
+    "\"",
+    "'"
+   ],
+   "case": true,
+   "keywords": "define else endef endif export ifdef ifeq ifndef ifneq include override unexport add_executable add_library add_subdirectory cmake_minimum_required find_package project set target_include_directories target_link_libraries option message if elseif endfunction function foreach endforeach",
+   "types": "CC CFLAGS CXX CXXFLAGS LDFLAGS LDLIBS PHONY",
+   "constants": "ON OFF TRUE FALSE"
+  }
+ }
+]

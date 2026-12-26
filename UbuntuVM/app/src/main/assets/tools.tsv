@@ -1,0 +1,896 @@
+# Kali's tools, for the vm-tools command and the Tools page of the phone layout. One line each, sorted by package name, fields separated by tabs:
+# package, groups, limits on a phone, kind (window, files or nothing), what shows its help or opens it ("=" is "package -h"), more programs in it, Kali's description.
+# The machine's own package index adds the sizes, and any tool that is newer than this list. A tool it lacks is not made for this processor.
+# "@" is a group: key, title. "=" says which group belongs to a package set of Kali. "!" is the text of a limit; if the program after it is there, the text behind that counts.
+# "-" lists what is in Kali's sets without being a tool.
+@info	Information gathering
+@vuln	Vulnerability analysis
+@web	Websites
+@db	Databases
+@pass	Passwords
+@wifi	Wi-Fi
+@bt	Bluetooth
+@sniff	Sniffing and spoofing
+@exploit	Exploitation
+@post	Post exploitation
+@win	Windows networks
+@re	Reverse engineering
+@android	Android apps
+@forensics	Forensics
+@crypto	Encryption and hidden data
+@hw	Hardware
+@sdr	Radio
+@rfid	RFID and NFC
+@voip	Internet telephony
+@social	Social engineering
+@cloud	Cloud and containers
+@report	Reporting and notes
+@protect	Protection
+@ai	AI assistants
+@labs	Practice targets
+@base	Everyday programs
+@more	New in Kali
+=kali-tools-information-gathering	info
+=kali-tools-identify	info
+=kali-tools-vulnerability	vuln
+=kali-tools-fuzzing	vuln
+=kali-tools-web	web
+=kali-tools-database	db
+=kali-tools-passwords	pass
+=kali-tools-gpu	pass
+=kali-tools-802-11	wifi
+=kali-tools-wireless	wifi
+=kali-tools-bluetooth	bt
+=kali-tools-sniffing-spoofing	sniff
+=kali-tools-exploitation	exploit
+=kali-tools-post-exploitation	post
+=kali-tools-windows-resources	win
+=kali-tools-reverse-engineering	re
+=kali-tools-forensics	forensics
+=kali-tools-recover	forensics
+=kali-tools-respond	forensics
+=kali-tools-crypto-stego	crypto
+=kali-tools-hardware	hw
+=kali-tools-sdr	sdr
+=kali-tools-rfid	rfid
+=kali-tools-voip	voip
+=kali-tools-social-engineering	social
+=kali-tools-reporting	report
+=kali-tools-detect	protect
+=kali-tools-protect	protect
+!wifi	Needs a USB Wi-Fi adapter and the full virtual machine. Android does not let apps control the phone's own Wi-Fi.
+!wifirec	Reads saved recordings. Making one needs a USB Wi-Fi adapter and the full virtual machine.
+!bt	Needs a USB Bluetooth adapter and the full virtual machine. Android does not let Linux control the phone's own Bluetooth.
+!usb	Needs its own device, plugged into the phone.
+!connect	Uses normal connections here. Scans that build their own packets need the full virtual machine.
+!raw	Builds its own network packets, which Android does not allow. Use it in the full virtual machine.
+!rawpart	Some functions build their own network packets. Those only work in the full virtual machine.
+!record	Opens saved recordings. Listening to the network card needs the full virtual machine.	vm-capture	Opens saved recordings, and can record this machine's own traffic. That of other devices needs the full virtual machine.
+!lan	Has to see or answer other devices' traffic, which Android does not allow. Use it in the full virtual machine.
+!tun	Needs a network card of its own, which Android does not allow. Use it in the full virtual machine.
+!kernel	Needs parts of Linux that Android keeps from apps. Use it in the full virtual machine.
+!disk	Works on image files. The phone's own storage and cards cannot be read directly.
+!windows	Made for Windows. It is only stored here.
+!wine	Made for Windows and PC processors. It does not run on a phone.
+!page	Shows its pages in a browser, also in the phone's own.
+!container	Needs a container service such as Docker, which cannot run here.
+!heavy	Big, and slow to start on a phone. Give the machine at least 2 GB of memory.
+!vulkan	Needs a graphics driver that phones do not offer to Linux programs.
+!account	Needs an account or a key from the service it uses.
+!cpu	Uses the processor here, which is much slower than the graphics card of a PC.
+!gpu	Needs the graphics card of a PC.
+!here	Checks the system it runs on, here this machine and not the phone.
+!x11	Only works on the desktop.
+!top	Changes the look of the PC-style desktop.
+-	bluez-firmware firmware-linux-free dnsutils host md5deep dnscat2-client iputils-arping kismet-core ettercap-text-only python3-dfdatetime python3-dfvfs python3-dfwinreg python3-pyinstaller kali-community-wallpapers kali-wallpapers-all python3-requests
+0trace	info	raw		0trace.sh	0trace.sh	traceroute tool that can run within an existing TCP connection
+7zip	forensics			7z		7-Zip file archiver with a high compression ratio
+above	sniff	raw		=		Network security sniffer
+adaptixc2	post		window	adaptixclient	adaptixclient adaptixserver	extensible post-exploitation and adversarial emulation framework
+adb	android	usb		adb help		Android Debug Bridge
+aesfix	crypto			=		tool for correcting bit errors in an AES key schedule
+aeskeyfind	crypto			=		tool for locating AES keys in a captured memory image
+afflib-tools	forensics			affcat	affcat	Advanced Forensics Format Library (utilities)
+afl++	vuln			afl-fuzz -h	afl-fuzz	instrumentation-driven fuzzer for binary formats
+aircrack-ng	wifi	wifirec		aircrack-ng --help		wireless WEP/WPA cracking utilities
+airgeddon	wifi	wifi		airgeddon		multi-use bash script for Linux systems to audit wireless networks
+altdns	info			=		Subdomain discovery through alterations and permutations
+amap	info			=		next-generation scanning tool for pentesters
+amass	info			=		In-depth DNS Enumeration and Network Mapping
+android-sdk	android			=	adb	Software development kit for Android platform
+apache-users	web			apache-users		Enumerate usernames on systems with Apache UserDir module
+apache2	base			vm-service status apache2	apache2ctl	Apache HTTP Server
+apktool	re,android			apktool		tool for reverse engineering Android apk files
+apple-bleee	bt	bt		=		scripts to show what an attacker get from Apple devices
+arjun	web			=		HTTP parameter discovery suite
+armitage	exploit		window	armitage		Cyber attack management for Metasploit
+arp-scan	info	raw		=		arp scanning and fingerprinting tool
+arping	info	raw		arping --help		sends IP and/or ARP pings (to the MAC address)
+arpwatch	sniff	lan		=		Ethernet/FDDI station activity monitor
+arsenal-ng	base			arsenal-ng		Go-based command library equipped with 200+ cybersecurity cheat-sheets
+asleap	wifi	wifirec		=		A tool for exploiting Cisco LEAP networks
+assetfinder	info			=		Find domains and subdomains related to a given domain
+atftpd	base			=		advanced TFTP server
+autopsy	forensics	page		autopsy		graphical interface to SleuthKit
+autorecon	info,report	connect		autorecon --help		Multi-threaded network reconnaissance tool
+avrdude	hw	usb		=		software for programming Atmel AVR microcontrollers
+axel	base			axel --help		light command line download accelerator
+azurehound	win,cloud			azurehound		BloodHound data collector for Microsoft Azure
+b374k	web,post			=		Remote management tool
+bed	vuln			bed		A network protocol fuzzer
+beef-xss	web,exploit,social	page		beef-xss-start	beef-xss-start	Browser Exploitation Framework (BeEF)
+berate-ap	wifi	wifi		=		Script for orchestrating mana rogue Wi-Fi Access Points
+bettercap	sniff	lan		=		Complete, modular, portable and easily extensible MITM framework
+bettercap-ui	sniff	lan		=		bettercap's web UI
+bind9-dnsutils	info			dig -h	dig nslookup nsupdate	Clients provided with BIND 9
+bing-ip2hosts	info			=		Enumerate hostnames for an IP using bing.com
+binutils	re			objdump --help	objdump readelf strings nm	GNU assembler, linker and binary utilities
+binwalk	forensics,hw			=		tool library for analyzing binary blobs and executable code
+binwalk3	re,forensics,hw			=		tool library for analyzing binary blobs and executable code
+bloodhound	win	page,heavy		bloodhound-start	bloodhound-start bloodhound-stop bloodhound-setup	Six Degrees of Domain Admin, BloodHound CE
+bloodhound-ce-python	win			=		Python based ingestor for BloodHound CE
+bloodhound.py	win			bloodhound-python -h	bloodhound-python	ingestor for BloodHound, based on Impacket
+bloodyad	win			=		Active Directory privilege escalation framework
+blue-hydra	bt	bt		=		Bluetooth device discovery service
+bluelog	bt	bt		=		Bluetooth scanner and logger
+blueranger	bt	bt		blueranger		Simple Bash script to locate Bluetooth devices
+bluesnarfer	bt	bt		bluesnarfer		Bluesnarfing utility
+bluez	bt	bt		=		Bluetooth tools and daemons
+bopscrk	pass			=		Generate smart and powerful wordlists
+bpf-linker	base	kernel		=		simplify building modern BPF programs
+braa	info			=		Mass SNMP scanner
+bruteforce-luks	pass			=		Try to find a password of a LUKS encrypted volume
+bruteforce-salted-openssl	pass,crypto			=		try to find the passphrase for files encrypted with OpenSSL
+bruteforce-wallet	pass			=		try to find the password of an encrypted wallet file
+bruteshark	sniff,forensics			=		Network Forensic Analysis Tool (NFAT)
+brutespray	pass			=		Bruteforcing from various scanner output
+btop	base			btop		Modern and colorful command line resource monitor that shows usage and stats
+btscanner	bt	bt		btscanner --help		ncurses-based scanner for Bluetooth devices
+bulk-extractor	forensics			bulk_extractor -h	bulk_extractor	Extracts information without parsing filesystem
+bully	wifi	wifi		=		Implementation of the WPS brute force attack, written in C
+burpsuite	web	heavy	window	burpsuite		platform for security testing of web applications
+bytecode-viewer	re,android	heavy	window	bytecode-viewer		Java 8+ Jar & Android APK Reverse Engineering Suite
+cabextract	forensics			=		Microsoft Cabinet file unpacker
+cadaver	web			cadaver		command-line WebDAV client
+caido	web	heavy,account	window	caido		security auditing toolkit (desktop)
+caido-cli	web			=		security auditing toolkit (CLI)
+caldera	post	page,heavy		=		Scalable Automated Adversary Emulation Platform
+calicoctl	cloud			=		networking and network security solution for Kubernetes
+capstone-tool	re			cstool -h	cstool	lightweight multi-architecture disassembly framework - command line tool
+ccrypt	crypto			=		secure encryption and decryption of files and streams
+certgraph	info			=		tool to crawl the graph of certificate Alternate Names
+certi	win			=		Tool to ask certificates to ADCS and discover templates
+certipy-ad	win			=		Tool for attacking AD Certificate Services
+cewl	pass			=		custom word list generator
+cgpt	forensics,hw	disk		=		GPT manipulation tool with support for Chromium OS extensions
+chainsaw	forensics			=		Rapidly search and hunt through Windows forensic artefacts
+changeme	vuln,pass,exploit			=		Default credential scanner
+chaosreader	sniff,forensics			=		trace network sessions and export it to html format
+checksec	re			=		Bash script to test executable properties
+cherrytree	report		window	cherrytree		hierarchical note taking application
+chirp	sdr	usb	window	chirpw		Configuration tool for amateur radios
+chisel	post			chisel --help		fast TCP/UDP tunnel over HTTP
+chisel-common-binaries	post		files			Prebuilt binaries for chisel
+chkrootkit	forensics,protect	here		=		rootkit detector
+chntpw	pass,win			=		NT SAM password recovery utility
+chromium	base		window	chromium		web browser
+cifs-utils	base	kernel		=		Common Internet File System utilities
+cilium-cli	cloud	container		=		Cilium CLI
+cisco-auditing-tool	vuln			CAT --help	CAT	Scans Cisco routers for vulnerabilities
+cisco-global-exploiter	vuln			cge.pl	cge.pl	Simple and fast Cisco exploitation tool
+cisco-ocs	vuln			cisco-ocs		Mass Cisco scanner
+cisco-torch	vuln			cisco-torch --help		Cisco device scanner
+cisco7crack	pass			=		Crypt and decrypt the cisco type 7 passwords
+clamav	protect			clamscan -h		anti-virus utility for Unix - command-line interface
+clang	re,base			clang --help	clang++	C, C++ and Objective-C compiler (LLVM based), clang binary
+cloud-enum	cloud			=		Multi-cloud open source intelligence tool
+cloudbrute	cloud			=		Awesome cloud enumerator
+cmospwd	pass			=		decrypt BIOS passwords from CMOS
+cmseek	web			=		CMS Detection and Exploitation suite
+cntlm	base			=		Fast NTLM authentication proxy with tunneling
+code-oss	base	heavy	window	code-oss		Open Source package of vscode
+coercer	win			=		coerce a Windows server to authenticate on an arbitrary machine
+colly	web			=		Elegant Scraper and Crawler Framework for Golang
+commix	web			=		automated tool for detecting OS command injection vulnerabilities
+copy-router-config	vuln			copy-router-config.pl	copy-router-config.pl merge-router-config.pl	Copies Cisco configs via SNMP
+cosign	cloud			=		Code signing/transparency for containers and binaries
+cowpatty	wifi	wifirec		=		Brute-force WPA dictionary attack
+crack	pass			Crack -h		Password guessing program (crypt() variant)
+crackle	pass,bt			crackle		Crack and decrypt BLE encryption
+crackmapexec	win			=		Swiss army knife for pentesting networks
+creddump7	pass,win,forensics			creddump7		Python tool to extract credentials and secrets from Windows registry hives
+cri-tools	cloud	container		crictl --help		command line tool used for creating OCI images
+crlfuzz	web			=		Fast tool to scan CRLF vulnerability written in Go
+crowbar	pass			crowbar --help		Brute forcing tool
+crunch	pass			crunch		tool for creating wordlist
+cryptcat	post			=		lightweight version netcat extended with twofish encryption
+cryptsetup	protect	kernel		cryptdisks_start -h		disk encryption support - startup scripts
+cryptsetup-initramfs	protect	kernel	files			disk encryption support - initramfs integration
+cryptsetup-nuke-password	protect	kernel		=		Erase the LUKS keys with a special password on the unlock prompt
+cupid-hostapd	wifi	wifi		=		Fork of hostapd to exploit hertbleed vulnerability on wireless networks
+cupid-wpasupplicant	wifi	wifi		=		Fork of wpasupplicant to exploit hertbleed vulnerability on wireless networks
+cupp	pass			=		generate dictionaries for attacks from personal data
+cutecom	hw	usb	window	cutecom		Graphical serial terminal, like minicom
+cutycapt	web,report			cutycapt --help		utility to capture WebKit's rendering of a web page
+cymothoa	post			=		Stealth backdooring tool
+dalfox	web			=		Powerful open-source XSS scanner and utility focused on automation
+darkstat	sniff	record		darkstat --help		network traffic analyzer
+davtest	web			davtest		Testing tool for WebDAV servers
+dbd	post			=		Netcat clone with encryption
+dbeaver	db	heavy	window	dbeaver		Universal Database Manager and SQL Client
+dc3dd	forensics	disk		dc3dd --help		patched version of GNU dd with forensic features
+dcfldd	forensics	disk		dcfldd --help		enhanced version of dd for forensics and security
+ddrescue	forensics	disk		dd_rescue -h	dd_rescue	data recovery and protection tool
+default-mysql-server	base			vm-service status mariadb	mysqld mariadbd	MySQL database server binaries and system database setup
+defectdojo	report	page		defectdojo-start	defectdojo-start	security orchestration and vulnerability management platform
+detect-it-easy	re		window	die	die	Program for determining types of files
+dex2jar	re,android			d2j-dex2jar -h	d2j-dex2jar	Tools to work with android .dex and java .class files
+dfu-util	hw	usb		=		Device firmware update (DFU) USB programmer
+dhcpig	vuln	raw		=		DHCP exhaustion and network-hardening validation tool
+dirb	web			dirb		URL bruteforcing tool
+dirbuster	web		window	dirbuster		Web server directory brute-forcer
+dirsearch	web			=		Web path scanner
+dislocker	forensics	disk		=		read/write encrypted BitLocker volumes
+dmitry	info			dmitry		Deepmagic Information Gathering Tool
+dns2tcp	post			dns2tcpc	dns2tcpc dns2tcpd	TCP-over-DNS tunnel server and client
+dnscat2	post			dnscat2-server --help		DNS tunnel
+dnschef	sniff	lan		=		DNS proxy for penetration testers
+dnsenum	info			=		tool to enumerate domain DNS information
+dnsgen	info			=		DNS generator
+dnsmap	info			dnsmap		DNS domain name brute forcing tool
+dnsrecon	info			=		Powerful DNS enumeration script
+dnstracer	info			dnstracer		trace DNS queries to the source
+dnstwist	info			=		Domain name permutation engine
+dnswalk	info			dnswalk --help		Checks dns zone information using nameserver lookups
+dnsx	info			=		perform multiple dns queries
+donut	exploit,post			donut		Generates position-independent shellcode from memory and runs them
+doona	vuln			=		Network fuzzer forked from bed
+dos2unix	base			=		convert text file line endings between CRLF and LF
+dotdotpwn	web			=		Directory Traversal Fuzzer.
+dradis	report	page		dradis-start	dradis-start	Collaboration tools for penetration testing
+driftnet	sniff	record		=		picks out and displays images from network traffic
+dscan	info	connect		=		wrapper around nmap
+dsniff	sniff	record		arpspoof	arpspoof	Various tools to sniff network traffic for cleartext insecurities
+dufflebag	cloud			=		Search exposed EBS volumes for secrets
+dumpsterdiver	info			=		tool to analyze big volumes of data in search of hardcoded secrets
+dumpzilla	forensics			=		Mozilla browser forensic tool
+dvwa	labs	page		dvwa-start	dvwa-start	Damn Vulnerable Web Application
+dwarf2json	forensics			=		utility to generat volatility 3 Intermediate Symbol File (ISF) JSON
+eaphammer	wifi	wifi		=		toolkit for targeted evil twin attacks against WPA2-Enterprise networks
+eapmd5pass	wifi	wifirec		=		Tool for extracting and cracking EAP-MD5
+edb-debugger	re		window	edb	edb	cross platform x86/x86-64 debugger
+eksctl	cloud			=		official CLI for Amazon EKS
+email2phonenumber	info			=		OSINT tool to obtain a target's phone number by having their email address
+emailharvester	info			=		Email addresses harvester
+enum4linux	info,win			=		Enumerates info from Windows and Samba systems
+enum4linux-ng	info,win			=		Next generation version of enum4linux
+enumiax	vuln,voip			=		IAX protocol username enumerator
+esptool	hw	usb		=		create and flash firmware files to ESP8266 and ESP32 chips
+ethtool	base	kernel		=		display or change Ethernet device settings
+ettercap-graphical	sniff	record	window	ettercap-pkexec -G	ettercap ettercap-pkexec	Ettercap GUI-enabled executable
+evil-ssdp	sniff,social	lan		=		Spoof SSDP replies to phish for NTLM hashes on a network
+evil-winrm	post,win			=		ultimate WinRM shell for hacking/pentesting
+evil-winrm-py	post,win			=		Execute commands on remote Windows machines using WinRM
+evilginx2	web,social			evilginx2		man-in-the-middle attack framework
+ewf-tools	forensics			ewfinfo -h	ewfacquire	collection of tools for reading and writing EWF files
+exe2hexbat	post			exe2hex -h	exe2hex	Convert EXE to bat
+exiflooter	info			=		finds geolocation on all image urls and directories
+exifprobe	forensics			=		read metadata from digital pictures
+exiv2	forensics			=		EXIF/IPTC/XMP metadata manipulation tool
+expect	base			man expect		Automates interactive applications
+exploitdb	vuln,exploit			searchsploit -h	searchsploit	Searchable Exploit Database archive
+exploitdb-bin-sploits	exploit		files			The Exploit Database's archive of binary exploits
+exploitdb-papers	exploit		files			The Exploit Database's archive of papers & ezines
+ext3grep	forensics	disk		ext3grep --help		tool to help recover deleted files on ext3 filesystems
+ext4magic	forensics	disk		ext4magic		recover deleted files from ext3 or ext4 partitions
+extundelete	forensics	disk		extundelete --help		utility to recover deleted files from ext3/ext4 partition
+eyewitness	web,report			=		Rapid web application triage tool
+faraday	report	page		faraday-start	faraday-start	Collaborative Penetration Test IDE
+faraday-agent-dispatcher	report			=		helper to develop integrations with Faraday
+faraday-cli	report			=		Faraday on the terminal
+fastboot	android	usb		fastboot help		Android fastboot tool
+fastfetch	base			fastfetch		neofetch-like tool for fetching system information
+fatcat	forensics	disk		=		FAT filesystem explore, extract, repair, and forensic tool
+fcrackzip	pass,forensics			=		password cracker for zip archives
+fern-wifi-cracker	wifi	wifi	window	fern-wifi-cracker		Automated Wi-Fi cracker
+feroxbuster	web			=		fast, simple, recursive content discovery tool written in Rust
+ferret-sidejack	sniff	record		=		Monitors data and extracts interesting data
+ffmpeg	base			=		Tools for transcoding, streaming and playing of multimedia files
+ffuf	web			=		Fast web fuzzer written in Go
+fierce	info			=		Domain DNS scanner
+fiked	sniff	lan		=		Cisco VPN attack tool
+finalrecon	info,web			=		fast and simple Python script for web reconnaissance
+findomain	info			=		Fastest and most complete solution for domain recognition
+firefox-esr	base		window	firefox-esr		Mozilla Firefox web browser - Extended Support Release (ESR)
+firewalk	info	raw		=		active reconnaissance network security tool
+firmware-ath9k-htc	wifi	wifi	files			firmware for AR7010 and AR9271 USB wireless adapters
+firmware-mod-kit	forensics			=		Deconstruct and reconstruct firmware images
+flashrom	hw	usb		=		Identify, read, write, erase, and verify BIOS/ROM/flash chips
+fluxion	wifi	wifi		fluxion		security auditing and social-engineering research tool
+foremost	forensics	disk		=		forensic program to recover lost files
+forensic-artifacts	forensics		files			knowledge base of forensic artifacts (data files)
+forensics-colorize	forensics			=		show differences between files using color graphics
+fping	info	rawpart		=		sends ICMP ECHO_REQUEST packets to network hosts
+fragrouter	info	raw		fragrouter		IDS evasion toolkit
+framework2	exploit			=		Metasploit Framework 2
+freeradius	wifi			=		high-performance and highly configurable RADIUS server
+freeradius-wpe	wifi	wifi		=		FreeRadius Wireless Pawn Edition
+freerdp-x11	win			xfreerdp /help	xfreerdp3 xfreerdp	RDP client for Windows Terminal Services (X11 client)
+ftester	info	raw		ftest	ftest	Tool for testing firewalls and Intrusion Detection System (IDS)
+fwbuilder	protect		window	fwbuilder		Firewall administration tool GUI
+galleta	forensics			galleta		Internet Explorer cookie forensic analysis tool
+gdb	re			gdb		GNU Debugger
+gdb-peda	re			=		Python Exploit Development Assistance for GDB
+gdisk	forensics	disk		=		GPT fdisk text-mode partitioning tool
+gef	re			gef		modern experience for GDB with advanced debugging capabilities
+gemini-cli	ai	account		=		open-source AI agent
+getallurls	info,web			=		fetch known URLs from AlienVault's Open Threat Exchange (gau)
+getsploit	vuln,exploit	account		=		Command line utility for searching and downloading exploits
+ghidra	re,forensics	heavy	window	ghidra		Software Reverse Engineering Framework
+git	base			git help		fast, scalable, distributed revision control system
+gitleaks	info			=		protect and discover secrets using Gitleaks 🔑
+gitxray	info			gitxray		Scan GitHub repositories and contributors to collect data
+gnuradio	sdr	heavy	window	gnuradio-companion	gnuradio-companion	GNU Radio Software Radio Toolkit
+gobuster	web			gobuster help		high-performance discovery tool for directories, DNS and cloud storage
+godoh	post			=		DNS-over-HTTPS Command & Control Proof of Concept
+golang	base			go help		Go programming language compiler - metapackage
+golang-github-binject-go-donut	exploit			=		Donut Injector in Go
+goldeneye	vuln			=		HTTP DoS test tool
+goofile	info			=		Command line filetype search
+google-nexus-tools	android	usb		=	adb fastboot	ADB and Fastboot for use with Nexus devices
+gophish	social	page		gophish-start	gophish-start	Open-Source Phishing Toolkit
+goshs	web			=		SimpleHTTPServer written in Go
+gospider	web			=		Fast web spider written in Go
+gowitness	web,report			=		Web screenshot utility using Chrome Headless
+gpart	forensics	disk		=		Guess PC disk partition table, find lost partitions
+gparted	forensics	disk	window	gparted		GNOME partition editor
+gpp-decrypt	pass,win			=		Group Policy Preferences decrypter
+gqrx-sdr	sdr	usb	window	gqrx	gqrx	Software defined radio receiver
+graudit	vuln,web			=		grep rough audit - source code auditing tool
+grokevt	forensics,protect			grokevt-addlog	grokevt-addlog grokevt-builddb grokevt-findlogs grokevt-parselog grokevt-ripdll	scripts for reading Microsoft Windows event log files
+gsocket	post			=		Allows two machines on different networks to communicate with each other
+gtkhash	forensics,crypto		window	gtkhash		GTK+ utility for computing checksums and more
+guymager	forensics	disk	window	guymager		Forensic imaging tool based on Qt
+gvm	vuln	page,heavy		gvm-check-setup	gvm-setup gvm-start gvm-stop gvm-check-setup	remote network security auditor - metapackage and useful scripts
+h8mail	info			=		email open source intelligence and breach hunting tool
+hackrf	sdr	usb		hackrf_info	hackrf_info	Software defined radio peripheral - utilities
+hak5-wifi-coconut	wifi	usb		=		Userspace driver for the Hak5 Wi-Fi Coconut
+hakrawler	web			=		Web crawler designed for easy, quick discovery of endpoints and assets
+hamster-sidejack	sniff	lan		hamster-sidejack		Sidejacking tool
+hash-identifier	pass			hash-identifier		Tool to identify hash types
+hashcat	pass,wifi	cpu		=		World's fastest and most advanced password recovery utility
+hashcat-utils	pass			=	cap2hccapx combinator	Set of small utilities for advanced password cracking
+hashdeep	forensics,crypto			=		recursively compute hashsums or piecewise hashings
+hashid	pass			=		Identify the different types of hashes used to encrypt data
+hashrat	crypto			hashrat --help		hashing tool supporting several hashes and recursivity
+havoc	post			=		Modern and malleable post-exploitation C2 framework
+hb-honeypot	protect			hb-honeypot		Heartbleed Honeypot Script
+hcxtools	pass,wifi	wifirec		=	hcxpcapngtool hcxhashtool	Tools for converting captures to use with hashcat or John the Ripper
+heartleech	web			heartleech		Scanner detecting systems vulnerable to the heartbleed OpenSSL bug
+hekatomb	win			=		Extract and decrypt all credentials from all domain computers
+hexinject	sniff	raw		=		Versatile packet injector and sniffer
+hexstrike-ai	ai			hexstrike_server -h	hexstrike_server	AI-Powered MCP Cybersecurity Automation Platform
+hexwalk	re		window	hexwalk		hex editor, viewer and binary analyzer
+hoaxshell	post			=		Windows reverse shell payload generator and handler that abuses http(s)
+horst	wifi	wifi		=		Highly Optimized Radio Scanning Tool
+hostapd-mana	wifi	wifi		=		featureful rogue access point
+hostapd-wpe	wifi	wifi		=		Modified hostapd to facilitate AP impersonation attacks
+hosthunter	info			=		tool to discover and extract hostnames providing a set of target IP addresses
+hostsman	base			=		cross-platform command line tool for handling hosts files
+hotpatch	post	kernel		=		Hot patches Linux executables with .so file injection
+hping3	info	raw		=		Active Network Smashing Tool
+htop	base			htop		interactive processes viewer
+htshells	web,post			=		Self contained htaccess shells and attacks
+httprint	web			=		Web server fingerprinting tool
+httprobe	info,web			=		Take a list of domains and probe for working HTTP and HTTPS servers
+httpx-toolkit	info,web			=		fast and multi-purpose HTTP toolkit
+httrack	web			httrack		Copy websites to your computer (Offline browser)
+hubble	cloud	kernel		=		Network, Service & Security Observability for Kubernetes using eBPF
+humble	web			=		HTTP Headers Analyzer
+hurl	crypto			=		Hexadecimal & URL encoder + decoder
+hydra	web,pass			=		very fast network logon cracker
+hydra-gtk	web,pass		window	xhydra		very fast network logon cracker - GTK+ based GUI
+hyperion	win	wine		=		Runtime encrypter for 32-bit portable executables
+i2c-tools	hw	kernel		=		heterogeneous set of I2C tools for Linux
+iaxflood	vuln,voip	raw		iaxflood		VoIP flooder tool
+ibombshell	post			=		Dynamic Remote Shell
+ident-user-enum	info			=		Query ident to determine the owner of a TCP network process
+ifenslave	base	kernel		=		configure network interfaces for parallel routing (bonding)
+ike-scan	info	rawpart		=		discover and fingerprint IKE hosts (IPsec VPN Servers)
+imhex	re	heavy	window	imhex		Hex Editor for Reverse Engineers, Programmers
+impacket-scripts	post,win			ls /usr/bin/impacket-*	impacket-secretsdump impacket-psexec impacket-smbclient impacket-wmiexec impacket-GetNPUsers impacket-GetUserSPNs impacket-ntlmrelayx impacket-smbserver impacket-mssqlclient	Links to useful impacket scripts examples
+inspectrum	sdr		window	inspectrum		tool for visualising captured radio signals
+inspy	info	account		=		LinkedIn enumeration tool
+instaloader	info	account		instaloader --help		Instagram automatic photo downloader
+intrace	info	raw		intrace		Traceroute-like application piggybacking on existing TCP connections
+inviteflood	vuln,voip	raw		=		SIP/SDP INVITE message flooding over UDP/IP
+iodine	post	tun		iodine-client-start		tool for tunneling IPv4 data through a DNS server
+ipv6toolkit	info	raw		=		IPv6 assessment and troubleshooting tools
+irpas	info	raw		dpkg -L irpas | grep bin/	ass cdp	Internetwork Routing Protocol Attack Suite
+ismtp	info			=		SMTP user enumeration and testing tool
+isr-evilgrade	sniff	lan		evilgrade	evilgrade	Evilgrade framework
+ivre	info	connect,page		=		network recon framework IVRE or DRUNK
+iw	wifi	wifi		=		tool for configuring Linux wireless devices
+jadx	re,android	heavy	window	jadx-gui	jadx-gui	Dex to Java decompiler
+javasnoop	re		window	javasnoop		Intercept Java applications locally
+jboss-autopwn	web			jboss-linux -h	jboss-linux jboss-win	JBoss script for obtaining remote shell access
+jd-gui	re,android		window	jd-gui		GUI Java .class decompiler
+john	pass			john	unshadow zip2john rar2john ssh2john	active password cracking tool
+johnny	pass		window	johnny		GUI for John the Ripper
+joomscan	web			=		OWASP Joomla Vulnerability Scanner Project
+joplin	report	heavy	window	joplin		open source note taking and to-do application
+jq	base			=		lightweight and flexible command-line JSON processor
+jsp-file-browser	web			=		File browser java server page
+jsql-injection	web,db		window	jsql	jsql	Java tool for automatic database injection
+juice-shop	labs	page		juice-shop-start	juice-shop-start	insecure web application
+kali-autopilot	vuln			=		tool for automatic attack scripts in Kali
+kali-tweaks	base		window	kali-tweaks	x-terminal-emulator	tool to adjust advanced configuration settings for Kali Linux
+kali-undercover	base	top	window	kali-undercover		Kali Undercover Mode
+kalibrate-rtl	sdr	usb		=		Calculate local oscillator frequency offset using GSM base stations
+katana	web			=		Next-generation crawling and spidering framework.
+keepassxc	crypto		window	keepassxc		Cross Platform Password Manager (transitional package)
+kerberoast	win			kerberoast		tools for attacking MS Kerberos implementations
+kismet	wifi	wifi		=		wireless network and device detector
+kismet-logtools	wifi			=		wireless network and device detector
+knocker	info			=		Simple and easy to use TCP security port scanner
+koadic	post			koadic		Windows post-exploitation rootkit
+koi	post			=		Multi-session reverse shell handler
+krbrelayx	win			=		Kerberos relaying and unconstrained delegation abuse toolkit
+kubernetes-helm	cloud			helm help		tool for managing Charts (helm)
+kustomize	cloud			=		Customization of Kubernetes YAML configurations
+lapsdumper	win			=		Tool that dumps LAPS passwords
+laudanum	web,post		files			Collection of injectable web files
+lbd	info,web			lbd		Load balancer detector
+ldeep	win			=		In-depth ldap enumeration utility
+legba	pass			=		Multiprotocol credentials bruteforcer / password sprayer and enumerator
+legion	info,vuln	connect	window	legion		semi-automated network penetration testing tool
+libfindrtp	voip			dpkg -L libfindrtp		Library required by multiple VoIP tools
+libfreefare-bin	rfid	usb		mifare-classic-format -h	mifare-classic-format	MIFARE card manipulations binaries
+libhivex-bin	forensics			hivexsh -h		utilities for reading and writing Windows Registry hives
+libimage-exiftool-perl	forensics			exiftool -ver	exiftool	library and program to read and write meta information in multimedia files
+libnfc-bin	rfid	usb		nfc-list -h		Near Field Communication (NFC) binaries
+libsmali-java	android			smali --help		assembler/disassembler for Android's dex format
+ligolo-mp	post	tun		=	ligolo-mp-client	Multiplayer pivoting solution
+ligolo-ng	post	tun		ligolo-agent -h	ligolo-proxy ligolo-agent	Advanced, yet simple, tunneling/pivoting tool that uses a TUN interface
+ligolo-ng-common-binaries	post		files			Prebuilt binaries for Advanced ligolo-ng
+linkedin2username	info	account		=		Generate username lists for companies on LinkedIn
+linux-exploit-suggester	vuln,exploit,post	here		=		LES: Linux privilege escalation auditing tool
+llm-tools-nmap	ai	connect		=		plugin for LLM tool hat provides Nmap network scanning capabilities
+locales-all	base		files			GNU C Library: Precompiled locale data
+ltrace	re			=		Tracks runtime library calls in dynamically linked programs
+lvm2	forensics	kernel		=		Linux Logical Volume Manager
+lynis	vuln,forensics,protect	here		lynis audit system		security auditing tool for Unix based systems
+mac-robber	forensics			mac-robber		collects data about allocated files in mounted filesystems
+macchanger	wifi,sniff	kernel		=		utility for manipulating the MAC address of network interfaces
+magicrescue	forensics	disk		magicrescue		recover files by looking for magic bytes
+maltego	info,web,social,report	heavy,account	window	maltego		Open source intelligence and forensics application
+maltego-teeth	info	account	files			Set of offensive Maltego transforms
+mariadb-client-core	db			mysql -h		MariaDB database core client binaries
+maryam	info			maryam		OWASP Maryam is a modular/optional open source framework bas
+maskprocessor	pass			=		high-performance word generator with a per-position configurable charset
+masscan	info	raw		masscan --help		TCP port scanner
+massdns	info			=		high-performance DNS stub resolver
+mc	base			mc		Midnight Commander - a powerful file manager
+mcp-kali-server	ai			kali-server-mcp -h	kali-server-mcp	API bridge connecting MCP Clients to the API server
+mdbtools	db,forensics			mdb-sql -h	mdb-sql	JET / MS Access database (MDB) tools
+mdk3	wifi	wifi		mdk3 --help		Wireless attack tool for IEEE 802.11 networks
+mdk4	wifi	wifi		=		Wireless attack tool for IEEE 802.11 networks
+medusa	web,pass			medusa		fast, parallel, modular, login brute-forcer for network services
+memdump	forensics	kernel		=		utility to dump memory contents to standard output
+mercurial	base			hg help		easy-to-use, scalable distributed version control system
+merlin-agent	post			=		Cross-platform post-exploitation HTTP/2 Command & Control agent
+merlin-server	post			=		Cross-platform post-exploitation HTTP/2 Command & Control server
+metacam	forensics			=		extract EXIF information from digital camera files
+metagoofil	info,report			=		Tool designed for extracting metadata of public documents
+metasploit-framework	exploit			msfconsole -q	msfconsole msfvenom msfdb msfd msfrpcd	Framework for exploit development and vulnerability research
+metasploitmcp	ai			=		MCP Server for Metasploit
+mfcuk	rfid	usb		mfcuk		MiFare Classic Universal toolKit
+mfoc	rfid	usb		=		MIFARE Classic offline cracker
+mfterm	rfid	usb		=		Terminal for working with Mifare Classic 1-4k Tags
+mimikatz	post,win	windows	files			Uses admin rights on Windows to display passwords in plaintext
+minicom	hw	usb		=		menu-driven serial communication program
+miredo	post,base	tun		=		Teredo IPv6 tunneling through NATs
+missidentify	forensics			=		find win32 applications
+mitm6	sniff,win	lan		=		pwning IPv4 via IPv6
+mitmproxy	web,sniff			=		SSL-capable man-in-the-middle HTTP proxy
+mongo-tools	db			mongodump --help		MongoDB tools
+msfpc	exploit,social			msfpc		MSFvenom Payload Creator (MSFPC)
+mssqlpwner	db,win			=		Advanced and versatile pentesting tool
+multiforcer	pass	gpu		=		GPU accelerated password cracking tool
+multimac	base	raw		=		Create multiple MACs on an adapter
+multimon-ng	sdr			=		digital radio transmission decoder
+mxcheck	info			=		Info and security scanner for e-mail servers
+myrescue	forensics	disk		=		rescue data from damaged disks
+naabu	info	connect		=		fast port scanner with a focus on reliability and simplicity
+name-that-hash	pass			=		Identify MD5, SHA256 and 300+ other hash types
+nasm	re			=		General-purpose x86 assembler
+nasty	forensics			=		tool which helps you to recover your GPG passphrase
+nbtscan	info			nbtscan		scan networks searching for NetBIOS information
+nbtscan-unixwiz	info			=		Scanner for open NETBIOS nameservers
+ncat	info,post			=		NMAP netcat reimplementation
+ncat-w32	win	windows	files			Netcat for the 21st century
+ncrack	web,pass			=		High-speed network authentication cracking tool
+ncurses-hexedit	re			=		Edit files/disks in hex, ASCII and EBCDIC
+net-tools	base			ifconfig --help	ifconfig netstat route arp	NET-3 networking toolkit
+netcat-traditional	post			nc -h	nc	TCP/IP swiss army knife
+netdiscover	info	raw		=		active/passive network address scanner using ARP requests
+netexec	pass,post,win			=	nxc nxcdb	Network Execution Tool
+netmask	info			=		helps determine network masks
+netscanner	info	raw		=		Network scanner & diagnostic tool with modern TUI
+netsed	sniff	lan		=		network packet-altering stream editor
+netsniff-ng	sniff	record		=		Linux network packet sniffer toolkit
+netwag	info	raw	window	netwag		graphical frontend for netwox
+nextnet	info			=		pivot point discovery tool in Go
+ngrep	sniff	record		=		grep for network traffic
+nikto	vuln,web			nikto --Help		web server security scanner
+nipper-ng	info			nipper --help	nipper	Device security configuration review tool
+nishang	web,post,win		files			Collection of PowerShell scripts and payloads
+nmap	info,vuln,web,voip	connect		=		The Network Mapper
+nmapsi4	info	connect	window	nmapsi4		graphical interface to nmap, the network scanner
+nodejs	base			node		evented I/O for V8 javascript - runtime executable
+nuclei	vuln,web			=		Fast and customizable vulnerability scanner based on simple YAML based DSL
+obsidian	report	heavy	window	obsidian		Private and flexible writing app that adapts to the way you think
+oclgausscrack	pass	gpu		=		Cracks verification hashes of the Gauss Virus
+odat	db			=		Oracle Database Attacking Tool
+ohrwurm	vuln,voip	raw		ohrwurm		RTP fuzzer
+oletools	forensics			olefile -h	olefile olevba	analyze MS OLE2 files and MS Office documents
+ollydbg	win,re,forensics	wine		ollydbg		32-bit assembler level analysing debugger
+onesixtyone	info,pass			onesixtyone		fast and simple SNMP scanner
+onionshare	base		window	onionshare		Share a file over Tor Hidden Services anonymously and securely
+openocd	hw	usb		=		Open on-chip JTAG/SWD debug solution for embedded target devices
+openssh-server	base			vm-service status ssh	sshd	secure shell (SSH) server, for secure access from remote machines
+opentaxii	protect			=		TAXII server implementation from EclecticIQ
+openvpn	base	tun		openvpn --help		virtual private network daemon
+ophcrack	pass		window	ophcrack		Microsoft Windows password cracker using rainbow tables (gui)
+ophcrack-cli	pass			=		Microsoft Windows password cracker using rainbow tables (cmdline)
+oscanner	web,db			oscanner		Oracle assessment framework
+osrframework	info			osrframework-cli -h	osrframework-cli	Open Sources Research Framework
+owasp-mantra-ff	web	heavy		owasp-mantra-ff		Web application security testing framework built on top of Firefox
+owl	wifi	wifi		=		open Apple Wireless Direct Link (AWDL)
+p0f	info,sniff	record		=		Passive OS fingerprinting tool
+pack	pass			maskgen -h	maskgen policygen statsgen	Password analysis and cracking kit
+pack2	pass			=		Password analysis and cracking kit 2
+pacu	cloud			=		Open Source AWS Exploitation Framework
+padbuster	web			padbuster		Script for performing Padding Oracle attacks
+paros	web		window	paros		Web application proxy
+parsero	web			=		Robots.txt audit tool
+parted	forensics	disk		=		disk partition manipulator
+pasco	forensics			pasco		Internet Explorer cache forensic analysis tool
+passdetective	pass			=		CLI tool that scans shell command history
+passing-the-hash	pass,win			ls /usr/bin/pth-*		Patched tools to use password hashes as authentication input
+patator	web,pass			patator		Multi-purpose brute-forcer
+patchelf	re			=		modify properties of ELF executables
+patchleaks	vuln			=		Go from a CVE number to the exact patched code and its vulnerability analysis
+payloadsallthethings	web,exploit		files			Collection of useful payloads and bypasses
+pdf-parser	forensics			=		Parses PDF files to identify fundamental elements
+pdfcrack	pass,forensics			=		PDF files password cracker
+pdfid	forensics			=		Scans PDF files for certain PDF keywords
+peass	vuln,post	here		peass	linpeas winpeas	Privilege Escalation Awesome Scripts SUITE
+peirates	cloud	container		=		Kubernetes Penetration Testing tool
+penelope	post			penelope		advanced shell handler for penetration testing and CTFs
+perl-cisco-copyconfig	web,base			=		Provides methods for manipulating Cisco devices
+phishery	social			=		Basic Auth Credential Harvester with Word Doc Template Injector
+photon	info,web			=		Incredibly fast crawler designed for open source intelligence
+php	base			=		server-side, HTML-embedded scripting language (default)
+php-mysql	base		files			MySQL module for PHP [default]
+phpggc	web			=		Generate payloads that exploit unsafe object deserialization
+phpsploit	web,post			=		Stealth post-exploitation framework
+picocom	hw	usb		=		minimal dumb-terminal emulation program
+pipal	pass,report			=		Statistical analysis on password dumps
+pipx	base			=		execute binaries from Python packages in isolated environments
+pixiewps	wifi	wifirec		pixiewps --help		Offline WPS bruteforce tool
+plaso	forensics			=		super timeline all the things -- metapackage
+plocate	base			locate --help		much faster locate
+pnscan	info			=		Multi threaded port scanner
+pocsuite3	vuln,exploit			=		Open-sourced remote vulnerability testing framework
+polenum	pass,win			=		Extracts the password policy from a Windows system
+pompem	vuln			=		Exploit and Vulnerability Finder
+portspoof	protect			portspoof-start	portspoof-start	enhance OS security through a set of techniques
+poshc2	post			=		proxy aware C2 framework
+postgresql	base			vm-service status postgresql	psql	object-relational SQL database (supported version)
+powercat	win		files			netcat features all in powershell v2
+powershell	post,win			pwsh	pwsh	PowerShell is an automation and configuration management platform.
+powershell-empire	post			=	starkiller-start	PowerShell and Python post-exploitation agent
+powersploit	post,win		files			PowerShell Post-Exploitation Framework
+princeprocessor	pass			=		standalone password candidate generator using the PRINCE algorithm
+protos-sip	vuln,voip			protos-sip -help		SIP test suite
+proxify	web,sniff			=		Swiss Army knife Proxy tool for HTTP/HTTPS traffic capture, manipulation
+proximoth	wifi	wifi		=		Control Frame Attack Vulnerability Detection Tool
+proxmark3	hw,rfid	usb		=		Firmware, flasher, and client for the Proxmark3
+proxychains4	web,post			proxychains4	proxychains	redirect connections through socks/http proxies (proxychains-ng)
+proxytunnel	post,base			=		Help SSH and other protocols through HTTP(S) proxies
+pskracker	pass,wifi			=		collection of WPA/WPA2/WPS default keys generators/pingens
+pspy	post	here		=	pspy-binaries	Monitor Linux processes without root permissions
+pst-utils	forensics			readpst -h	readpst	tools for reading Microsoft Outlook PST files
+ptunnel	post	raw		=		Tunnel TCP connections over ICMP packets
+pwnat	post	raw		=		NAT to NAT client-server communication
+pwncat	post			=		netcat on steroids
+pyinstaller	re			=		Utility to bundle a Python application into a single package
+pyinstxtractor	re			=		PyInstalller Extractor
+python3-atomic-operator	exploit			atomic-operator --help		module to execute Atomic Red Team tests
+python3-capstone	re			=		lightweight multi-architecture disassembly framework - Python bindings
+python3-ciphey	crypto			ciphey --help		automated decryption/decoding/cracking tool
+python3-distorm3	re			=		powerful disassembler library for x86/AMD64 binary streams (Python3 bindings)
+python3-dploot	win			dploot -h		Python rewrite of SharpDPAPI
+python3-impacket	win			impacket-mssqlclient -h	impacket-mssqlclient impacket-psexec impacket-smbexec impacket-smbserver	Python3 module to easily build and dissect network protocols
+python3-ldapdomaindump	win			ldapdomaindump -h		Active Directory information dumper via LDAP
+python3-pip	base			pip3 --help		Python package installer
+python3-pwntools	exploit			pwn -h	pwn	CTF framework and exploit development library
+python3-scapy	sniff	rawpart		scapy	scapy	Packet generator/sniffer and network scanner/discovery
+python3-shodan	info	account		python3 -c 'import shodan; help(shodan)'		Official Python library for Shodan
+python3-virtualenv	base			virtualenv --help		Python virtual environment creator
+python3-wsgidav	web			wsgidav --help		generic and extendable WebDAV server
+qemu-system-x86	hw			=		QEMU full system emulation binaries (x86)
+qemu-user	hw			=		QEMU user mode emulation (static binaries)
+qrencode	base			=		QR Code encoder into PNG image
+qsreplace	web			=		Accept URLs on stdin, replace all query string values with a user-supplied value
+qsslcaudit	info,web			=		test SSL/TLS clients how secure they are
+quark-engine	android			=		Android Malware (Analysis | Scoring System)
+radare2	re			=	r2 rabin2	free and advanced command line hexadecimal editor
+rainbowcrack	pass			rcrack	rcrack	Rainbow table password cracker
+rake	base			=		ruby make-like utility
+rarcrack	pass			=		Password cracker for rar archives
+raven	web			=		Python tool that extends the capabilities of the http.server Python module
+rcracki-mt	pass			rcracki_mt	rcracki_mt	Version of rcrack that supports hybrid and indexed tables
+rdesktop	win			rdesktop		RDP client for Windows NT/2000 Terminal Server and Windows Servers
+readpe	re,forensics			readpe --help	peres pedis pestr	command-line tools to manipulate Windows PE files
+reaver	wifi	wifi		=	wash	brute force attack tool against Wi-Fi Protected Setup PIN number
+rebind	sniff	lan		dns-rebind	dns-rebind	DNS rebinding tool
+recon-ng	info			recon-ng		Web Reconnaissance framework written in Python
+reconspider	info			=		OSINT Framework for scanning IP Address, Emails, Websites, Organizations
+recordmydesktop	report			=		Captures audio-video data of a Linux desktop session
+recoverdm	forensics	disk		recoverdm		recover files on disks with damaged sectors
+recoverjpeg	forensics	disk		=		recover JFIF (JPEG) pictures and MOV movies
+redeye	report	page		redeye-start	redeye-start	tool to help you manage your data during a pentest operation
+redfang	bt	bt		fang -h	fang	Locates non-discoverable bluetooth devices
+redsnarf	win			=		Pentesting tool for retrieving credentials from Windows workstations
+redsocks	web,base	tun		=		arbitrary TCP connection redirector to a SOCKS or HTTPS proxy server
+reglookup	forensics			reglookup		utility to analysis for Windows NT-based registry
+regripper	win,forensics			=		perform forensic analysis of registry hives
+rekono	info,vuln	connect,page		rekono start --keep-open		offensive security platform that automates attack surface discovery
+remmina	win		window	remmina		GTK+ Remote Desktop Client
+rephrase	forensics			=		Specialized passphrase recovery tool for GnuPG
+responder	sniff,win	lan		=		LLMNR/NBT-NS/mDNS Poisoner
+rev-proxy-grapher	web			=		Reverse proxy grapher
+rfcat	hw,sdr	usb		=		Swiss army knife of sub-GHz radio
+rfdump	rfid	usb	window	rfdump		tool to decode RFID tag data
+rfkill	wifi	kernel		=		tool for enabling and disabling wireless devices
+ridenum	win			=		Null session RID cycle attack tool
+rifiuti	forensics			rifiuti		MS Windows recycle bin analysis tool
+rifiuti2	forensics			=		replacement for rifiuti, a MS Windows recycle bin analysis tool
+rizin	re			=		reverse engineering framework and command-line toolset
+rizin-cutter	re		window	cutter	cutter	reverse engineering platform powered by rizin
+rkhunter	forensics,protect	here		=		rootkit, backdoor, sniffer and exploit scanner
+rling	pass			=		better rli
+robotstxt	web			=		robots.txt exclusion protocol implementation for Go language
+ropper	exploit,re			=		rop gadget finder and binary information tool
+routerkeygenpc	pass,wifi		window	routerkeygen		Router Keygen generate default WPA/WEP keys
+routersploit	vuln,exploit			=		Exploitation Framework for Embedded Devices
+rsakeyfind	forensics			=		locates BER-encoded RSA private keys in memory images
+rsmangler	pass			=		Wordlist mangling tool
+rtl-433	sdr	usb		=	rtl_433	Decode 433.9 Mhz data
+rtl-sdr	sdr	usb		=	rtl_test rtl_sdr rtl_fm rtl_tcp rtl_power	Software defined radio receiver for Realtek RTL2832U (tools)
+rtpbreak	vuln,voip	record		=		Detects, reconstructs, and analyzes RTP sessions
+rtpflood	vuln,voip	raw		rtpflood		Tool to flood any RTP device
+rtpinsertsound	vuln,voip	raw		=		Inserts audio into a specified stream
+rtpmixsound	vuln,voip	raw		=		Mixes pre-recorded audio in real-time
+rubeus	post,win	windows	files			Raw Kerberos interaction and abuses
+ruby-pedump	re			=		dump win32 PE executable files with a pure ruby
+rustscan	info			=		Modern Port Scanner
+rz-ghidra	re			=		ghidra decompiler and sleigh disassembler for rizin
+s3scanner	cloud			=		tool to find open S3 buckets and dump their contents
+safecopy	forensics	disk		=		data recovery tool for problematic or damaged media
+sakis3g	base	usb		=		Tool for establishing 3G connections
+samba	base			smbd --help		SMB/CIFS file, print, and login server for Unix
+samba-common-bin	win			smbpasswd -h	nmblookup smbpasswd testparm net	Samba common files used by both the server and the client
+samdump2	pass,win,forensics			=		Dump Windows 2k/NT/XP password hashes
+sara	vuln			=		RouterOS Security Inspector
+sbd	post			=		Secure backdoor for Linux and Windows
+scalpel	forensics	disk		=		fast filesystem-independent file recovery
+scrappy	pass			=		Generate targeted wordlists from PDF documents
+scrcpy	android	usb	window	scrcpy		Display and control your Android devices
+screen	base			screen --help		terminal multiplexer with VT100/ANSI terminal emulation
+scrounge-ntfs	forensics	disk		=		Data recovery program for NTFS filesystems
+sctpscan	vuln,voip	raw		sctpscan		SCTP network scanner for discovery and security
+sdrangel	sdr	usb,heavy	window	sdrangel		Qt-based SDR front-end for various devices
+seclists	pass		files			Collection of multiple types of security lists
+secure-socket-funneling-windows-binaries	win	windows	files			SSF - windows binaries
+sendemail	base			=		lightweight, command line SMTP email client
+sentrypeer	protect			=		SIP peer to peer honeypot for VoIP
+set	exploit,social			setoolkit	setoolkit	Social-Engineer Toolkit
+sfuzz	vuln			=		Black Box testing utilities
+sharphound	win	windows	files			C# Data Collector for BloodHound
+sharpshooter	post			=		Payload Generation Framework
+shed	re			=		simple hex editor with a pico-style interface
+shell-gpt	ai	account		shell-gpt		Command-line productivity tool powered by AI large language models
+shellfire	web			=		exploiting LFI, RFI, and command injection vulnerabilities
+shellnoob	exploit			shellnoob -i		Shellcode writing toolkit
+shellter	post,win	wine		shellter		Dynamic shellcode injection tool and dynamic PE infector
+sherlock	info			=		Find usernames across social networks
+sickle-pdk	exploit			=		Payload development kit
+sidguesser	web,db			sidguess	sidguess	Guesses sids against an Oracle database
+siege	vuln,web			=		HTTP regression testing and benchmarking utility
+sigma-cli	protect			=		Sigma command line interface
+silenttrinity	post			=		asynchronous, collaborative post-exploitation agent
+siparmyknife	vuln,voip			siparmyknife		SIP fuzzing tool
+sipcrack	pass,voip			sipcrack		SIP login dumper/cracker
+sipp	vuln,voip			sipp		Traffic generator for the SIP protocol
+sippts	voip			=		Set of tools to audit SIP based VoIP Systems
+sipsak	vuln,voip			=		SIP Swiss army knife
+sipvicious	vuln,pass,voip			svcrack -h	svmap svwar svcrack svreport svcrash	tools to audit SIP based VoIP systems
+skipfish	web			=		fully automated, active web application security reconnaissance tool
+sleuthkit	forensics			fls -V; ls /usr/bin | grep -E '^(blk|f|h|i|img_|j|mm|tsk_)(calc|cat|ls|stat|find|time|recover|gettimes|loaddb|comparedir)'	fls icat mmls fsstat ils blkls tsk_recover mactime	tools for forensics analysis on volume and filesystem data
+slimtoolkit	cloud	container		=		optimization of your containers
+sliver	post			sliver-client	sliver-client sliver-server	Implant framework
+slowhttptest	vuln,web			=		application layer Denial of Service attacks simulation tool
+smbclient	info,win			smbclient	smbget rpcclient	command-line SMB/CIFS clients for Unix
+smbmap	info,pass,win			=		handy SMB enumeration tool
+smtp-user-enum	info			=		Username guessing tool for the SMTP service
+sn0int	info			=		Semi-automatic OSINT framework and package manager
+snaffler-ng	win			snaffler --help	snaffler	SMB share credential and sensitive data scanner
+sniffjoke	sniff	raw		sniffjoke --help		Transparent TCP connection scrambler
+snmp	info			snmpwalk -h	snmpwalk snmpget snmpset	SNMP (Simple Network Management Protocol) applications
+snmpcheck	info			snmp-check -h	snmp-check	SNMP service enumeration tool
+snmpd	base			=		SNMP (Simple Network Management Protocol) agents
+snmpenum	info			=		SNMP tabledump
+snort	sniff,protect	record		snort --help		flexible Network Intrusion Detection System
+snowdrop	forensics,crypto			=		plain text watermarking and watermark recovery
+socat	post			=		multipurpose relay for bidirectional data transfer
+sparrow-wifi	wifi	wifi	window	sparrow-wifi		Graphical Wi-Fi Analyzer for Linux
+spiderfoot	info	page		=	spiderfoot-cli	OSINT collection and reconnaissance tool
+spike	vuln			generic_chunked	generic_chunked generic_listen_tcp generic_send_tcp generic_send_udp	Network protocol fuzzer
+spire	cloud			=		toolchain of APIs for establishing trust between software systems
+sploitscan	vuln			=		Search for CVE information
+spooftooph	bt	bt		=		Automates spoofing or cloning Bluetooth devices
+spray	pass,win			=		Password Spraying tool for Active Directory Credentials
+sprayhound	pass,win			=		Password spraying tool and Bloodhound integration
+sprayingtoolkit	pass			=		Scripts to make password spraying attacks against Lync/S4B, OWA & O365
+spraykatz	win			=		tool able to retrieve credentials on Windows machines
+sqldict	web,db,pass	wine		sqldict		Dictionary attack tool for SQL Server
+sqlite3	db			sqlite3 -help		Command line interface for SQLite 3
+sqlitebrowser	web,db,forensics		window	sqlitebrowser		GUI editor for SQLite databases
+sqlmap	web,db,exploit			=		automatic SQL injection tool
+sqlmc	web,db			=		Check all urls of a domain for SQL injections
+sqlninja	web,db			sqlninja		SQL server injection and takeover tool
+sqlsus	web,db			=		MySQL injection tool
+ssdeep	forensics			=		recursive piecewise hashing tool
+sshuttle	post	tun		=		Transparent proxy server for VPN over SSH
+ssldump	info,web,sniff	record		=		SSLv3/TLS network protocol analyzer
+sslh	info,post,base			=		Applicative protocol multiplexer
+sslscan	info,web			sslscan --help		Tests SSL/TLS enabled services to discover supported cipher suites
+sslsniff	web,sniff	lan		sslsniff		SSL/TLS man-in-the-middle attack tool
+sslsplit	web,sniff	lan		=		transparent and scalable SSL/TLS interception
+sslstrip	sniff	lan		=		SSL/TLS man-in-the-middle attack tool
+sslyze	info,web			=		Fast and full-featured SSL scanner
+sstimap	web			=		Automatic SSTI detection tool with interactive interface
+starkiller	post	page		starkiller-start		Frontend for Powershell Empire
+statsprocessor	pass			=		word generator based on per-position Markov chains
+stegcracker	pass,crypto			=		steganography brute-force tool
+steghide	crypto			=		steganography hiding tool
+stegosuite	crypto		window	stegosuite gui		steganography tool to hide information in image files
+stegseek	pass,crypto			=		Worlds fastest steghide cracker
+stegsnow	crypto			=		steganography using ASCII files
+strace	re			=		System call tracer
+stunnel4	post,base			=		Universal SSL tunnnel for network daemons - compatibility package
+subfinder	info			=		subdomain discovery tool
+subjack	info			subjack		Subdomain Takeover tool
+sublist3r	info			=		Fast subdomains enumeration tool for penetration testers
+subversion	base			svn help		Advanced version control system
+sucrack	pass			=		multithreaded su bruteforcer
+swaks	info			swaks --help		SMTP command-line test tool
+syft	cloud			=		CLI tool for generating a SBOM from container images and filesystems
+t50	vuln	raw		t50 --help		Multi-protocol packet injector tool
+tailscale	base	tun,account		tailscale		secure connectivity platform
+tcpdump	sniff	record		=		command-line network traffic analyzer
+tcpflow	sniff,forensics	record		=		TCP flow recorder
+tcpick	sniff,forensics	record		=		TCP stream sniffer and connection tracker
+tcpreplay	sniff	raw		=		Tool to replay saved tcpdump files at arbitrary speeds
+teamsploit	exploit			=		Tools for group based penetration testing
+telnet	base			man telnet		transitional dummy package for inetutils-telnet default switch
+termineter	exploit			termineter		Smart meter testing framework
+terraform	cloud			=		tool for building, changing, and versioning infrastructure
+testdisk	forensics	disk		photorec -h	photorec	Partition scanner and disk recovery tool
+testssl.sh	web			testssl --help	testssl	Command line tool to check TLS/SSL ciphers, protocols and cryptographic flaws
+tetragon	cloud	kernel		=		eBPF-based Security Observability and Runtime Enforcement (tetra CLI)
+tftp-hpa	base			tftp -h		HPA's tftp client
+tftpd32	win	windows		=		Open source ipv6-ready TFTP server for Windows
+thc-ipv6	info	raw		atk6-thcping6 -h	atk6-thcping6	The Hacker Choice's IPv6 Attack Toolkit
+thc-pptp-bruter	pass			thc-pptp-bruter		THC PPTP Brute Force
+thc-ssl-dos	vuln,web			=		Stress tester for the SSL handshake
+theharvester	info			theHarvester -h	theHarvester	tool for gathering e-mail accounts and subdomain names from public sources
+thehive	protect	page,heavy		thehive-start	thehive-start	3-in-1 Security Incident Response Platform
+tiger	protect	here		=		security auditing and intrusion detection tools for Linux
+tinja	web			tinja		CLI tool for testing web pages for template injection
+tlssled	info,web			tlssled		Evaluates the security of a target SSL/TLS (HTTPS) server
+tmux	base			tmux		terminal multiplexer
+tnscmd10g	web,db			tnscmd10g		Tool to prod the oracle tnslsnr process
+tookie-osint	info			=		OSINT information gathering tool for finding social media accounts
+tor	base			vm-service status tor		anonymizing overlay network for TCP
+traceroute	info	rawpart		traceroute --help		Traces the route taken by packets over an IPv4/IPv6 network
+trivy	vuln,cloud			=		comprehensive and versatile security scanner
+truecrack	pass,forensics			=		Bruteforce password cracker for TrueCrypt volumes
+trufflehog	info,cloud			trufflehog		Searches through git repositories for secrets
+tshark	sniff	record		=		network traffic analyzer - console version
+tundeep	sniff	lan		=		Layer 2 VPN/injection tool
+twofi	info,pass	account		=		Twitter words of interest
+ubertooth	bt,sdr	usb		ubertooth-util	ubertooth-util	2.4 GHz wireless development platform for Bluetooth experimentation
+udptunnel	post			=		tunnel UDP packets over a TCP connection
+uhd-host	sdr	usb		=		universal hardware driver for Ettus Research products - host apps
+uhd-images	sdr	usb	files			Various UHD Images
+unblob	re			=		accurate, fast, and easy-to-use extraction suite
+undbx	forensics			=		tool to extract, recover and undelete e-mail messages from .dbx files
+unhide	forensics	here		=		forensic tool to find hidden processes and ports
+unhide.rb	forensics	here		=		Forensics tool to find processes hidden by rootkits
+unicorn-magic	post			=		Tool for a PowerShell downgrade attack and inject shellcode
+unicornscan	info	raw		=		Userland distributed TCP/IP stack
+uniscan	web		window	uniscan-gui	uniscan-gui	LFI, RFI, and RCE vulnerability scanner
+unix-privesc-check	vuln,post	here		unix-privesc-check		Script to check for simple privilege escalation vectors
+unrar	forensics			=		Unarchiver for .rar files (non-free version)
+upx-ucl	re,forensics			=		efficient live-compressor for executables
+urlcrazy	info			=		Domain typo generator
+uro	web			=		Declutter URLs for crawling/pentesting
+vboot-kernel-utils	hw			=		Chrome OS verified boot utils required to sign kernels
+vboot-utils	hw			=		Chrome OS verified u-boot utilities
+veil	post,social			veil		Generates payloads to bypass anti-virus solutions
+villain	post			villain		High level C2 framework
+vim	base			vim		Vi IMproved - enhanced vi editor
+vim-gtk3	base		window	gvim		Vi IMproved - enhanced vi editor - with GTK3 GUI
+vinetto	forensics			=		forensics tool to examine Thumbs.db files
+vlan	base	kernel		=		ifupdown legacy integration for vlan configuration
+voiphopper	vuln,voip	raw		=		Runs a VLAN hop security test
+vopono	base	tun		=		Run applications through VPN tunnels with temporary network namespaces
+vpnc	base	tun		=		Cisco-compatible VPN client
+vwifi-tool	wifi	wifi		=		userspace tool which supports user-specific utilization for vwifi-dkms
+wafw00f	info,web			=		identify and fingerprint Web Application Firewall products
+wapiti	info,web			=		web application vulnerability scanner
+watobo	web		window	watobo		Semi-automated web application scanner
+waybackpy	info			waybackpy --help		Access Wayback Machine's API using Python
+wce	win,forensics	windows	files			Windows Credentials Editor
+web-cache-vulnerability-scanner	web			wcvs -h	wcvs	Go-based CLI tool for testing for web cache poisoning
+webacoo	web,post			=		Web backdoor cookie script kit
+webscarab	web		window	webscarab		Web application review tool
+webshells	web		files			Collection of webshells
+websploit	web			=		Web exploitation framework
+weevely	web,post			weevely terminal -h		Stealth tiny web shell
+wfuzz	vuln,web			=		Web application bruteforcer
+wgetpaste	base			=		Command-line interface to various online pastebin services
+whatmask	base			whatmask 192.168.1.10/24		helper for network settings
+whatweb	web			=		Next generation web scanner
+whois	info			whois --help		intelligent WHOIS client
+wifi-honey	wifi,sniff	wifi		=		Wi-Fi honeypot
+wifiphisher	wifi,social	wifi		=		Automated phishing attacks against Wi-Fi networks
+wifipumpkin3	wifi	wifi		=		Powerful framework for rogue access point attack
+wifite	wifi	wifi		=		Python script to automate wireless auditing using aircrack-ng tools
+wig	web			=		WebApp Information Gatherer
+wig-ng	wifi	wifi		=		utility for Wi-Fi device fingerprinting
+windows-binaries	win	windows	files			Various pentesting Windows binaries
+windows-privesc-check	win	windows		=		Windows privilege escalation checking tool
+winregfs	forensics	kernel		=		Windows registry FUSE filesystem
+wireguard-tools	base	tun		wg --help	wg wg-quick	fast, modern, secure kernel VPN tunnel (userland utilities)
+wireshark	wifi,sniff,voip	record	window	wireshark		network traffic analyzer - graphical interface
+witnessme	info			=		Web Inventory tool
+wixl	win			=		Windows Installer creation tool
+wmi-client	win			wmic --help	wmic wmis	DCOM/WMI client implementation
+wordlistraider	pass			=		Tool to prepare existing wordlists
+wordlists	pass		files			Contains the rockyou wordlist
+wotmate	info			=		reimplement the defunct PGP pathfinder with only your own keyring
+wpa-sycophant	wifi	wifi		wpa_sycophant -h		tool to relay phase 2 authentication attempts to access corporate wireless
+wpprobe	vuln,web			=		Fast WordPress plugin enumeration tool
+wpscan	web			=		Black box WordPress vulnerability scanner
+xclip	base			=		command line interface to X selections
+xmount	forensics	kernel		=		tool for crossmounting between disk image formats
+xplico	forensics	page		xplico-webui-start	xplico-webui-start	Network Forensic Analysis Tool (NFAT)
+xspy	post	x11		xspy		X server sniffer
+xsrfprobe	web			=		Prime Cross Site Request Forgery Audit and Exploitation Toolkit
+xsser	web		window	xsser --gtk		XSS testing framework
+xsstrike	web			=		Most advanced XSS scanner
+xxd	re			=		tool to make (or reverse) a hex dump
+yara	re,forensics			yara --help		Pattern matching swiss knife for malware researchers
+yersinia	vuln	raw		yersinia -I		Network vulnerabilities check software
+zaproxy	info,web	heavy	window	zaproxy		Testing tool for finding vulnerabilities in web applications
+zeditor	base	vulkan	window	zeditor		High-performance, multiplayer code editor
+zenmap	info	connect	window	zenmap		The Network Mapper Front End
+zerofree	forensics	disk		=		zero free blocks from ext2, ext3 and ext4 file-systems
+zim	report		window	zim		graphical text editor based on wiki technologies
+zmap	info	raw		=		network scanner for researchers
+zonedb	info			=		Public Zone Database

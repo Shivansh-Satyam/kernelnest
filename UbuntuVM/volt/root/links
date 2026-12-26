@@ -1,0 +1,10 @@
+# LINK TARGET   What changes from start to start lives in memory
+etc/resolv.conf /run/volt/resolv.conf
+etc/localtime /run/volt/localtime
+etc/hosts /run/volt/hosts
+usr/bin/welcome volt
+sbin/poweroff ../usr/bin/volt
+sbin/reboot ../usr/bin/volt
+sbin/halt ../usr/bin/volt
+sbin/shutdown ../usr/bin/volt
+var/run /run

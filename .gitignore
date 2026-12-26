@@ -1,0 +1,14 @@
+# Private: whoever has these can publish updates that install over the app
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Tools and results of the build
+toolchain/
+pairing/
+.gradle/
+build/
+
+# Parts for the PC emulator. scripts/ makes them again
+UbuntuVM/app/src/x64/

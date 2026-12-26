@@ -1,0 +1,25 @@
+## nano, the editor of Volt. The two lines at the bottom show the keys: ^X means Ctrl and X.
+set autoindent
+set tabsize 4
+set softwrap
+set atblanks
+set linenumbers
+set indicator
+set smarthome
+set constantshow
+set stateflags
+set mouse
+set historylog
+set locking
+set titlecolor bold,black,#2CF
+set keycolor bold,#2FA
+set functioncolor lightblack
+set statuscolor bold,black,#2FA
+set errorcolor bold,white,red
+set selectedcolor black,#2FA
+set spotlightcolor black,yellow
+set numbercolor #577
+set scrollercolor #2FA
+set promptcolor bold,black,#2FA
+set minicolor #577
+include "/usr/share/nano/*.nanorc"

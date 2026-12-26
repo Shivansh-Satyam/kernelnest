@@ -1,0 +1,12 @@
+# Drivers of Alpine's kernel that Volt carries. What they need themselves comes along (the build reads modules.dep).
+# early: needed before the base can be read, so they lie beside it in the initrd, and only there.
+early virtio_blk loop squashfs overlay ext4 virtio_net af_packet
+# base: in the read-only base, loaded when something asks for them.
+base virtio-rng virtio_balloon zram button evdev 9p 9pnet_virtio
+# Networks: VPN, bridges, containers, a firewall, a bad line to test programs with
+base tun veth bridge br_netfilter dummy macvlan wireguard
+base nf_tables nft_ct nft_nat nft_masq nft_redir nft_reject nft_reject_inet nft_limit nft_log nft_chain_nat nft_compat nft_fib_inet nft_hash nft_numgen
+base nf_conntrack_ftp nf_nat_ftp xt_MASQUERADE xt_conntrack xt_addrtype xt_nat xt_comment xt_mark xt_multiport xt_state xt_tcpudp ipt_REJECT ip6t_REJECT
+base inet_diag tcp_diag udp_diag unix_diag netlink_diag tcp_bbr sch_netem sch_htb sch_ingress cls_u32
+# File systems, and USB sticks handed over by the app
+base fuse binfmt_misc vfat exfat isofs nls_cp437 nls_iso8859-1 nls_utf8 xhci-pci usb-storage uas sd_mod

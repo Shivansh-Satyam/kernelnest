@@ -1,0 +1,10 @@
+#!/bin/sh
+# A USB stick was plugged in or pulled out (called by init): makes it readable under /media/usb-NAME.
+d=/dev/$2; m=/media/usb-${2##*/}
+if [ "$1" = remove ]; then umount -l "$m" 2>/dev/null && rmdir "$m"; exit; fi
+sleep 0.5
+[ "$3" = disk ] && ls /sys/block/"${2##*/}"/"${2##*/}"* >/dev/null 2>&1 && exit   # its parts come by themselves
+mkdir -p "$m"
+for t in vfat exfat ext4 ntfs3 iso9660; do modprobe -q $t; o=; case $t in vfat|exfat) o=-outf8 ;; esac; [ $t = exfat ] && o=
+    mount -t $t $o "$d" "$m" 2>/dev/null && exit; done
+rmdir "$m"

@@ -1,0 +1,46 @@
+# What is Volt?
+A complete small Linux. It runs in a machine of its own, with its own kernel, so everything you do here stays in here. You are root, the user that may do everything. Nothing on the phone can be harmed, except files in /sdcard when the app shares them.
+
+# The control panel
+Type volt. Numbers open a page, arrows and Enter work too, and so does a touch. Esc goes back, q closes the panel.
+One page at once: volt files, volt packages, volt load, and so on.
+
+# Programs
+apk add NAME installs a program, apk del NAME removes it, apk search WORD looks for one. If you type a command that is not there yet, Volt tells you where it comes from and offers to install it.
+A newer version of everything: apk upgrade.
+Volt is made from the packages of Alpine Linux. Programs that were built only for Ubuntu or Debian do not run here, nearly everything with source code does.
+
+# Texts
+nano NAME opens a text. The two lines at the bottom show the keys: ^ means Ctrl. Ctrl O and Enter saves, Ctrl X closes.
+
+# Your files
+They are in the home folder, /root. They stay when Volt is switched off, and also when you start fresh.
+When the app shares the phone's storage, it is in /sdcard. Type phone to go there.
+A USB stick that the app hands over appears in /media.
+
+# Network
+Volt is behind the phone, like a computer behind a router: it reaches everything, and others reach it only through ports that the app opens. The phone itself has the name phone.
+The page Network shows whether the internet can be reached.
+
+# Log in from another program
+The page Users and SSH switches SSH on. Volt asks for a password first.
+
+# Programs that run all the time
+A service starts with Volt and is started again when it ends. The page Services lists them. By hand: volt add web darkhttpd /root/www
+volt off web stops it, volt log web shows what it says.
+
+# Your own commands at the start
+The file /etc/volt/start is run at every start. Settings of your shell go to ~/.bashrc.
+
+# Keys of the shell
+Tab completes names. Arrow up brings back earlier commands, Ctrl R searches them. Ctrl C ends a program, Ctrl D closes the shell. Ctrl L clears the screen.
+
+# When something is broken
+volt fresh, or Storage in the panel, removes all programs and settings and starts again as on the first day. Your files stay.
+If a program needs more memory than there is, Linux ends it. The app can give Volt more memory.
+
+# Switching off
+poweroff, or 0 in the panel. The app may also just stop the machine: the disk repairs itself at the next start.
+
+# Who made this
+Volt has its own start program, its own control panel and its own look. The kernel is Linux, the programs come from Alpine Linux, musl, busybox, bash and nano. The licences are in the app.

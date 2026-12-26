@@ -1,0 +1,49 @@
+plugins { id 'com.android.application' }
+
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace = 'dev.pocketvm.app'
+    compileSdk = 36
+    buildToolsVersion = '36.0.0'
+    defaultConfig {
+        applicationId = findProperty('appId') ?: 'dev.pocketvm.app'   // another name lets test copies live side by side
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 5
+        versionName = '1.4'
+    }
+    flavorDimensions += 'abi'
+    productFlavors {
+        arm64 { dimension = 'abi'; ndk { abiFilters 'arm64-v8a' } }    // phones and tablets
+        x64 { dimension = 'abi'; ndk { abiFilters 'x86_64' } }         // PC emulator
+    }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile = rootProject.file(ks['storeFile'])
+                storePassword = ks['storePassword']
+                keyAlias = ks['keyAlias']
+                keyPassword = ks['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled = false; signingConfig = signingConfigs.release }
+        // The same app plus src/trial: a way for adb to run commands inside a machine. Only for automatic tests.
+        trial { initWith release }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    // PRoot has to exist as a real file in nativeLibraryDir: the only app-owned place Android lets us exec from.
+    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += '**/*.so' } }
+    androidResources { noCompress += 'bin' }
+    lint { checkOnly 'NewApi', 'InlinedApi'; abortOnError = false; checkReleaseBuilds = false; textReport = true }   // calls that Android 11 does not have yet
+}
+
+dependencies {
+    implementation files('libs/terminal-emulator-0.118.0.jar')
+    implementation files('libs/terminal-view-0.118.0.aar')
+    implementation files('libs/xz-1.10.jar')
+}

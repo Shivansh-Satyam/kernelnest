@@ -1,0 +1,17 @@
+# What "volt services" offers as a new service when its program is installed: NAME PROGRAM COMMAND
+# Every command keeps its program in the foreground, so that Volt can watch over it.
+timer crond crond -f -l 8
+ssh dropbear /usr/sbin/dropbear -F -E -R -p 22
+web nginx nginx -e stderr -g 'daemon off; error_log stderr;'
+lighttpd lighttpd lighttpd -D -f /etc/lighttpd/lighttpd.conf
+folder darkhttpd darkhttpd /root --port 8000
+caddy caddy caddy run --config /etc/caddy/Caddyfile
+redis redis-server redis-server --daemonize no
+mosquitto mosquitto mosquitto -c /etc/mosquitto/mosquitto.conf
+names dnsmasq dnsmasq -k
+samba smbd smbd -F --no-process-group
+syncthing syncthing syncthing serve --no-browser
+torrents transmission-daemon transmission-daemon -f
+tailscale tailscaled tailscaled
+gitea gitea gitea web
+terminal ttyd ttyd -W bash -l

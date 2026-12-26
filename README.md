@@ -1,0 +1,274 @@
+# Virtual Machine
+
+**Linux computers on an Android phone or tablet, without root.** Kali, Ubuntu, Debian and others, with a desktop, a layout made for phones, a terminal, a code editor for 49 languages, and a small Linux of our own with its own kernel.
+
+> **Status: beta 1.4.** It has run on one real phone so far. Try it on a spare phone first, keep backups, and read [Risks](#risks) before you turn on any permission.
+
+| Home | Kali, phone layout | Code |
+|---|---|---|
+| <img src="docs/images/home.png" width="230" alt="The home page with two machines"> | <img src="docs/images/kali.png" width="230" alt="Kali's tools in a layout for phones"> | <img src="docs/images/code.png" width="230" alt="The code editor"> |
+
+## Contents
+1. [What you need](#what-you-need)
+2. [Install and set up](#install-and-set-up)
+3. [Manual: every screen, and its risks](#manual-every-screen-and-its-risks)
+4. [What works and what Android blocks](#what-works-and-what-android-blocks)
+5. [Risks](#risks)
+6. [System design](#system-design)
+7. [What was tested](#what-was-tested)
+8. [If something goes wrong](#if-something-goes-wrong)
+9. [Build it yourself](#build-it-yourself)
+10. [Included software](#included-software)
+
+## What you need
+| | |
+|---|---|
+| Android | 11 or newer. Tested on 13 to 17, see [below](#what-was-tested) |
+| Processor | 64-bit ARM, as in nearly every phone of the last years |
+| Free storage | about 2 GB for a system with a desktop, 5 GB or more with many tools |
+| Memory | 4 GB or more is recommended for a desktop |
+| Root | not needed, and not recommended |
+
+## Install and set up
+1. Download [`VirtualMachine-arm64.apk`](VirtualMachine-arm64.apk) to the phone and open it. Android asks you to allow installing unknown apps for the app you opened it with.
+2. Open **Virtual Machine**. The first screen reads the phone and suggests a system and sensible limits.
+3. Choose a system. **Ubuntu 24.04** is in the app and starts without internet. **Kali** is downloaded, about 80 MB, more with tools.
+4. Decide whether you want the desktop, the phone layout and, for Kali, a set of tools.
+5. Allow notifications and running in the background, so that Android does not stop the machine.
+6. Tap **Create machine** and keep the app open until it is ready. Use Wi-Fi. An interrupted setup can be continued.
+7. Android 12 or newer: lift the limit on background programs, see [If something goes wrong](#if-something-goes-wrong). Otherwise a desktop may be closed when you leave the app.
+
+**Removing:** the menu on a machine's card erases that machine. Uninstalling the app erases every machine and everything in it.
+
+## Manual: every screen, and its risks
+
+### Home
+<img src="docs/images/home.png" width="260" align="right" alt="Home">
+
+Every machine has a card. It shows its share of processor and memory, how full it is, and three ways in:
+
+- **Desktop**: windows and menus, in landscape.
+- **Phone UI**: upright, with big buttons.
+- **Terminal**: only text.
+
+The menu beside **Terminal** has the machine's limits, updates, a start with its own kernel, and erasing. One machine runs at a time.
+
+**Risks:** erasing a machine cannot be undone. Files that exist only in the machine are lost.
+
+<br clear="right">
+
+### Explore systems
+<img src="docs/images/explore.png" width="260" align="right" alt="Explore">
+
+Shows everything that can be installed: Kali, Debian, Fedora, Arch, Alpine, Rocky, openSUSE, Void, every Ubuntu from 16.04 on, and your own ISO or image file. Looking around changes nothing. On phones only systems made for ARM are listed, so there is no Linux Mint. The picture comes from a PC emulator, which does list it.
+
+The app keeps two systems at first. **Settings > Systems to keep** allows up to six. Volt does not count.
+
+**Risks:** downloads can be large. Several listed systems were never tried on a real phone. An image file from somewhere else can contain anything, so use only sources you trust.
+
+<br clear="right">
+
+### New machine
+<img src="docs/images/new.png" width="260" align="right" alt="New machine">
+
+Reads the phone and suggests how much processor, memory and storage the machine may use. You can change all of it, now or later.
+
+**Risks:** the limits are watched, not fixed. If a machine uses too much memory, its biggest program is closed, and unsaved work in that program is lost. If you give a machine nearly all memory, the phone gets slow.
+
+<br clear="right">
+
+### Kali and Ubuntu, phone layout
+<img src="docs/images/kali.png" width="260" align="right" alt="Phone layout of Kali">
+
+- **Search, or type a command** at the top.
+- **Tools** lists Kali's catalogue of 811 tools. **Get** installs one.
+- **Apps** starts programs with windows. **Files** and **Update** do what they say.
+- The bar at the bottom has back, home, open windows, close, keyboard and menu.
+
+**Risks:** many of these tools can disturb or break into other people's devices. Using them on systems without permission is a crime in most countries. **Use them only on what is yours or what you may test.** Some company and college networks block them and may notice the attempt.
+
+<br clear="right">
+
+### Desktop
+<img src="docs/images/desktop.png" width="620" alt="Kali's desktop">
+
+The system's own desktop, in its original look. The bar at the side opens the keyboard, switches between touching directly and using the screen as a touchpad, and has the menu for resolution, sound and going back. The keyboard opens only when you ask for it or touch a text field.
+
+**Risks:** a desktop alone needs about 20 background programs, and Android closes programs beyond 32 when you leave the app. A picture that stands still for hours can burn into an OLED screen. **Protect the screen from burn-in** is on by default and dims it.
+
+### Terminal
+<img src="docs/images/terminal.png" width="260" align="right" alt="Terminal">
+
+A normal Linux terminal. **+** opens another one. The extra keys at the bottom have Esc, Tab, Ctrl, Alt and the arrows. `vm-help` lists the commands that use the phone, such as `vm-camera`, `vm-wifi` and `vm-battery`.
+
+**Risks:** you are root in the machine, so one wrong command can destroy that machine. It is not root on the phone. Do not paste commands you do not understand.
+
+<br clear="right">
+
+### Volt
+<img src="docs/images/volt.png" width="260" align="right" alt="Volt">
+
+Our own small Linux. It runs in a real virtual machine with its own Linux kernel, is part of the app and needs no download. `volt` opens the control panel, `welcome` explains the rest.
+
+**Risks:** everything is computed in software, so it is several times slower than the other machines and uses more battery for the same work.
+
+<br clear="right">
+
+### Code
+<img src="docs/images/code.png" width="260" align="right" alt="Code editor">
+
+An editor with colours, undo, search and several open files. **Run** starts the program in the current machine, and you can type answers into the output. Errors show the line.
+
+**Risks:** a program you run can do everything the machine can do, including using the internet. Read code from strangers before you run it.
+
+<br clear="right">
+
+### Files in Code
+<img src="docs/images/files.png" width="260" align="right" alt="Files">
+
+**+ File** and **+ Folder** make something new in the folder you tapped last. The menu of a file renames, moves, copies, shares or deletes it. **Import** brings files in from the phone, one by one, without giving the app access to everything.
+
+All machines share this folder. It is `/root/code` in each of them.
+
+**Risks:** because it is shared, a bad program in one machine can change the code that you use in another.
+
+<br clear="right">
+
+### Languages
+<img src="docs/images/languages.png" width="260" align="right" alt="Languages">
+
+A store with 49 programming languages. Each is downloaded once and then works without internet. The page of a language shows its size, examples and how to add libraries.
+
+**Risks:** libraries come from public collections such as PyPI and npm, where bad packages turn up now and then. Check the spelling of a name before you install it.
+
+<br clear="right">
+
+### Settings
+<img src="docs/images/settings.png" width="260" align="right" alt="Settings">
+
+- **Protect the screen from burn-in**: leave it on for OLED screens.
+- **Slower, more compatible mode**: only for programs that do not start without it.
+- **Root mode**: only for phones that are already rooted.
+- **Systems to keep**: two to six, with a warning if storage could get tight.
+- **Internet proxy**, **Run in the background**.
+
+**Risks:** **Root mode is the most dangerous switch in the app.** With it, Linux can change or break Android itself, and none of the protection described below holds. It was never tested on a rooted phone.
+
+<br clear="right">
+
+### Permissions
+<img src="docs/images/permissions.png" width="260" align="right" alt="Permissions">
+
+Everything is **off** until you turn it on. The switches for files, camera, microphone, Bluetooth, Wi-Fi and location are tied to Android's own permissions.
+
+**All files on the phone** opens Android's page, because only Android's switch is a real wall. You rarely need it: Android's Files app shows each machine's files without it.
+
+**Risks:** with **All files on the phone** on, every Linux program, also a malicious one, can read, change and delete your photos and downloads. Switch things off again when you are done.
+
+<br clear="right">
+
+### Appearance
+<img src="docs/images/appearance.png" width="260" align="right" alt="Appearance">
+
+Seven themes and five text sizes. Both also apply to the phone layout inside Kali and Ubuntu. All themes are dark, which is gentler on OLED screens.
+
+**Risks:** none.
+
+<br clear="right">
+
+## What works and what Android blocks
+| Part | In a normal machine | Blocked by Android without root |
+|---|---|---|
+| Processor | all cores, full speed | the speed governor |
+| Memory, storage | you choose how much | a fixed reservation |
+| Graphics chip | no | direct access |
+| Camera | `/dev/video0`, `vm-camera` | use while the app is not in front |
+| Microphone, speaker | PulseAudio and ALSA | |
+| Network | internet, servers, `ip`, `ifconfig`, `nmcli`, `vm-wifi`, `vm-capture` | raw packets, monitor mode, ports below 1024 |
+| Bluetooth | scanning and BLE, `vm-bluetooth` | raw access to the adapter |
+| USB devices | after you allow each one | devices that Android itself uses |
+| Sensors, location, battery, notifications, clipboard | `vm-help` lists the commands | |
+| Phone storage | `/sdcard`, only while the permission is on | |
+| Android's system folders | `/android`, read-only | other apps' data, changing system files |
+
+A machine can also be started **with its own kernel**. It then has raw packets, its own network card, kernel modules and system services, but no desktop and none of the phone's camera, sound and sensors, and it is several times slower. Monitor mode would need a USB Wi-Fi adapter that Linux has a driver for. That was never tried with a real adapter.
+
+## Risks
+| Risk | How serious | What protects you |
+|---|---|---|
+| A bad program deletes or steals your photos | high, only with **All files on the phone** on | off by default; Android blocks it |
+| Root mode breaks the phone | very high, only on rooted phones | off by default; leave it off |
+| Malware in a machine uses the internet, for example to attack others or to send away what is in the machine | medium | nothing in the app. Install only what you trust |
+| A program escapes the sandbox and reaches the other machines and the app's settings | medium | see the design below. Keep secrets out of the machines |
+| Files in Downloads you did not make | low | none: Android lets every app create files there |
+| Lost machines after uninstalling or a full phone | medium | your own backups |
+| Slow phone, heat, empty battery | medium | the limits of each machine. Do not leave it running while charging under a pillow or in the sun |
+| Legal trouble with security tools | high | only test what is yours or what you may test |
+| Android closes programs in the background | common | see [If something goes wrong](#if-something-goes-wrong) |
+| A later Android version blocks something the app needs | unknown | nobody can promise this |
+
+**How the wall was tested.** Commands were run from the app's own process, outside the Linux sandbox, as malware that had escaped would do it. On a real phone with Android 13, and on Android 16 in the emulator:
+
+| All files on the phone | Read a file | Change it | Delete it | Contacts, other apps |
+|---|---|---|---|---|
+| Off | blocked | blocked | blocked | blocked |
+| On | possible | possible | possible | blocked |
+
+**What the switches cannot do.** Android has no permission for motion sensors or for recording the machines' own network traffic. Those two switches stop ordinary programs, not one that has escaped the sandbox. The app has had no independent security review.
+
+## System design
+A short version. [docs/SYSTEM-DESIGN.md](docs/SYSTEM-DESIGN.md) has the details and the reasons.
+
+```mermaid
+flowchart TB
+  user([You]) --> ui[App screens<br/>Home, Desktop, Terminal, Code]
+  subgraph android[Android's sandbox for this one app: the real wall]
+    ui --> svc[VmService<br/>keeps machines alive]
+    svc --> proot[Normal machine<br/>PRoot, the phone's kernel]
+    svc --> qemu[Machine with its own kernel<br/>QEMU]
+    proot <-->|private socket| bridge[Bridge<br/>checks every request]
+    guard[Guard<br/>memory and storage] -.watches.-> proot
+  end
+  bridge -->|only what Android allows| hw[Camera, sound, Wi-Fi,<br/>Bluetooth, USB, sensors]
+  android x--x|blocked unless you allow it| files[(Your photos<br/>and downloads)]
+```
+
+- **Normal machines** use the phone's own kernel through PRoot, so programs run at nearly full speed. PRoot is there for compatibility. It is **not** a security wall.
+- **Machines with their own kernel** run in QEMU, which emulates a whole computer in software.
+- **The Bridge** is the only way from Linux to the phone's hardware. It accepts only this app's own processes, and asks Android each time.
+- **Android's app sandbox** is what protects the phone. The app never asks for more than you turn on.
+
+## What was tested
+| Android | On | Result |
+|---|---|---|
+| 13 | a real phone (Realme 8) | desktop, phone layout, terminal, tools, camera, sound, code: work |
+| 14, 15, 17 | PC emulator | app, Ubuntu's terminal and Volt start |
+| 16 | PC emulator | nearly everything |
+| Next version, beta 2, 16 KB memory pages | PC emulator | app and Volt start. Ubuntu's PC programs do not run there, because they are made for 4 KB pages. The phone version's are made for up to 64 KB, but no such phone was tried |
+| 11, 12 | | not tested |
+
+**Not tested:** tablets, rooted phones, real USB Wi-Fi adapters, Ubuntu 18.04 and 20.04, openSUSE, Void and newer Fedora. New in this version and not tried yet: tools that arrived completely are installed although the network blocks others of the same group.
+
+## If something goes wrong
+- **Programs disappear when you leave the app.** From Android 12 on, more than 32 programs in the background are closed. The app warns before it happens. To lift the limit:
+  - Android 14 and newer: Developer options > **Disable child process restrictions**.
+  - Android 12 and 13, from a PC: `adb shell settings put global settings_enable_monitor_phantom_procs false`. Some makers refuse this.
+- **A tool of Kali does not download.** Many company and college networks block security tools. Where you are allowed to, use another network such as mobile data, then tap **Finish the setup**.
+- **A program does not start.** Try Settings > **Slower, more compatible mode**.
+- **The phone gets slow.** Turn the machine off and give it less memory.
+- **The storage is full.** Remove tools you do not use, or erase a machine.
+
+## Build it yourself
+Needed: Windows with Git Bash, JDK 17, Android SDK 36 with build tools 36.0.0, Gradle 9. NDK 28.2 only for changes in `native/`.
+
+1. Clone this repository.
+2. In `UbuntuVM`, make a `local.properties` with the line `sdk.dir=C\:/path/to/your/android-sdk`.
+3. Make your own signing key, and a `keystore.properties` beside it. `app/build.gradle` shows the names it reads. Never publish either of them.
+4. Run `gradle :app:lintArm64Release :app:assembleArm64Release` in `UbuntuVM`.
+
+An app you sign yourself cannot be installed over the one from here. The version for the PC emulator needs files that are not in this repository; `scripts/` makes them. The build type `trial` has test entrances. Never give it to anyone.
+
+## Included software
+See [THIRD_PARTY.md](THIRD_PARTY.md) for versions, licences and sources. Kali, Ubuntu, Debian and the other names belong to their owners. This project has no connection with them.
+
+No licence has been chosen for this project's own code yet.

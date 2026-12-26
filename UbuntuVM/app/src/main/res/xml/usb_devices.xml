@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- When one of these is plugged in, Android offers to open it with this app. Keyboards, sound, printers and storage are left to Android. -->
+<resources>
+    <usb-device class="2" />    <!-- boards and modems -->
+    <usb-device class="254" />  <!-- devices that wait for new firmware -->
+    <usb-device class="255" />  <!-- the maker's own: serial adapters, phones, programmers, radio receivers -->
+</resources>
